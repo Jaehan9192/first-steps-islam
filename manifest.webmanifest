@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "첫걸음 이슬람 · First Steps",
+  "short_name": "첫걸음 이슬람",
+  "description": "Daily step-by-step Islam basics for new Muslims and the curious. 하루 5분 이슬람 입문. Works offline.",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3ead6",
+  "theme_color": "#0b3d30",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
