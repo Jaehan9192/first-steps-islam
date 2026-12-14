@@ -1,0 +1,86 @@
+{
+  "_README": "EXAMPLE / 예시 데이터입니다. 아래 url 을 Daud님의 실제 영상 주소로 바꾸고, example 을 false 로 바꾸세요. 우선순위: date(오늘 날짜 YYYY-MM-DD) 일치 > day(현재 레슨 번호) 일치. 영상이 없으면 카드는 안내 문구만 보여 줍니다.",
+  "videos": [
+    {
+      "date": "2026-12-14",
+      "day": 1,
+      "example": true,
+      "platform": "instagram",
+      "url": "https://linktr.ee/daudkim",
+      "title": {
+        "ko": "[예시] 오늘의 이슬람 영상 — 링크를 실제 영상으로 바꿔 주세요",
+        "en": "[Example] Today's Islam video — replace with the real link"
+      }
+    },
+    {
+      "day": 1,
+      "example": true,
+      "platform": "instagram",
+      "url": "https://linktr.ee/daudkim",
+      "title": {
+        "ko": "[예시] 1일차 관련 영상 (이슬람이란?)",
+        "en": "[Example] Day 1 related video (What is Islam?)"
+      }
+    },
+    {
+      "day": 2,
+      "example": true,
+      "platform": "youtube",
+      "url": "https://linktr.ee/daudkim",
+      "title": {
+        "ko": "[예시] 2일차 관련 영상 (믿음의 여섯 가지)",
+        "en": "[Example] Day 2 related video (Six articles of faith)"
+      }
+    },
+    {
+      "day": 3,
+      "example": true,
+      "platform": "instagram",
+      "url": "https://linktr.ee/daudkim",
+      "title": {
+        "ko": "[예시] 3일차 관련 영상 (우두)",
+        "en": "[Example] Day 3 related video (Wudu)"
+      }
+    },
+    {
+      "day": 4,
+      "example": true,
+      "platform": "instagram",
+      "url": "https://linktr.ee/daudkim",
+      "title": {
+        "ko": "[예시] 4일차 관련 영상 (살라 소개)",
+        "en": "[Example] Day 4 related video (Intro to salah)"
+      }
+    },
+    {
+      "day": 5,
+      "example": true,
+      "platform": "youtube",
+      "url": "https://linktr.ee/daudkim",
+      "title": {
+        "ko": "[예시] 5일차 관련 영상 (알-파티하)",
+        "en": "[Example] Day 5 related video (Al-Fatihah)"
+      }
+    },
+    {
+      "day": 6,
+      "example": true,
+      "platform": "instagram",
+      "url": "https://linktr.ee/daudkim",
+      "title": {
+        "ko": "[예시] 6일차 관련 영상 (알-이클라스)",
+        "en": "[Example] Day 6 related video (Al-Ikhlas)"
+      }
+    },
+    {
+      "day": 7,
+      "example": true,
+      "platform": "instagram",
+      "url": "https://linktr.ee/daudkim",
+      "title": {
+        "ko": "[예시] 7일차 관련 영상 (한 주 복습)",
+        "en": "[Example] Day 7 related video (Weekly review)"
+      }
+    }
+  ]
+}
