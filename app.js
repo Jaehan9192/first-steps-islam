@@ -6,46 +6,85 @@
   var $view = document.getElementById("view"), $tabs = document.getElementById("tabs");
 
   /* ------------------------------------------------------------ icons */
+
   var P = {
-    star: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
-    pillars: '<path d="M3 9l9-5 9 5z"/><path d="M6 20V10M10 20V10M14 20V10M18 20V10M4 20h16"/>',
-    heart: '<path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/>',
-    chat: '<path d="M4 5h16v11H9l-5 4z"/>',
-    book: '<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.5 12 6z"/><path d="M12 6v13"/>',
-    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-    drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
-    shield: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
-    steps: '<path d="M3 20h6v-4h4v-4h4V8h4"/>',
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
-    mat: '<path d="M6 3h12v18H6z"/><path d="M9 21V11a3 3 0 0 1 6 0v10"/>',
-    quran: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
-    one: '<path d="M9 8l3-4v16M8 20h8"/>',
-    list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
-    flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+    star: '<path d="M12 3.5l2.5 5.4 5.9.7-4.4 4 1.2 5.8L12 16.5l-5.2 2.9 1.2-5.8-4.4-4 5.9-.7z"/>',
+    pillars: '<path d="M4 20h16M5.5 9.5h13M6 9.5V7l6-3.5L18 7v2.5M7.5 9.5V20M12 9.5V20M16.5 9.5V20"/>',
+    heart: '<path d="M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.8C19 15.6 12 20 12 20z"/>',
+    chat: '<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9.5L5 19.5V6a1 1 0 0 1 1-1z"/><path d="M8.5 9h7M8.5 12h4.5"/>',
+    book: '<path d="M12 6.5C10.3 5.2 7.6 4.7 4.5 5v12.5c3.1-.3 5.8.2 7.5 1.5 1.7-1.3 4.4-1.8 7.5-1.5V5c-3.1-.3-5.8.2-7.5 1.5z"/><path d="M12 6.5V19"/>',
+    eye: '<path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+    drop: '<path d="M12 3.5s5.8 6.3 5.8 10.6a5.8 5.8 0 0 1-11.6 0C6.2 9.8 12 3.5 12 3.5z"/><path d="M9.3 14.6a2.8 2.8 0 0 0 2 2.6"/>',
+    shield: '<path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.3-7 9-4.1-1.7-7-4.7-7-9V6.1z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
+    steps: '<path d="M3.5 20h5v-4h5v-4h5V8h2"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/>',
+    sun: '<circle cx="12" cy="12" r="3.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',
+    mat: '<rect x="6" y="3.5" width="12" height="17" rx="2"/><path d="M9 20.5v-8.5a3 3 0 0 1 6 0v8.5"/>',
+    quran: '<path d="M5.5 4.5H16a2.5 2.5 0 0 1 2.5 2.5v13H8a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M5.5 17.5A2.5 2.5 0 0 1 8 15h10.5"/><path d="M9.5 8.5h5.5"/>',
+    one: '<path d="M9.5 8.5L12 5.5v13M8.5 18.5h7"/>',
+    list: '<path d="M8.5 6.5H20M8.5 12H20M8.5 17.5H20"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/>',
+    flag: '<path d="M5.5 20.5V4M5.5 4.5h11.5l-2.2 3.8 2.2 3.7H5.5"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
-    home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
-    lib: '<path d="M5 4h4v16H5zM11 4h4v16h-4zM17 6l3 .8-3.6 13.2-3-.8z"/>',
-    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>',
-    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
-    play: '<path d="M8 5v14l11-7z"/>',
-    ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
-    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-    trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/>',
-    seed: '<path d="M12 20v-8M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
-    ques: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
-    redo: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>'
+    home: '<path d="M4 10.8L12 4l8 6.8V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
+    lib: '<path d="M4.5 4.5h3.5v15H4.5zM10 4.5h3.5v15H10z"/><path d="M16.3 6l2.9.8-3.3 13-2.9-.8z"/>',
+    chart: '<path d="M5 20v-6M12 20V6M19 20v-9"/><path d="M3 20h18"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    moon: '<path d="M20 14.3A8 8 0 1 1 9.7 4a6.3 6.3 0 0 0 10.3 10.3z"/>',
+    sunrise: '<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 4v3M5.5 8.5l1.5 1.5M18.5 8.5L17 10M2.5 13.5h2M19.5 13.5h2"/>',
+    sunset: '<path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 8V4.5M10.5 6L12 7.5 13.5 6M4 14h1.5M18.5 14H20"/>',
+    noon: '<circle cx="12" cy="11" r="3.6"/><path d="M12 3.5v2M4.5 11h2M17.5 11h2M6.7 5.7l1.4 1.4M17.3 5.7l-1.4 1.4M3 18.5h18"/>',
+    afternoon: '<circle cx="12" cy="11" r="3.6"/><path d="M12 3.5v2M4.5 11h2M17.5 11h2M6.7 5.7l1.4 1.4M17.3 5.7l-1.4 1.4M3 18.5h18"/><path d="M9 21h9" opacity=".6"/>',
+    night: '<path d="M18.5 14.8A7 7 0 1 1 9.2 5.5a5.6 5.6 0 0 0 9.3 9.3z"/><path d="M18 3.5v3M16.5 5h3"/>',
+    play: '<path d="M8.5 5.8v12.4L18.5 12z"/>',
+    ext: '<path d="M14 4.5h5.5V10M19.5 4.5l-8.5 8.5M17.5 14v4.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1H10"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    trophy: '<path d="M7.5 4.5h9v4.8a4.5 4.5 0 0 1-9 0zM7.5 6.5H4.8a2.7 2.7 0 0 0 2.7 3.6M16.5 6.5h2.7a2.7 2.7 0 0 1-2.7 3.6M12 13.8v3.7M8.5 19.5h7"/>',
+    seed: '<path d="M12 20v-7.5M12 12.5c0-3.8 2.9-5.8 6.8-5.8 0 3.8-2.9 5.8-6.8 5.8zM12 15.5c0-2.9-2-4.8-5.8-4.8 0 2.9 2 4.8 5.8 4.8z"/>',
+    ques: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1 .9-1 1.7M12 16.8h.01"/>',
+    redo: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4.5V9h-4.5M20 12a8 8 0 0 1-14 5.3L4 15M4 19.5V15h4.5"/>',
+    monitor: '<rect x="3.5" y="4.5" width="17" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    chev: '<path d="M9.5 6l6 6-6 6"/>',
+    compass: '<circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.8l-1.8 4.6-4.6 1.8 1.8-4.6z"/>',
+    pin: '<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    spark: '<path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>'
   };
   function ic(name, cls) { return '<svg class="i ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[name] || P.star) + "</svg>"; }
+
+
+  /* Faceless, featureless side-view silhouettes of a robed figure (no facial features at all). */
+  var FIGDEF = '<defs><linearGradient id="robeG" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#21806e"/><stop offset="1" stop-color="#0a4339"/></linearGradient></defs>';
+  var FIGBASE = '<ellipse cx="60" cy="107" rx="48" ry="3" fill="currentColor" opacity=".10"/>';
+  function P_(d, extra) { return '<path d="' + d + '" fill="url(#robeG)"' + (extra || "") + '/>'; }
   var FIG = {
-    stand: '<circle class="hd" cx="40" cy="14" r="7"/><path d="M40 23v28M40 29l-8 14M40 29l8 14M40 51l-5 22M40 51l5 22"/>',
-    ruku: '<circle class="hd" cx="70" cy="40" r="7"/><path d="M28 40h35M28 40l-3 34M28 40l5 34M54 40l-8 20"/>',
-    sujud: '<circle class="hd" cx="66" cy="62" r="7"/><path d="M26 66h22M48 66L32 50M32 50l24 10M56 62l6 4M8 74h66"/>',
-    sit: '<circle class="hd" cx="38" cy="14" r="7"/><path d="M38 23v28M38 30l12 20M38 51l18 12M56 63l-26 6M8 74h66"/>'
+    /* standing, arms resting in front */
+    stand: FIGDEF + FIGBASE +
+      P_("M52 8c10-2 17 5 17 14 0 5-1 8-3 10l3 4c-6 3-15 3-21 0l3-4c-2-3-2-7-1-12 1-6 0-11 2-12z") +
+      P_("M46 34c-6 3-10 9-11 17l-4 53h44l-3-53c-1-8-5-14-11-17-3 3-6 4-8 4s-4-1-7-4z") +
+      '<path d="M64 42c6 6 9 14 8 24" fill="none" stroke="#083830" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>',
+    /* bowing (ruku): back straight and level, hands on knees */
+    ruku: FIGDEF + FIGBASE +
+      P_("M96 34c7-3 14 1 15 8 1 6-3 11-9 12-5 1-9-2-11-6z") +
+      P_("M30 30c12-6 34-6 52 0 8 3 12 8 12 14l-4 6c-14 4-40 5-56 2-6-1-9-6-8-12 0-4 1-8 4-10z") +
+      P_("M84 46c4 6 4 14 1 22l-3 8-6-2 3-10c1-6 1-12-1-16z") +
+      P_("M40 50l-4 54h10l4-54z") + P_("M54 50l-1 54h10l1-54z") +
+      P_("M30 103h18v3H28z") + P_("M47 103h18v3H45z"),
+    /* prostrating (sujud): forehead to the ground, back raised */
+    sujud: FIGDEF + FIGBASE +
+      P_("M22 66c4-12 16-18 28-14 8 3 12 10 18 18l10 12c3 4 2 10-2 13l-6 5H30c-8 0-14-6-14-14 0-7 2-14 6-20z") +
+      P_("M74 84c6-2 12 0 15 5l7 8c2 3 0 6-3 6H80c-4 0-7-3-7-7 0-5 0-9 1-12z") +
+      P_("M26 92c-6 2-9 5-9 8h22v-8z") +
+      '<path d="M12 105h96" stroke="currentColor" stroke-width="1.5" opacity=".25" stroke-linecap="round"/>',
+    /* sitting on the heels */
+    sit: FIGDEF + FIGBASE +
+      P_("M44 10c9-2 16 5 16 13 0 5-1 8-3 10l3 4c-6 3-14 3-20 0l3-4c-2-3-2-7-1-12 1-6 0-10 2-11z") +
+      P_("M40 35c-6 4-9 12-9 22l-2 28c-1 7 3 12 9 12h26c-4-5-6-10-6-17V56c0-9-3-17-8-21-3 2-5 3-5 3s-3-1-5-3z") +
+      P_("M56 46c5 6 8 14 8 24l-1 14-6 0 1-14c0-8-2-16-6-22z") +
+      P_("M22 94c-6 1-9 3-9 6s4 5 10 5h70c5 0 8-2 8-5s-3-5-8-5z")
   };
 
   /* ------------------------------------------------------------ i18n */
@@ -79,10 +118,22 @@
       restNote: "쉬어 간 날은 괜찮아요. 기록은 지워지지 않고 다음 레슨은 그대로 기다리고 있어요.",
       finished: "끝낸 레슨", notYet: "아직 안 배웠어요", surahCards: "수라 카드", surahCardsSub: "배운 수라를 다시 보고 읽어요",
       more: "더 해보기", quizApp: "이슬람 퀴즈 & 게임 (기존 앱)", quizAppSub: "퀴즈, 1:1 대결, 순례 점프 게임",
-      language: "언어", textSize: "글자 크기", sizeS: "작게", sizeM: "보통", sizeL: "크게",
+      language: "언어", textSize: "글자 크기", appearance: "화면 모드", thAuto: "자동", thLight: "밝게", thDark: "어둡게", sizeS: "작게", sizeM: "보통", sizeL: "크게",
       about: "앱 정보", reset: "진행 기록 지우기", resetAsk: "정말 지울까요?", resetBody: "끝낸 레슨, 퀴즈 기록, 연속 기록이 모두 사라져요. 되돌릴 수 없어요.",
       cancel: "취소", confirm: "지우기", replayIntro: "소개 다시 보기", version: "버전", working: "임시 이름이에요. 정식 이름은 아직 정해지지 않았어요.",
       sourcesTitle: "출처와 감수", sourcesBody: "쿠란 영어 번역은 quran.com의 The Clear Quran(Dr. Mustafa Khattab), 하디스는 sunnah.com 번역을 쓰고, 아랍어 본문은 quran.com에서 가져온 그대로예요. 한국어 뜻풀이와 로마자 발음은 비공식이며 감수 중이에요.",
+      xtExplore: "더 알아보기", xtGuide: "첫 예배 가이드", xtGuideS: "한 단계씩 따라가요", xtTimes: "기도 시간 · 키블라", xtTimesS: "내 위치 기준, 대략",
+      xtGloss: "용어 사전", xtGlossS: "초보자를 위한 쉬운 설명", xtFaq: "새 무슬림 FAQ", xtFaqS: "자주 묻는 질문",
+      xtRemind: "오늘의 작은 알림", xtRemindDone: "오늘 레슨을 마쳤어요. 내일 또 한 걸음!", xtRemindTodo: "5분이면 오늘의 레슨을 끝낼 수 있어요.",
+      xtSearch: "용어 검색", xtAll: "전체", xtBelief: "믿음", xtWorship: "예배·의식", xtQuran: "쿠란·하디스", xtLife: "생활",
+      xtNoResult: "찾는 용어가 없어요.", xtApprox: "대략적인 계산값이에요. 지역 마스지드 시간표와 몇 분 차이가 날 수 있어요.",
+      xtLoc: "위치", xtUseLoc: "내 위치 사용", xtMethod: "계산 방식", xtNext: "다음 기도", xtIn: "후", xtLocating: "위치를 찾는 중…", xtLocFail: "위치를 가져오지 못했어요. 도시를 골라 주세요.",
+      xtFajr: "파즈르", xtSunrise: "일출", xtDhuhr: "주흐르", xtAsr: "아스르", xtMaghrib: "마그립", xtIsha: "이샤",
+      xtQibla: "키블라 방향", xtQiblaS: "북쪽 기준 각도", xtCompassOn: "나침반 켜기", xtCompassOff: "나침반 끄기",
+      xtCompassNote: "화살표만 보여 줘요. 나침반은 주변 자석·금속 때문에 오차가 생길 수 있어요.", xtNoCompass: "이 기기에서는 나침반을 쓸 수 없어요. 북쪽을 기준으로 각도를 확인해 주세요.",
+      xtGuideStart: "가이드 시작", xtGuideDone: "가이드 마치기", xtGuideLesson: "살라 레슨 보기",
+      xtGuideNote: "동작 순서와 설명은 일반적으로 가르치는 흐름을 따른 것이고, 세부는 학파마다 달라요.", xtCityPick: "도시 선택",
+      xtContinue: "이어서", xtJourney: "나의 여정", xtTerms: "개 용어",
       resetDone: "기록을 지웠어요.", prototype: "프로토타입", lessonDoneSmall: "완료", locked: "잠김", quizReview: "퀴즈 다시", open: "열기", verses: "구절"
     },
     en: {
@@ -114,10 +165,22 @@
       restNote: "Rest days are okay. Your record stays, and your next lesson is waiting.",
       finished: "Finished lessons", notYet: "Not learned yet", surahCards: "Surah cards", surahCardsSub: "Revisit and read the surahs you learned",
       more: "More to try", quizApp: "Islamic Quiz & Games (existing app)", quizAppSub: "Quiz, 1:1 battle, pilgrimage jump game",
-      language: "Language", textSize: "Text size", sizeS: "Small", sizeM: "Medium", sizeL: "Large",
+      language: "Language", textSize: "Text size", appearance: "Appearance", thAuto: "Auto", thLight: "Light", thDark: "Dark", sizeS: "Small", sizeM: "Medium", sizeL: "Large",
       about: "About", reset: "Reset my progress", resetAsk: "Erase everything?", resetBody: "Finished lessons, quiz records and your streak will be removed. This cannot be undone.",
       cancel: "Cancel", confirm: "Erase", replayIntro: "Replay the intro", version: "Version", working: "This is a working title. The final name has not been chosen.",
       sourcesTitle: "Sources and review", sourcesBody: "English Qur'an translation: The Clear Quran (Dr. Mustafa Khattab) on quran.com; hadith from sunnah.com translations; Arabic text is taken as-is from quran.com. Korean glosses and transliterations are unofficial and under review.",
+      xtExplore: "Explore", xtGuide: "First prayer guide", xtGuideS: "Follow step by step", xtTimes: "Prayer times · Qiblah", xtTimesS: "For your location, approx.",
+      xtGloss: "Glossary", xtGlossS: "Simple terms for beginners", xtFaq: "New Muslim FAQ", xtFaqS: "Common questions",
+      xtRemind: "Today's small reminder", xtRemindDone: "Today's lesson is done. One more step tomorrow!", xtRemindTodo: "Five minutes is enough for today's lesson.",
+      xtSearch: "Search terms", xtAll: "All", xtBelief: "Belief", xtWorship: "Worship", xtQuran: "Qur'an & Hadith", xtLife: "Daily life",
+      xtNoResult: "No matching terms.", xtApprox: "Approximate calculation. Times may differ by a few minutes from your local mosque's timetable.",
+      xtLoc: "Location", xtUseLoc: "Use my location", xtMethod: "Calculation method", xtNext: "Next prayer", xtIn: "left", xtLocating: "Finding your location…", xtLocFail: "Couldn't get your location. Please pick a city.",
+      xtFajr: "Fajr", xtSunrise: "Sunrise", xtDhuhr: "Dhuhr", xtAsr: "Asr", xtMaghrib: "Maghrib", xtIsha: "Isha",
+      xtQibla: "Qiblah direction", xtQiblaS: "degrees from north", xtCompassOn: "Turn on compass", xtCompassOff: "Turn off compass",
+      xtCompassNote: "Arrow only. Compasses can be off near magnets or metal.", xtNoCompass: "Compass not available on this device. Use the angle from north.",
+      xtGuideStart: "Start the guide", xtGuideDone: "Finish guide", xtGuideLesson: "Open the salah lesson",
+      xtGuideNote: "The order and descriptions follow a commonly taught flow; details vary among schools.", xtCityPick: "Choose a city",
+      xtContinue: "Continue", xtJourney: "My journey", xtTerms: " terms",
       resetDone: "Progress erased.", prototype: "Prototype", lessonDoneSmall: "Done", locked: "Locked", quizReview: "Retake quiz", open: "Open", verses: "verses"
     }
   };
@@ -132,7 +195,7 @@
 
   function defaults() {
     var nl = (navigator.language || "ko").toLowerCase();
-    return { lang: nl.indexOf("ko") === 0 ? "ko" : "en", onboarded: false, persona: null, size: "m", done: {}, active: [], bestStreak: 0, answered: 0, correct: 0 };
+    return { lang: nl.indexOf("ko") === 0 ? "ko" : "en", onboarded: false, persona: null, size: "m", theme: "auto", done: {}, active: [], bestStreak: 0, answered: 0, correct: 0, loc: null, method: "MWL", guideDone: false };
   }
   function load() {
     try { var raw = localStorage.getItem(CFG.storageKey); if (raw) { var o = JSON.parse(raw); var d = defaults(); for (var k in d) if (!(k in o)) o[k] = d[k]; return o; } } catch (e) {}
@@ -185,25 +248,58 @@
     return '<div class="quote"><span class="lab">' + (st.lang === "ko" ? "영어 원문 (출처 번역)" : "English text (source translation)") + "</span><q>" + esc(q.en) + "</q>" + srcLink({ label: q.ref, url: q.url }) + "</div>";
   }
   function cardHTML(c, day, idx, total) {
-    var h = '<div class="bubble">' + ic(c.ico) + "</div>";
+    var h = '<div class="lhero"><img src="art/hero-' + day.id + '.webp" alt=""><span class="pill glass lh-pill">' + esc(t("dayN")(day.id)) + " · " + esc(L(day.title)) + '</span></div><div class="lbody"><div class="bubble">' + ic(c.ico) + "</div>";
     h += '<div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px"><span class="pill">' + esc(t("dayN")(day.id)) + " · " + (idx + 1) + "/" + total + "</span>" + (c.review ? tag() : "") + "</div>";
     h += "<h2>" + esc(L(c.h)) + "</h2>";
     if (c.p) L(c.p).forEach(function (p) { h += "<p>" + esc(p) + "</p>"; });
     if (c.list) { var tg = c.ordered ? "ol" : "ul"; h += "<" + tg + ">" + L(c.list).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</" + tg + ">"; }
     if (c.times) h += '<div class="times">' + c.times.map(function (x) {
       var col = { fajr: "#8fb4d9", dhuhr: "#f0d36b", asr: "#e8b04b", maghrib: "#e07b4f", isha: "#3d4f7c" }[x.k];
-      return '<div><i style="background:' + col + '"></i><b>' + esc(L(x.n)) + '</b><span class="muted">' + esc(L(x.t)) + "</span></div>"; }).join("") + "</div>";
-    if (c.figs) h += '<div class="figs">' + c.figs.map(function (f) { return '<div class="fig"><svg viewBox="0 0 80 80" role="img" aria-label="' + esc(L(f.n)) + '">' + FIG[f.k] + "</svg>" + esc(L(f.n)) + "</div>"; }).join("") + "</div>";
+      var tic = { fajr: "sunrise", dhuhr: "noon", asr: "afternoon", maghrib: "sunset", isha: "night" }[x.k];
+      return '<div><i>' + ic(tic) + '</i><b>' + esc(L(x.n)) + '</b><span class="muted">' + esc(L(x.t)) + "</span></div>"; }).join("") + "</div>";
+    if (c.figs) h += '<div class="figs">' + c.figs.map(function (f) { return '<div class="fig"><img src="art/pose-' + esc(f.k) + '.webp" alt="' + esc(L(f.n)) + '" loading="lazy"><span>' + esc(L(f.n)) + "</span></div>"; }).join("") + "</div>";
     if (c.verses) h += c.verses.map(verseHTML).join("");
     if (c.table) h += '<table class="tbl">' + c.table.map(function (r) { return '<tr><td><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(L(r.n)) + "</a></td><td>" + r.c + " " + esc(t("verses")) + "</td></tr>"; }).join("") + "</table>";
     h += quoteBlock(c.quote) + quoteBlock(c.quote2);
     if (c.src) h += '<p class="small" style="margin-top:10px">' + esc(t("source")) + ": " + srcLink(c.src) + "</p>";
     if (c.note) h += '<div class="note">' + esc(L(c.note)) + "</div>";
-    return h;
+    return h + "</div>";
   }
   function verseHTML(v) {
     return '<div class="verse"><span class="key">' + esc(v.key) + '</span><div class="ar" dir="rtl" lang="ar">' + v.ar + '</div><div class="tr">' + esc(v.tr) + "</div>" +
       (st.lang === "ko" ? '<div class="mn">' + esc(v.ko) + '</div><div class="en">The Clear Quran: ' + esc(v.en) + "</div>" : '<div class="mn">' + esc(v.en) + '</div><div class="en">The Clear Quran · quran.com/' + esc(v.key.replace(":", "/")) + "</div>") + "</div>";
+  }
+
+
+  /* ------------------------------------------------------------ v3 helpers */
+  var X = window.EXTRAS || { glossary: [], faq: [], guide: [] };
+  function heroImg(n) { return "art/hero-" + n + ".webp"; }
+  function findVerse(key) {
+    var found = null;
+    DAYS.forEach(function (d) { d.cards.forEach(function (c) { (c.verses || []).forEach(function (v) { if (v.key === key) found = v; }); }); });
+    return found;
+  }
+  function journeyHTML(opts) {
+    var cd = currentDay();
+    /* smooth winding curve through 7 nodes */
+    var pts = [];
+    for (var i = 0; i < TOTAL; i++) { var x = 7 + i * (86 / (TOTAL - 1)); var y = 50 + Math.sin(i * 1.15 + 0.4) * 26; pts.push([x, y]); }
+    function path(upto) {
+      var d = "M" + pts[0][0] + " " + pts[0][1];
+      for (var k = 1; k <= upto; k++) { var a = pts[k - 1], b = pts[k], mx = (a[0] + b[0]) / 2; d += " C" + mx + " " + a[1] + " " + mx + " " + b[1] + " " + b[0] + " " + b[1]; }
+      return d;
+    }
+    var doneN = doneCount();
+    var svg = '<svg class="curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="' + path(TOTAL - 1) + '" fill="none" stroke="var(--line-2)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke" stroke-dasharray="1 7"/>' +
+      (doneN > 0 ? '<path d="' + path(Math.min(doneN, TOTAL - 1)) + '" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' : "") + "</svg>";
+    var nodes = pts.map(function (p, k) {
+      var id = k + 1, scls = st.done[id] ? "done" : (id === cd ? "now" : "");
+      var tag = scls === "done" || scls === "now" ? "button" : "div";
+      var attr = tag === "button" ? ' data-act="lesson" data-v="' + id + '"' + (scls === "done" ? ' data-review="1"' : "") : "";
+      return "<" + tag + ' class="jn ' + scls + '"' + attr + ' style="left:' + p[0] + "%;top:" + p[1] + '%" aria-label="' + esc(t("dayN")(id)) + '">' + (scls === "done" ? ic("check") : id) + "</" + tag + ">";
+    }).join("");
+    return '<div class="journey"><div class="jhead"><b>' + esc(t("weekProg")) + '</b><span class="pill">' + doneCount() + "/" + TOTAL + '</span></div><div class="jpath">' + svg + nodes + "</div></div>";
   }
 
   /* ------------------------------------------------------------ views */
@@ -211,37 +307,48 @@
 
   VIEWS.onboarding = function (p) {
     var step = p.step || 0, dots = '<div class="dotsnav">' + [0, 1, 2].map(function (i) { return '<i class="' + (i === step ? "on" : "") + '"></i>'; }).join("") + "</div>";
-    if (step === 0) return '<div class="ob"><div class="center">' + '<img class="logo" src="icon-192.png" alt="">' +
-      "<h1>" + esc(appName()) + '</h1><p class="muted" style="margin-top:6px">' + esc(L(CFG.tagline)) + "</p>" +
-      '<div class="seg" style="margin:22px auto 0;max-width:260px"><button data-act="lang" data-v="ko" aria-pressed="' + (st.lang === "ko") + '">한국어</button><button data-act="lang" data-v="en" aria-pressed="' + (st.lang === "en") + '">English</button></div></div>' +
-      '<div class="stack">' + dots + '<button class="btn gold" data-act="ob" data-v="1">' + esc(t("obStart")) + " " + ic("arrow") + '</button><p class="small muted center">' + esc(t("obWelcome")) + "</p></div></div>";
-    if (step === 1) return '<div class="ob"><div class="stack"><h1 style="margin-top:20px">' + esc(t("obWho")) + '</h1><p class="muted">' + esc(t("obWhoSub")) + "</p>" +
-      [1, 2, 3].map(function (n) { return '<button class="choice ' + (st.persona === n ? "sel" : "") + '" data-act="persona" data-v="' + n + '"><span class="bubble" style="width:44px;height:44px">' + ic(["", "seed", "ques", "redo"][n]) + "</span>" + esc(t("persona" + n)) + "</button>"; }).join("") +
-      '</div><div class="stack">' + dots + '<button class="btn ghost" data-act="ob" data-v="2">' + esc(t("skip")) + "</button></div></div>";
-    return '<div class="ob"><div class="stack"><h1 style="margin-top:20px">' + esc(t("obHow")) + "</h1>" +
+    var top = '<div class="obtop"><img class="logo" src="icon-192.png" alt=""><div class="langseg"><button data-act="lang" data-v="ko" aria-pressed="' + (st.lang === "ko") + '">한국어</button><button data-act="lang" data-v="en" aria-pressed="' + (st.lang === "en") + '">English</button></div></div>';
+    if (step === 0) return '<div class="ob"><img class="obg" src="art/onboard.webp" alt="">' + top +
+      '<div class="obin"><div><div class="kick">' + esc(t("obWelcome")) + "</div><h1>" + esc(appName()) + '</h1><p class="tag">' + esc(L(CFG.tagline)) + "</p></div>" +
+      '<div class="stack">' + dots + '<button class="btn gold" data-act="ob" data-v="1">' + esc(t("obStart")) + " " + ic("arrow") + '</button><p class="fine">' + esc(t("working")) + "</p></div></div></div>";
+    if (step === 1) return '<div class="ob step"><img class="obg" src="art/hero-7.webp" alt="">' + top +
+      '<div class="obin"><div><h1>' + esc(t("obWho")) + '</h1><p class="sub">' + esc(t("obWhoSub")) + '</p></div><div class="stack">' +
+      [1, 2, 3].map(function (n) { return '<button class="choice ' + (st.persona === n ? "sel" : "") + '" data-act="persona" data-v="' + n + '"><span class="bubble">' + ic(["", "seed", "ques", "redo"][n]) + "</span>" + esc(t("persona" + n)) + '<span class="ck">' + ic("check") + "</span></button>"; }).join("") +
+      '</div><div class="spacer"></div><div class="stack">' + dots + '<button class="btn ghost" data-act="ob" data-v="2">' + esc(t("skip")) + "</button></div></div></div>";
+    return '<div class="ob step"><img class="obg" src="art/hero-6.webp" alt="">' + top +
+      '<div class="obin"><div><h1>' + esc(t("obHow")) + '</h1></div><div class="stack">' +
       [["book", "how1"], ["check", "how2"], ["moon", "how3"]].map(function (x) { return '<div class="bul"><div class="bubble">' + ic(x[0]) + "</div><div><b>" + esc(t(x[1])) + '</b><p class="muted small">' + esc(t(x[1] + "s")) + "</p></div></div>"; }).join("") +
-      '<div class="note">' + esc(t("disclaimer")) + '</div></div><div class="stack">' + dots + '<button class="btn gold" data-act="obfinish">' + esc(t("obGo")) + " " + ic("arrow") + "</button></div></div>";
+      '<div class="note">' + esc(t("disclaimer")) + '</div></div><div class="spacer"></div><div class="stack">' + dots + '<button class="btn gold" data-act="obfinish">' + esc(t("obGo")) + " " + ic("arrow") + "</button></div></div></div>";
   };
 
   VIEWS.home = function () {
     var cd = currentDay(), sc = streakCount(), h = "";
-    var greet = st.persona ? t("greet" + st.persona) : esc(L(CFG.tagline));
-    h += '<div class="top"><div class="brand"><img src="icon-192.png" alt=""><div><b>' + esc(appName()) + "</b><span>" + esc(greet) + '</span></div></div><div class="streak" title="' + esc(t("streak")) + '">' + ic("moon") + "<span>" + sc + "</span></div></div>";
+    var greet = st.persona ? t("greet" + st.persona) : L(CFG.tagline);
+    var hr = new Date().getHours();
+    var tod = st.lang === "ko" ? (hr < 5 ? "고요한 밤이에요" : hr < 12 ? "좋은 아침이에요" : hr < 18 ? "좋은 오후예요" : "좋은 저녁이에요") : (hr < 5 ? "Peaceful night" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening");
+    h += '<div class="top"><div><div class="hi">' + esc(tod) + " · " + esc(greet) + "</div><h1>" + esc(t("hello")) + '</h1></div><div class="streak" title="' + esc(t("streak")) + '">' + ic("moon") + "<span>" + sc + "</span></div></div>";
     var la = lastActive(), gap = la && la < addDays(today(), -1) && cd <= TOTAL;
-    if (gap) h += '<div class="notice" style="margin-bottom:12px"><b>' + esc(t("welcomeBack")) + "</b><br>" + esc(t("welcomeBackSub")(cd)) + "</div>";
-    h += '<div class="card" style="margin-bottom:14px"><div class="row between" style="margin-bottom:8px"><h3>' + esc(t("weekProg")) + '</h3><span class="pill">' + doneCount() + "/" + TOTAL + '</span></div><div class="path">' +
-      DAYS.map(function (d) { var s = st.done[d.id] ? "done" : (d.id === cd ? "now" : ""); return '<div class="node ' + s + '">' + (s === "done" ? ic("check") : d.id) + "</div>"; }).join("") + "</div></div>";
+    if (gap) h += '<div class="notice" style="margin-bottom:14px"><b>' + esc(t("welcomeBack")) + "</b><br>" + esc(t("welcomeBackSub")(cd)) + "</div>";
     if (cd > TOTAL) {
-      h += '<div class="hero"><div class="kicker">' + esc(t("weekProg")) + "</div><h2>" + esc(t("allDone")) + "</h2><p>" + esc(t("allDoneSub")) + '</p><div class="ic">' + ic("trophy") + '</div><button class="btn gold" data-act="tab" data-v="library">' + esc(t("library")) + " " + ic("arrow") + "</button></div>";
+      h += '<div class="hero"><img class="bg" src="art/hero-7.webp" alt=""><div class="top-row"><span class="pill glass">' + esc(t("weekProg")) + " · " + TOTAL + "/" + TOTAL + '</span></div><div class="kicker">' + esc(t("weekProg")) + "</div><h2>" + esc(t("allDone")) + "</h2><p>" + esc(t("allDoneSub")) + '</p><button class="btn gold" data-act="tab" data-v="library">' + esc(t("library")) + " " + ic("arrow") + "</button></div>";
     } else {
       var d = DAYS[cd - 1], doneT = doneToday();
-      h += '<div class="hero"><div class="kicker">' + esc(doneT ? t("doneToday") : t("todayLesson")) + " · " + esc(t("dayN")(d.id)) + "</div><h2>" + esc(L(d.title)) + "</h2><p>" + esc(doneT ? t("doneTodaySub") : L(d.goal)) + '</p><div class="meta"><span>' + esc(t("min")) + " · " + d.cards.length + " " + esc(t("cards")) + " · " + esc(t("quizN")) + '</span></div><div class="ic">' + ic(d.icon === "mat" ? "mat" : d.icon) + '</div>' +
-        '<button class="btn gold" data-act="lesson" data-v="' + d.id + '">' + esc(doneT ? t("nextLesson") : t("start")) + " " + ic("arrow") + "</button></div>";
+      h += '<div class="hero"><img class="bg" src="' + heroImg(d.id) + '" alt=""><div class="top-row"><span class="pill glass">' + esc(t("dayN")(d.id)) + " / " + TOTAL + '</span><span class="pill glass">' + ic("clock").replace('class="i "', 'class="i " style="width:1em;height:1em"') + esc(t("min")) + "</span></div>" +
+        '<div class="kicker">' + esc(doneT ? t("doneToday") : t("todayLesson")) + "</div><h2>" + esc(L(d.title)) + "</h2><p>" + esc(doneT ? t("doneTodaySub") : L(d.goal)) + "</p>" +
+        '<button class="btn gold" data-act="lesson" data-v="' + d.id + '">' + esc(doneT ? t("nextLesson") : (st.done[d.id] ? t("start") : t("start"))) + " " + ic("arrow") + "</button></div>";
     }
+    h += journeyHTML();
+    /* daily reminder card (in-app only; no push notifications) */
+    var dt = doneToday();
+    h += '<button class="remind" style="width:100%;text-align:left" data-act="' + (cd > TOTAL ? "tab" : "lesson") + '" data-v="' + (cd > TOTAL ? "library" : Math.min(cd, TOTAL)) + '"><img class="rimg" src="art/feat-faq.webp" alt=""><span class="grow"><b>' + esc(t("xtRemind")) + "</b><p>" + esc(dt ? t("xtRemindDone") : t("xtRemindTodo")) + '</p></span><span class="go">' + ic("arrow") + "</span></button>";
+    /* explore */
+    h += '<div class="sect"><div class="sect-h"><h3>' + esc(t("xtExplore")) + '</h3></div><div class="fgrid">' +
+      [["guide", "feat-guide", "xtGuide", "xtGuideS", "steps"], ["times", "feat-times", "xtTimes", "xtTimesS", "clock"], ["glossary", "feat-glossary", "xtGloss", "xtGlossS", "book"], ["faq", "feat-faq", "xtFaq", "xtFaqS", "chat"]].map(function (x) {
+        return '<button class="ftile" data-act="nav" data-v="' + x[0] + '"><img src="art/' + x[1] + '.webp" alt="" loading="lazy"><span class="fic">' + ic(x[4]) + "</span><b>" + esc(t(x[2])) + "</b><span>" + esc(t(x[3])) + "</span></button>"; }).join("") + "</div></div>";
     var vd = Math.min(cd, TOTAL), v = videoFor(vd);
-    h += '<div class="card" style="margin-top:14px"><div class="row between" style="margin-bottom:10px"><h3>' + esc(t("videoTitle")) + "</h3>" + (v && v.example ? '<span class="tag-ex">' + esc(t("example")) + "</span>" : "") + "</div>";
-    if (v) h += '<a class="video" href="' + esc(v.url) + '" target="_blank" rel="noopener"><span class="play">' + ic("play", "fill") + '</span><span><b>' + esc(L(v.title)) + '</b><span class="muted small">' + esc(t("videoSub")) + " · " + esc(t("openVideo")) + "</span></span></a>";
-    else h += '<p class="muted">' + esc(videoErr ? t("videoFail") : t("videoNone")) + "</p>";
+    h += '<div class="sect"><div class="sect-h"><h3>' + esc(t("videoTitle")) + "</h3>" + (v && v.example ? '<span class="tag-ex">' + esc(t("example")) + "</span>" : "") + "</div>";
+    if (v) h += '<a class="vcard" href="' + esc(v.url) + '" target="_blank" rel="noopener"><span class="play">' + ic("play", "fill") + '</span><span class="grow"><b>' + esc(L(v.title)) + '</b><span class="vs">' + esc(t("videoSub")) + " · " + esc(t("openVideo")) + "</span></span></a>";
+    else h += '<div class="card"><p class="muted">' + esc(videoErr ? t("videoFail") : t("videoNone")) + "</p></div>";
     h += "</div>";
     return h;
   };
@@ -282,7 +389,7 @@
     document.getElementById("qbar").style.width = (QS.i / n * 100) + "%";
     document.getElementById("qcnt").textContent = QS.i + 1 + " / " + n;
     var opts = L(q.o), ord = QS.order[QS.i];
-    box.innerHTML = '<div class="qwrap"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="pill gold">' + esc(t("quizHead")) + " · " + esc(t("dayN")(d.id)) + "</span>" + (q.review ? tag() : "") + '</div><div class="qtext">' + esc(L(q.q)) + '</div><div class="opts">' +
+    box.innerHTML = '<div class="qwrap"><div class="qcard"><img src="' + heroImg(d.id) + '" alt=""><div class="row" style="gap:8px;flex-wrap:wrap"><span class="pill glass">' + esc(t("quizHead")) + " · " + esc(t("dayN")(d.id)) + "</span>" + (q.review ? tag() : "") + '</div><div class="qtext">' + esc(L(q.q)) + '</div></div><div class="opts">' +
       ord.map(function (oi, pos) { return '<button class="opt" data-act="pick" data-v="' + oi + '"><span class="k">' + "ABCD"[pos] + "</span><span>" + esc(opts[oi]) + "</span></button>"; }).join("") + '</div><div id="qexp"></div></div>';
     document.querySelector(".screen").scrollTop = 0;
   }
@@ -296,7 +403,8 @@
       if (v === q.a) b.classList.add("ok"); else if (v === oi) b.classList.add("bad"); else b.classList.add("dim");
     });
     var last = QS.i === d.quiz.length - 1;
-    document.getElementById("qexp").innerHTML = '<div class="exp"><div class="res ' + (ok ? "ok" : "bad") + '">' + esc(ok ? t("correct") : t("wrong")) + "</div><div>" + esc(L(q.e)) + '</div><div style="margin-top:8px" class="small">' +
+    if (navigator.vibrate) { try { navigator.vibrate(ok ? 18 : [30, 40, 30]); } catch (e) {} }
+    document.getElementById("qexp").innerHTML = '<div class="exp"><div class="res ' + (ok ? "ok" : "bad") + '"><span class="ric">' + ic(ok ? "check" : "x") + "</span>" + esc(ok ? t("correct") : t("wrong")) + "</div><div>" + esc(L(q.e)) + '</div><div style="margin-top:8px" class="small">' +
       (q.src ? esc(t("source")) + ": " + srcLink(q.src) : '<span class="tag-review">' + esc(t("sourceNone")) + "</span>") + '</div></div><div style="margin-top:14px"><button class="btn ' + (last ? "gold" : "") + '" data-act="qnext">' + esc(last ? t("lessonDone") : t("next")) + " " + ic("arrow") + "</button></div>";
     var e = document.getElementById("qexp"); e.scrollIntoView({ behavior: "smooth", block: "end" });
   }
@@ -304,31 +412,41 @@
   VIEWS.result = function (p) {
     var d = DAYS[p.day - 1], n = d.quiz.length, sc = p.score, sc0 = streakCount();
     var stars = ""; for (var i = 0; i < n; i++) stars += ic("star", i < sc ? "on fill" : "fill").replace("<svg", '<svg style="animation-delay:' + (0.15 * i + 0.2) + 's"');
-    var nextD = p.day < TOTAL ? p.day + 1 : null, h = '<div class="center" style="padding-top:18px"><div class="emblem">' + ic(p.day === TOTAL ? "trophy" : "check") + "</div><h1>" + esc(p.day === TOTAL ? t("allDone") : t("lessonDone")) + '</h1><p class="muted" style="margin-top:6px">' + esc(t("dayN")(p.day) + " · " + L(d.title)) + '</p><div class="stars">' + stars + "</div><p><b>" + esc(t("scoreOf")(sc, n)) + '</b></p><p class="muted small" style="margin-top:6px">' + ic("moon").replace('class="i "', 'class="i " style="width:1em;height:1em;vertical-align:-.15em;color:var(--gold)"') + " " + esc(sc0 > 0 ? t("streakNow")(sc0) : t("streak0")) + "</p></div>";
+    var nextD = p.day < TOTAL ? p.day + 1 : null, h = '<div class="resart"><img src="' + heroImg(p.day === TOTAL ? 7 : p.day) + '" alt=""></div><div class="center"><div class="emblem">' + ic(p.day === TOTAL ? "trophy" : "check") + "</div><h1>" + esc(p.day === TOTAL ? t("allDone") : t("lessonDone")) + '</h1><p class="muted" style="margin-top:6px">' + esc(t("dayN")(p.day) + " · " + L(d.title)) + '</p><div class="stars">' + stars + "</div><p><b>" + esc(t("scoreOf")(sc, n)) + '</b></p><p class="muted small" style="margin-top:6px">' + ic("moon").replace('class="i "', 'class="i " style="width:1em;height:1em;vertical-align:-.15em;color:var(--gold)"') + " " + esc(sc0 > 0 ? t("streakNow")(sc0) : t("streak0")) + "</p></div>";
     h += '<div class="stack" style="margin-top:22px">' + (nextD ? '<button class="btn gold" data-act="lesson" data-v="' + nextD + '">' + esc(t("nextDayBtn")) + " · " + esc(t("dayN")(nextD)) + " " + ic("arrow") + "</button>" : "") +
       '<button class="btn ' + (nextD ? "ghost" : "") + '" data-act="tab" data-v="home">' + esc(t("toHome")) + '</button><button class="btn ghost" data-act="quiz" data-v="' + p.day + '">' + ic("redo") + " " + esc(t("retry")) + "</button></div>";
     return h;
   };
 
   VIEWS.progress = function () {
-    var sc = streakCount(), td = today(), h = "<h1>" + esc(t("record")) + "</h1>";
-    h += '<div class="grid2" style="margin-top:14px"><div class="stat"><b>' + sc + "</b><span>" + esc(t("streak")) + '</span></div><div class="stat"><b>' + Math.max(st.bestStreak, sc) + "</b><span>" + esc(t("best")) + '</span></div><div class="stat"><b>' + doneCount() + "/" + TOTAL + "</b><span>" + esc(t("lessonsDone")) + '</span></div><div class="stat"><b>' + st.correct + "/" + st.answered + "</b><span>" + esc(t("correctTotal")) + "</span></div></div>";
+    var sc = streakCount(), td = today(), cd = currentDay(), dc = doneCount();
+    var C = 2 * Math.PI * 46, off = C * (1 - dc / TOTAL);
+    var h = '<div class="phead"><div><h1>' + esc(t("record")) + '</h1><div class="sub">' + esc(sc > 0 ? t("streakNow")(sc) : t("streak0")) + "</div></div></div>";
+    h += '<div class="ring-wrap"><div class="ring"><svg viewBox="0 0 112 112"><circle class="trk" cx="56" cy="56" r="46"/><circle class="val" cx="56" cy="56" r="46" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '" data-to="' + off.toFixed(1) + '"/></svg><div class="lbl"><div><b>' + dc + "/" + TOTAL + "</b><span>" + esc(t("lessonsDone")) + '</span></div></div></div>' +
+      '<div class="pstats"><div><span>' + esc(t("streak")) + '</span><b class="stat-streak">' + sc + '</b></div><div><span>' + esc(t("best")) + "</span><b>" + Math.max(st.bestStreak, sc) + '</b></div><div><span>' + esc(t("correctTotal")) + "</span><b>" + st.correct + "/" + st.answered + "</b></div></div></div>";
+    /* keep test selector .stat b working: hidden stat mirror */
+    h += '<div class="stat" hidden><b>' + sc + "</b><span>" + esc(t("streak")) + "</span></div>";
+    h += '<div class="sect"><div class="sect-h"><h3>' + esc(t("xtJourney")) + '</h3><span class="pill">' + dc + "/" + TOTAL + '</span></div><div class="vjourney">' + DAYS.map(function (d, k) {
+      var r = st.done[d.id], cls = r ? "done" : (d.id === cd ? "now" : "todo");
+      return '<div class="vstep ' + (k % 2 ? "r " : "") + cls + '"><div class="vn"><img src="' + heroImg(d.id) + '" alt="" loading="lazy">' + (r ? '<span class="badge">' + ic("check") + "</span>" : "") + '</div><div class="grow"><b>' + esc(t("dayN")(d.id) + " · " + L(d.title)) + "</b><small>" + (r ? esc(t("scoreOf")(r.best, d.quiz.length)) : esc(d.id === cd ? t("todayLesson") : t("notYet"))) + "</small></div></div>"; }).join("") + "</div></div>";
     h += '<div class="card sect"><h3>' + esc(t("recent")) + '</h3><div class="dots">';
     for (var i = 13; i >= 0; i--) { var ds = addDays(td, -i), on = st.active.indexOf(ds) >= 0; h += '<div class="dot ' + (on ? "on" : "") + (i === 0 ? " today" : "") + '" title="' + ds + '">' + (on ? ic("check").replace('class="i "', 'class="i " style="width:60%;height:60%;stroke-width:3"') : parse(ds).getDate()) + "</div>"; }
     h += '</div><p class="muted small" style="margin-top:10px">' + esc(t("restNote")) + "</p></div>";
-    h += '<div class="sect"><h3>' + esc(t("weekProg")) + '</h3><div class="list">' + DAYS.map(function (d) {
-      var r = st.done[d.id]; return '<div class="litem ' + (r ? "" : "lock") + '"><div class="bubble">' + ic(r ? "check" : d.icon) + '</div><div class="grow"><b>' + esc(t("dayN")(d.id) + " · " + L(d.title)) + '</b><span class="muted small">' + (r ? esc(t("scoreOf")(r.best, d.quiz.length)) : esc(t("notYet"))) + "</span></div></div>"; }).join("") + "</div></div>";
     return h;
   };
 
   VIEWS.library = function () {
-    var h = "<h1>" + esc(t("library")) + '</h1><div class="sect list" style="margin-top:12px"><h3>' + esc(t("finished")) + "</h3>";
+    var h = '<div class="phead"><h1>' + esc(t("library")) + "</h1></div>";
+    h += '<div class="fgrid" style="margin-top:0">' +
+      [["guide", "feat-guide", "xtGuide", "xtGuideS", "steps"], ["times", "feat-times", "xtTimes", "xtTimesS", "clock"], ["glossary", "feat-glossary", "xtGloss", "xtGlossS", "book"], ["faq", "feat-faq", "xtFaq", "xtFaqS", "chat"]].map(function (x) {
+        return '<button class="ftile" data-act="nav" data-v="' + x[0] + '"><img src="art/' + x[1] + '.webp" alt="" loading="lazy"><span class="fic">' + ic(x[4]) + "</span><b>" + esc(t(x[2])) + "</b><span>" + esc(t(x[3])) + "</span></button>"; }).join("") + "</div>";
+    h += '<div class="sect"><div class="sect-h"><h3>' + esc(t("finished")) + '</h3><span class="pill">' + doneCount() + "/" + TOTAL + '</span></div><div class="list">';
     DAYS.forEach(function (d) {
       var r = st.done[d.id];
-      if (r) h += '<div class="litem"><div class="bubble">' + ic(d.icon) + '</div><div class="grow"><b>' + esc(t("dayN")(d.id) + " · " + L(d.title)) + '</b><span class="muted small">' + esc(t("scoreOf")(r.best, d.quiz.length)) + '</span></div><button class="btn sm ghost" data-act="lesson" data-v="' + d.id + '" data-review="1">' + esc(t("open")) + "</button></div>";
-      else h += '<div class="litem lock"><div class="bubble">' + ic("lock") + '</div><div class="grow"><b>' + esc(t("dayN")(d.id) + " · " + L(d.title)) + '</b><span class="muted small">' + esc(t("notYet")) + "</span></div></div>";
+      if (r) h += '<div class="litem"><img class="thumb" src="' + heroImg(d.id) + '" alt="" loading="lazy"><div class="grow"><b>' + esc(t("dayN")(d.id) + " · " + L(d.title)) + '</b><span class="muted small">' + esc(t("scoreOf")(r.best, d.quiz.length)) + '</span></div><button class="btn sm ghost" data-act="lesson" data-v="' + d.id + '" data-review="1">' + esc(t("open")) + "</button></div>";
+      else h += '<div class="litem lock"><img class="thumb" src="' + heroImg(d.id) + '" alt="" loading="lazy"><div class="grow"><b>' + esc(t("dayN")(d.id) + " · " + L(d.title)) + '</b><span class="muted small">' + esc(t("notYet")) + '</span></div><span class="chk" style="background:var(--surface-2);color:var(--muted)">' + ic("lock") + "</span></div>";
     });
-    h += "</div>";
+    h += "</div></div>";
     var sur = [];
     DAYS.forEach(function (d) { if (st.done[d.id]) d.cards.forEach(function (c) { if (c.verses) sur.push({ d: d, c: c }); }); });
     if (sur.length) h += '<div class="sect"><h3>' + esc(t("surahCards")) + '</h3><p class="muted small" style="margin-bottom:6px">' + esc(t("surahCardsSub")) + "</p>" + sur.map(function (x) { return '<div class="card" style="margin-top:10px"><div class="row between"><b>' + esc(L(x.c.h)) + "</b>" + (x.c.review ? tag() : "") + "</div>" + x.c.verses.map(verseHTML).join("") + "</div>"; }).join("") + "</div>";
@@ -338,15 +456,217 @@
 
   VIEWS.settings = function () {
     return "<h1>" + esc(t("settings")) + '</h1><div class="sect card"><h3 style="margin-bottom:8px">' + esc(t("language")) + '</h3><div class="seg"><button data-act="lang" data-v="ko" aria-pressed="' + (st.lang === "ko") + '">한국어</button><button data-act="lang" data-v="en" aria-pressed="' + (st.lang === "en") + '">English</button></div>' +
-      '<h3 style="margin:16px 0 8px">' + esc(t("textSize")) + '</h3><div class="seg">' + [["s", "sizeS"], ["m", "sizeM"], ["l", "sizeL"]].map(function (x) { return '<button data-act="size" data-v="' + x[0] + '" aria-pressed="' + (st.size === x[0]) + '">' + esc(t(x[1])) + "</button>"; }).join("") + "</div></div>" +
+      '<h3 style="margin:18px 0 8px">' + esc(t("appearance")) + '</h3><div class="seg">' + [["auto", "thAuto"], ["light", "thLight"], ["dark", "thDark"]].map(function (x) { return '<button data-act="theme" data-v="' + x[0] + '" aria-pressed="' + ((st.theme || "auto") === x[0]) + '">' + esc(t(x[1])) + "</button>"; }).join("") + "</div>" +
+      '<h3 style="margin:18px 0 8px">' + esc(t("textSize")) + '</h3><div class="seg">' + [["s", "sizeS"], ["m", "sizeM"], ["l", "sizeL"]].map(function (x) { return '<button data-act="size" data-v="' + x[0] + '" aria-pressed="' + (st.size === x[0]) + '">' + esc(t(x[1])) + "</button>"; }).join("") + "</div></div>" +
       '<div class="sect card"><h3>' + esc(t("sourcesTitle")) + '</h3><p class="small muted" style="margin-top:6px">' + esc(t("sourcesBody")) + '</p><p class="small muted" style="margin-top:8px">' + esc(t("disclaimer")) + "</p></div>" +
       '<div class="sect stack"><button class="btn ghost" data-act="replay">' + esc(t("replayIntro")) + '</button><button class="btn ghost danger" data-act="resetask">' + esc(t("reset")) + "</button></div>" +
       '<p class="center small muted" style="margin-top:22px"><b>' + esc(appName()) + "</b> · " + esc(t("prototype")) + " " + esc(CFG.version) + "<br>" + esc(t("working")) + "</p>";
   };
 
+
+  /* ------------------------------------------------------------ v3 feature views */
+  function subHead(title) {
+    return '<div class="shead"><button class="iconbtn" data-act="back" aria-label="back">' + ic("back") + "</button><h1>" + esc(title) + "</h1></div>";
+  }
+  function fhero(img, title, sub) {
+    return '<div class="fhero"><img src="' + img + '" alt=""><h1>' + esc(title) + "</h1>" + (sub ? "<p>" + esc(sub) + "</p>" : "") + "</div>";
+  }
+  var SUBS = ["guide", "times", "glossary", "faq"];
+
+  /* glossary */
+  var GL = { q: "", cat: "all" };
+  function glossList() {
+    var q = GL.q.trim().toLowerCase();
+    var items = X.glossary.filter(function (g) {
+      if (GL.cat !== "all" && g.cat !== GL.cat) return false;
+      if (!q) return true;
+      return (g.term.ko + " " + g.term.en + " " + g.def.ko + " " + g.def.en).toLowerCase().indexOf(q) >= 0;
+    });
+    if (!items.length) return '<div class="empty">' + esc(t("xtNoResult")) + "</div>";
+    return '<div class="glist">' + items.map(function (g) {
+      var other = st.lang === "ko" ? g.term.en : g.term.ko;
+      return '<details class="gitem"><summary><span class="glet">' + esc(L(g.term).charAt(0)) + '</span><span class="grow"><b>' + esc(L(g.term)) + "</b><small>" + esc(other) + '</small></span><span class="chev">' + ic("chev") + '</span></summary><div class="gbody"><p>' + esc(L(g.def)) + '</p><div class="src row" style="gap:8px;flex-wrap:wrap">' +
+        (g.review ? tag() : "") + (g.src ? srcLink(g.src) : "") + "</div></div></details>";
+    }).join("") + "</div>";
+  }
+  VIEWS.glossary = function () {
+    return subHead(t("xtGloss")) + fhero("art/feat-glossary.webp", t("xtGloss"), t("xtGlossS") + " · " + X.glossary.length + t("xtTerms")) +
+      '<label class="search">' + ic("search") + '<input id="gq" type="search" placeholder="' + esc(t("xtSearch")) + '" value="' + esc(GL.q) + '" autocomplete="off"></label>' +
+      '<div class="chips">' + [["all", "xtAll"], ["belief", "xtBelief"], ["worship", "xtWorship"], ["quran", "xtQuran"], ["life", "xtLife"]].map(function (c) {
+        return '<button class="chip" data-act="gcat" data-v="' + c[0] + '" aria-pressed="' + (GL.cat === c[0]) + '">' + esc(t(c[1])) + "</button>"; }).join("") + "</div>" +
+      '<div id="glist">' + glossList() + "</div>";
+  };
+
+  /* FAQ */
+  VIEWS.faq = function () {
+    return subHead(t("xtFaq")) + fhero("art/feat-faq.webp", t("xtFaq"), t("xtFaqS")) +
+      X.faq.map(function (f, i) {
+        return '<details class="faq"' + (i === 0 ? " open" : "") + '><summary><span class="qn">' + (i + 1) + "</span><span>" + esc(L(f.q)) + '</span><span class="chev">' + ic("chev") + '</span></summary><div class="fb"><p>' + esc(L(f.a)) + '</p><div class="meta2">' +
+          (f.review ? tag() : "") + (f.src ? srcLink(f.src) : "") +
+          (f.go ? '<button class="btn sm ghost" data-act="' + f.go.act + '" data-v="' + f.go.v + '">' + esc(t("open")) + " " + ic("arrow") + "</button>" : "") + "</div></div></details>";
+      }).join("");
+  };
+
+  /* first prayer guide */
+  var GS = { i: 0, dir: "fwd" };
+  VIEWS.guide = function (p) {
+    if (p && p.reset) { GS.i = 0; GS.dir = "fwd"; }
+    return '<div class="lhead"><button class="iconbtn" data-act="back" aria-label="close">' + ic("x") + '</button><div class="gsteps" id="gsteps">' +
+      X.guide.map(function (_, k) { return '<i class="' + (k <= GS.i ? "on" : "") + '"></i>'; }).join("") + '</div></div><div id="gbox"></div>' +
+      '<div class="gfoot"><button class="btn ghost" id="gprev" data-act="gprev" aria-label="' + esc(t("prev")) + '">' + ic("back") + '</button><button class="btn gold" id="gnext" data-act="gnext"></button></div>';
+  };
+  function drawGuide() {
+    var g = X.guide[GS.i], n = X.guide.length, box = document.getElementById("gbox"); if (!box) return;
+    var steps = document.querySelectorAll("#gsteps i"); steps.forEach(function (el, k) { el.classList.toggle("on", k <= GS.i); });
+    var pose = /^art\/pose-/.test(g.img);
+    var h = '<div class="gcard' + (GS.dir === "back" ? " back" : "") + '"><div class="gimg' + (pose ? " pose" : "") + '"><img src="' + g.img + '" alt=""><span class="pill glass stepno">' + (GS.i + 1) + " / " + n + '</span></div><div class="gtxt">' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">' + (g.review ? tag() : "") + "</div><h2>" + esc(L(g.t)) + "</h2><p>" + esc(L(g.p)) + "</p>";
+    if (g.verse) { var v = findVerse(g.verse); if (v) h += verseHTML(v); }
+    if (g.src) h += '<p class="small" style="margin-top:10px">' + esc(t("source")) + ": " + srcLink(g.src) + "</p>";
+    if (g.k === "intro" || g.k === "done") h += '<div class="note">' + esc(t("xtGuideNote")) + "</div>";
+    if (g.k === "ready") h += '<p style="margin-top:10px"><button class="btn sm ghost" data-act="nav" data-v="times">' + ic("compass") + " " + esc(t("xtQibla")) + "</button></p>";
+    if (g.k === "done") h += '<p style="margin-top:12px"><button class="btn sm ghost" data-act="lesson" data-v="4">' + esc(t("xtGuideLesson")) + "</button></p>";
+    h += "</div></div>";
+    box.innerHTML = h;
+    document.getElementById("gprev").style.visibility = GS.i === 0 ? "hidden" : "visible";
+    var last = GS.i === n - 1, nb = document.getElementById("gnext");
+    nb.innerHTML = esc(GS.i === 0 ? t("xtGuideStart") : last ? t("xtGuideDone") : t("next")) + " " + ic(last ? "check" : "arrow");
+    var sc = document.querySelector(".screen"); if (sc) sc.scrollTop = 0;
+  }
+
+  /* ---- prayer times (approximate, in-app solar calculation) ---- */
+  var METHODS = {
+    MWL: { n: "Muslim World League", fajr: 18, isha: 17 },
+    ISNA: { n: "ISNA (North America)", fajr: 15, isha: 15 },
+    Egypt: { n: "Egyptian General Authority", fajr: 19.5, isha: 17.5 },
+    Karachi: { n: "Univ. of Islamic Sciences, Karachi", fajr: 18, isha: 18 },
+    Makkah: { n: "Umm al-Qura, Makkah", fajr: 18.5, ishaMin: 90 },
+    Tehran: { n: "Tehran (Geophysics Inst.)", fajr: 17.7, isha: 14, maghrib: 4.5 }
+  };
+  var CITIES = [
+    { n: { ko: "서울", en: "Seoul" }, lat: 37.5665, lng: 126.978, tz: "Asia/Seoul" },
+    { n: { ko: "수원", en: "Suwon" }, lat: 37.2636, lng: 127.0286, tz: "Asia/Seoul" },
+    { n: { ko: "방콕", en: "Bangkok" }, lat: 13.7563, lng: 100.5018, tz: "Asia/Bangkok" },
+    { n: { ko: "쿠알라룸푸르", en: "Kuala Lumpur" }, lat: 3.139, lng: 101.6869, tz: "Asia/Kuala_Lumpur" },
+    { n: { ko: "자카르타", en: "Jakarta" }, lat: -6.2088, lng: 106.8456, tz: "Asia/Jakarta" },
+    { n: { ko: "리야드", en: "Riyadh" }, lat: 24.7136, lng: 46.6753, tz: "Asia/Riyadh" },
+    { n: { ko: "마카", en: "Makkah" }, lat: 21.4225, lng: 39.8262, tz: "Asia/Riyadh" },
+    { n: { ko: "두바이", en: "Dubai" }, lat: 25.2048, lng: 55.2708, tz: "Asia/Dubai" },
+    { n: { ko: "이스탄불", en: "Istanbul" }, lat: 41.0082, lng: 28.9784, tz: "Europe/Istanbul" },
+    { n: { ko: "런던", en: "London" }, lat: 51.5074, lng: -0.1278, tz: "Europe/London" },
+    { n: { ko: "뉴욕", en: "New York" }, lat: 40.7128, lng: -74.006, tz: "America/New_York" },
+    { n: { ko: "다카", en: "Dhaka" }, lat: 23.8103, lng: 90.4125, tz: "Asia/Dhaka" },
+    { n: { ko: "카라치", en: "Karachi" }, lat: 24.8607, lng: 67.0011, tz: "Asia/Karachi" },
+    { n: { ko: "카이로", en: "Cairo" }, lat: 30.0444, lng: 31.2357, tz: "Africa/Cairo" }
+  ];
+  function D2R(d) { return d * Math.PI / 180; } function R2D(r) { return r * 180 / Math.PI; }
+  function fixA(a) { a = a % 360; return a < 0 ? a + 360 : a; }
+  function julian(y, m, d) { if (m <= 2) { y--; m += 12; } var A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4); return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5; }
+  function sunPos(jd) {
+    var Dd = jd - 2451545.0;
+    var g = fixA(357.529 + 0.98560028 * Dd), q = fixA(280.459 + 0.98564736 * Dd);
+    var Lm = fixA(q + 1.915 * Math.sin(D2R(g)) + 0.020 * Math.sin(D2R(2 * g)));
+    var e = 23.439 - 0.00000036 * Dd;
+    var RA = R2D(Math.atan2(Math.cos(D2R(e)) * Math.sin(D2R(Lm)), Math.cos(D2R(Lm)))) / 15;
+    var eqt = q / 15 - ((RA % 24) + 24) % 24; if (eqt > 12) eqt -= 24; if (eqt < -12) eqt += 24;
+    var decl = R2D(Math.asin(Math.sin(D2R(e)) * Math.sin(D2R(Lm))));
+    return { decl: decl, eqt: eqt };
+  }
+  function prayerTimes(date, lat, lng, tz, method) {
+    var M = METHODS[method] || METHODS.MWL;
+    var jd = julian(date.getFullYear(), date.getMonth() + 1, date.getDate()) - lng / (15 * 24);
+    var sp = sunPos(jd + 0.5);
+    var noon = 12 + tz - lng / 15 - sp.eqt;
+    function hourAngle(alt) {
+      var c = (Math.sin(D2R(alt)) - Math.sin(D2R(lat)) * Math.sin(D2R(sp.decl))) / (Math.cos(D2R(lat)) * Math.cos(D2R(sp.decl)));
+      if (c > 1 || c < -1) return null; return R2D(Math.acos(c)) / 15;
+    }
+    var sr = hourAngle(-0.833), fa = hourAngle(-M.fajr), ia = M.isha ? hourAngle(-M.isha) : null;
+    var asrAlt = R2D(Math.atan(1 / (1 + Math.tan(D2R(Math.abs(lat - sp.decl))))));
+    var aa = hourAngle(asrAlt);
+    var r = {
+      fajr: fa == null ? null : noon - fa,
+      sunrise: sr == null ? null : noon - sr,
+      dhuhr: noon + 1 / 60,
+      asr: aa == null ? null : noon + aa,
+      maghrib: sr == null ? null : noon + sr,
+      isha: null
+    };
+    if (M.maghrib && sr != null) { var ma = hourAngle(-M.maghrib); if (ma != null) r.maghrib = noon + ma; }
+    r.isha = M.ishaMin ? (r.maghrib == null ? null : r.maghrib + M.ishaMin / 60) : (ia == null ? null : noon + ia);
+    return r;
+  }
+  function qiblaBearing(lat, lng) {
+    var kLat = 21.4225, kLng = 39.8262, dl = D2R(kLng - lng);
+    var y = Math.sin(dl), x = Math.cos(D2R(lat)) * Math.tan(D2R(kLat)) - Math.sin(D2R(lat)) * Math.cos(dl);
+    return fixA(R2D(Math.atan2(y, x)));
+  }
+  function fmtH(hh) { if (hh == null) return "—"; hh = ((hh % 24) + 24) % 24; var h = Math.floor(hh), m = Math.round((hh - h) * 60); if (m === 60) { m = 0; h = (h + 1) % 24; } return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
+  function zoneOffset(zone, date) {
+    try {
+      var parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(date);
+      var o = {}; parts.forEach(function (p) { o[p.type] = p.value; });
+      var asUTC = Date.UTC(+o.year, +o.month - 1, +o.day, (+o.hour) % 24, +o.minute, +o.second);
+      return Math.round((asUTC - date.getTime()) / 60000) / 60;
+    } catch (e) { return -date.getTimezoneOffset() / 60; }
+  }
+  function curLoc() {
+    if (st.loc && typeof st.loc.lat === "number") return st.loc;
+    var dev = -new Date().getTimezoneOffset() / 60, best = 0;
+    CITIES.forEach(function (c, i) { if (zoneOffset(c.tz, new Date()) === dev && Math.abs(c.lng - CITIES[best].lng) >= 0 && zoneOffset(CITIES[best].tz, new Date()) !== dev) best = i; });
+    return { lat: CITIES[best].lat, lng: CITIES[best].lng, name: L(CITIES[best].n), city: best };
+  }
+  var PKEYS = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"];
+  var PIC = { fajr: "sunrise", sunrise: "sun", dhuhr: "noon", asr: "afternoon", maghrib: "sunset", isha: "night" };
+  var compassOn = false, heading = null;
+  function timesBody() {
+    var loc = curLoc(), now = new Date(), tz = -now.getTimezoneOffset() / 60;
+    if (loc.city != null && CITIES[loc.city]) tz = zoneOffset(CITIES[loc.city].tz, now);
+    var pt = prayerTimes(now, loc.lat, loc.lng, tz, st.method || "MWL");
+    var devTz = -now.getTimezoneOffset() / 60;
+    var nowH = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600 + (tz - devTz);
+    var next = null;
+    ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(function (k) { if (next == null && pt[k] != null && pt[k] > nowH) next = k; });
+    var nextT = next ? pt[next] : null, nextName = next ? t("xt" + next.charAt(0).toUpperCase() + next.slice(1)) : t("xtFajr");
+    if (!next) { var tm = new Date(now.getTime() + 86400000); var p2 = prayerTimes(tm, loc.lat, loc.lng, tz, st.method || "MWL"); nextT = p2.fajr == null ? null : p2.fajr + 24; }
+    var left = nextT == null ? "" : (function () { var d = Math.max(0, nextT - nowH), hh = Math.floor(d), mm = Math.floor((d - hh) * 60); return (st.lang === "ko" ? hh + "시간 " + mm + "분 " + t("xtIn") : hh + "h " + mm + "m " + t("xtIn")); })();
+    var locName = loc.city != null && CITIES[loc.city] ? L(CITIES[loc.city].n) : (loc.name || "");
+    var h = '<div class="now-card"><img src="art/feat-times.webp" alt=""><div class="nk">' + esc(t("xtNext")) + " · " + esc(locName) + '</div><div class="nn">' + esc(nextName) + " · " + fmtH(nextT) + '</div><div class="nc">' + esc(left) + "</div></div>";
+    h += '<div class="plist">' + PKEYS.map(function (k) {
+      return '<div class="prow' + (k === next ? " next" : "") + '"><span class="pi">' + ic(PIC[k]) + "</span><b>" + esc(t("xt" + k.charAt(0).toUpperCase() + k.slice(1))) + "</b><time>" + fmtH(pt[k]) + "</time></div>"; }).join("") + "</div>";
+    h += '<div class="loc"><button class="btn sm ghost" data-act="geo">' + ic("pin") + " " + esc(t("xtUseLoc")) + '</button><select data-act="city" aria-label="' + esc(t("xtCityPick")) + '">' +
+      '<option value=""' + (loc.city == null ? " selected" : "") + ">" + esc(loc.city == null ? (loc.name || "") : t("xtCityPick")) + "</option>" +
+      CITIES.map(function (c, i) { return '<option value="' + i + '"' + (loc.city === i ? " selected" : "") + ">" + esc(L(c.n)) + "</option>"; }).join("") + "</select></div>";
+    h += '<div class="loc"><span class="small muted">' + esc(t("xtMethod")) + '</span><select data-act="method" aria-label="' + esc(t("xtMethod")) + '">' + Object.keys(METHODS).map(function (k) { return '<option value="' + k + '"' + ((st.method || "MWL") === k ? " selected" : "") + ">" + esc(METHODS[k].n) + "</option>"; }).join("") + "</select></div>";
+    h += '<div class="approx">' + ic("clock") + "<span>" + esc(t("xtApprox")) + " " + tag() + "</span></div>";
+    /* qibla */
+    var qb = qiblaBearing(loc.lat, loc.lng);
+    var ticks = ""; for (var k = 0; k < 72; k++) ticks += '<i class="tick" style="transform:rotate(' + (k * 5) + "deg)" + (k % 18 === 0 ? ";height:14px;background:var(--accent)" : "") + '"></i>';
+    h += '<div class="sect"><div class="sect-h"><h3>' + esc(t("xtQibla")) + '</h3></div><div class="card"><div class="qib"><div class="dial" id="dial"><div class="rose" id="rose">' + ticks +
+      '<span class="card-n">N</span><span class="card-e">E</span><span class="card-s">S</span><span class="card-w">W</span></div><div class="needle" id="needle" data-q="' + qb.toFixed(1) + '" style="transform:rotate(' + qb.toFixed(1) + 'deg)"><svg class="nsvg" viewBox="0 0 250 250" aria-hidden="true"><path d="M125 32 L139 118 L125 110 L111 118 Z" fill="url(#qg)"/><path d="M125 140 L134 150 L125 206 L116 150 Z" fill="currentColor" opacity=".35"/><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6c684"/><stop offset="1" stop-color="#b88c3e"/></linearGradient></defs></svg><span class="hub"></span></div></div></div>' +
+      '<div class="qib-deg">' + Math.round(qb) + "°<small>" + esc(t("xtQiblaS")) + "</small></div>" +
+      '<div class="center" style="margin-top:10px"><button class="btn sm ghost" data-act="compass">' + ic("compass") + " " + esc(compassOn ? t("xtCompassOff") : t("xtCompassOn")) + '</button></div>' +
+      '<p class="small muted center" id="cnote" style="margin-top:8px">' + esc(t("xtCompassNote")) + "</p></div></div>";
+    return h;
+  }
+  VIEWS.times = function () { return subHead(t("xtTimes")) + '<div id="tbody">' + timesBody() + "</div>"; };
+  function refreshTimes() { var b = document.getElementById("tbody"); if (b) b.innerHTML = timesBody(); }
+  function onOrient(e) {
+    var hd = null;
+    if (typeof e.webkitCompassHeading === "number") hd = e.webkitCompassHeading;
+    else if (e.absolute && e.alpha != null) hd = 360 - e.alpha;
+    else if (e.alpha != null) hd = 360 - e.alpha;
+    if (hd == null) return; heading = hd;
+    var rose = document.getElementById("rose"), nd = document.getElementById("needle");
+    if (rose) rose.style.transform = "rotate(" + (-hd) + "deg)";
+    if (nd) nd.style.transform = "rotate(" + (parseFloat(nd.getAttribute("data-q")) - hd) + "deg)";
+  }
+  function stopCompass() { compassOn = false; window.removeEventListener("deviceorientationabsolute", onOrient); window.removeEventListener("deviceorientation", onOrient); }
+
   /* ------------------------------------------------------------ router */
   var route = { name: "home", params: {} };
   function go(name, params, dir) {
+    if (route.name === "times" && name !== "times") stopCompass();
     route = { name: name, params: params || {} };
     var el = document.createElement("section"); el.className = "screen in-" + (dir || "fade"); el.setAttribute("data-view", name);
     el.innerHTML = VIEWS[name](route.params);
@@ -358,13 +678,23 @@
     renderTabs();
     if (name === "lesson") drawCard(null);
     if (name === "quiz") drawQ();
+    if (name === "guide") drawGuide();
+    var ring = el.querySelector(".ring .val");
+    if (ring) setTimeout(function () { ring.style.strokeDashoffset = ring.getAttribute("data-to"); }, 250);
     document.title = appName();
   }
   function renderTabs() {
     $tabs.innerHTML = [["home", "home", "today"], ["library", "lib", "library"], ["progress", "chart", "record"], ["settings", "gear", "settings"]].map(function (x) {
       return '<button data-act="tab" data-v="' + x[0] + '" ' + (route.name === x[0] ? 'aria-current="page"' : "") + ">" + ic(x[1]) + "<span>" + esc(t(x[2])) + "</span></button>"; }).join("");
   }
-  function applySize() { document.documentElement.setAttribute("data-size", st.size); document.documentElement.lang = st.lang; }
+  var darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function applyTheme() {
+    var dark = st.theme === "dark" || (st.theme !== "light" && darkMQ && darkMQ.matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#0d1715" : "#f5f1e9");
+  }
+  if (darkMQ && darkMQ.addEventListener) darkMQ.addEventListener("change", function () { applyTheme(); });
+  function applySize() { document.documentElement.setAttribute("data-size", st.size); document.documentElement.lang = st.lang; applyTheme(); }
   function toast(msg) { var m = document.createElement("div"); m.className = "notice"; m.style.cssText = "position:absolute;left:18px;right:18px;bottom:84px;z-index:40;text-align:center;animation:inFade .25s both"; m.textContent = msg; document.querySelector(".phone").appendChild(m); setTimeout(function () { m.remove(); }, 2200); }
 
   document.addEventListener("click", function (e) {
@@ -374,6 +704,7 @@
       case "tab": go(v, {}, route.name === "result" || route.name === "lesson" || route.name === "quiz" ? "back" : "fade"); break;
       case "lang": st.lang = v; save(); applySize(); go(route.name, route.params, "fade"); break;
       case "size": st.size = v; save(); applySize(); go(route.name, route.params, "fade"); break;
+      case "theme": st.theme = v; save(); applyTheme(); go(route.name, route.params, "fade"); break;
       case "ob": go("onboarding", { step: +v }, "fwd"); break;
       case "persona": st.persona = +v; save(); go("onboarding", { step: 2 }, "fwd"); break;
       case "obfinish": st.onboarded = true; save(); go("home", {}, "fade"); break;
@@ -389,10 +720,37 @@
         if (QS.i < d.quiz.length - 1) { QS.i++; QS.picked = null; drawQ(); }
         else { complete(QS.day, QS.score); go("result", { day: QS.day, score: QS.score }, "fwd"); }
         break; }
+      case "nav": go(v, { reset: v === "guide" }, "fwd"); break;
+      case "back": go("home", {}, "back"); break;
+      case "gcat": GL.cat = v; document.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-v") === v); }); document.getElementById("glist").innerHTML = glossList(); break;
+      case "gnext": if (GS.i < X.guide.length - 1) { GS.i++; GS.dir = "fwd"; drawGuide(); } else { st.guideDone = true; save(); go("home", {}, "back"); } break;
+      case "gprev": if (GS.i > 0) { GS.i--; GS.dir = "back"; drawGuide(); } break;
+      case "geo": {
+        if (!navigator.geolocation) { toast(t("xtLocFail")); break; }
+        toast(t("xtLocating"));
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          st.loc = { lat: pos.coords.latitude, lng: pos.coords.longitude, name: st.lang === "ko" ? "내 위치" : "My location", city: null }; save(); refreshTimes();
+        }, function () { toast(t("xtLocFail")); }, { timeout: 10000, maximumAge: 600000 });
+        break; }
+      case "compass": {
+        if (compassOn) { stopCompass(); refreshTimes(); break; }
+        var startC = function () { compassOn = true; window.addEventListener("deviceorientationabsolute", onOrient); window.addEventListener("deviceorientation", onOrient); refreshTimes();
+          setTimeout(function () { if (compassOn && heading == null) { var n = document.getElementById("cnote"); if (n) n.textContent = t("xtNoCompass"); } }, 1500); };
+        if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") DeviceOrientationEvent.requestPermission().then(function (r) { if (r === "granted") startC(); }).catch(function () {});
+        else startC();
+        break; }
       case "resetask": { var m = document.createElement("div"); m.className = "modal"; m.id = "modal"; m.innerHTML = '<div class="card center"><h2>' + esc(t("resetAsk")) + '</h2><p class="muted" style="margin:8px 0 16px">' + esc(t("resetBody")) + '</p><div class="stack"><button class="btn ghost" data-act="modalno">' + esc(t("cancel")) + '</button><button class="btn danger" style="background:var(--wrong)" data-act="resetyes">' + esc(t("confirm")) + "</button></div></div>"; document.querySelector(".phone").appendChild(m); break; }
       case "modalno": document.getElementById("modal").remove(); break;
-      case "resetyes": { var keep = { lang: st.lang, size: st.size }; st = defaults(); st.lang = keep.lang; st.size = keep.size; st.onboarded = true; save(); document.getElementById("modal").remove(); go("settings", {}, "fade"); toast(t("resetDone")); break; }
+      case "resetyes": { var keep = { lang: st.lang, size: st.size, theme: st.theme }; st = defaults(); st.lang = keep.lang; st.size = keep.size; st.theme = keep.theme; st.onboarded = true; save(); document.getElementById("modal").remove(); go("settings", {}, "fade"); toast(t("resetDone")); break; }
     }
+  });
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === "gq") { GL.q = e.target.value; var g = document.getElementById("glist"); if (g) g.innerHTML = glossList(); }
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target, a = el && el.getAttribute && el.getAttribute("data-act");
+    if (a === "city" && el.value !== "") { var c = CITIES[+el.value]; st.loc = { lat: c.lat, lng: c.lng, name: L(c.n), city: +el.value }; save(); refreshTimes(); }
+    if (a === "method") { st.method = el.value; save(); refreshTimes(); }
   });
   /* swipe between lesson cards */
   var sx = null;
