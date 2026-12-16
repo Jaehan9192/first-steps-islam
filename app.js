@@ -2,7 +2,38 @@
 (function () {
   "use strict";
   var CFG = window.APP_CONFIG, DAYS = window.CONTENT.days;
-  var TOTAL = DAYS.length;
+  if (window.BOOK_LESSONS && window.BOOK_LESSONS.days) window.BOOK_LESSONS.days.forEach(function (d) { DAYS.push(d); });
+  /* v5: lighter lesson text from data/content_v5.js (original content.js untouched) */
+  (function () {
+    var V = window.CONTENT_V5; if (!V) return;
+    DAYS.forEach(function (d) {
+      var dv = V.days && V.days[d.id]; if (dv) { if (dv.goal) d.goal = dv.goal; if (dv.title) d.title = dv.title; }
+      d.cards.forEach(function (c, i) {
+        var cv = V.cards && V.cards[d.id + "." + i]; if (!cv) return;
+        ["h", "p", "list", "note"].forEach(function (k) { if (cv[k]) c[k] = cv[k]; });
+      });
+    });
+  })();
+  /* i18n (2026-12-16): bn / id / ur / ar from data/i18n.js, keyed by data path */
+  var XL = ["bn", "id", "ur", "ar"], ALL_LANGS = ["ko", "en"].concat(XL), RTL_LANGS = { ur: 1, ar: 1 };
+  (function () {
+    var I = window.I18N; if (!I) return;
+    var roots = { APP_CONFIG: CFG, CONTENT: window.CONTENT, EXTRAS: window.EXTRAS, CONTENT_V5: window.CONTENT_V5, BOOK_LESSONS: window.BOOK_LESSONS };
+    XL.forEach(function (lg) {
+      var c = I[lg] && I[lg].c; if (!c) return;
+      Object.keys(c).forEach(function (path) {
+        var o = roots, parts;
+        var m5 = /^CONTENT_V5\.(cards|days)\.(\d+\.\d+)\.(.+)$/.exec(path);
+        if (m5) parts = ["CONTENT_V5", m5[1], m5[2]].concat(m5[3].replace(/\[(\d+)\]/g, ".$1").split("."));
+        else parts = path.replace(/\[(\d+)\]/g, ".$1").split(".");
+        for (var i = 0; i < parts.length - 1 && o; i++) o = o[parts[i]];
+        if (!o) return;
+        var leaf = o[parts[parts.length - 1]];
+        if (leaf && typeof leaf === "object" && !Array.isArray(leaf) && ("ko" in leaf || "en" in leaf)) leaf[lg] = c[path];
+      });
+    });
+  })();
+  var TOTAL = DAYS.length, WEEK1 = 7;
   var $view = document.getElementById("view"), $tabs = document.getElementById("tabs");
 
   /* ------------------------------------------------------------ icons */
@@ -51,6 +82,8 @@
     compass: '<circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.8l-1.8 4.6-4.6 1.8 1.8-4.6z"/>',
     pin: '<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>',
     bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    flag2: '<path d="M5 21V4"/><path d="M5 4.5h12l-2.5 4 2.5 4H5"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>',
     spark: '<path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>'
   };
   function ic(name, cls) { return '<svg class="i ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[name] || P.star) + "</svg>"; }
@@ -99,7 +132,7 @@
       example: "예시", videoNone: "오늘 영상 링크는 곧 올라와요. 먼저 오늘의 레슨부터 해 볼까요?",
       videoFail: "영상 목록을 불러오지 못했어요.", openVideo: "영상 보러 가기",
       doneToday: "오늘의 레슨 완료!", doneTodaySub: "내일 이어서 해도 좋고, 지금 더 하고 싶다면 다음 레슨도 열려 있어요.",
-      nextLesson: "다음 레슨 미리 하기", allDone: "한 주 완주!", allDoneSub: "첫 번째 주를 마쳤어요. 다음 주 레슨은 감수를 거쳐 준비하고 있어요. 그동안 보관함에서 복습해 보세요.",
+      nextLesson: "다음 레슨 미리 하기",       allDone: "모든 레슨 완주!", weekDone: "한 주 완주!", weekDoneSub: "첫 번째 주를 마쳤어요. 다음 레슨으로 계속 이어가요.", allDoneSub: "준비된 레슨을 모두 마쳤어요. 보관함에서 언제든 다시 볼 수 있어요.",
       welcomeBack: "다시 오신 걸 환영해요", welcomeBackSub: function (n) { return "쉬어 간 날은 괜찮아요. " + n + "일차부터 이어서 해요."; },
       persona1: "새로 무슬림이 되었어요", persona2: "궁금해서 왔어요", persona3: "다시 배우고 싶어요",
       greet1: "새로운 시작을 응원해요.", greet2: "궁금한 마음으로 오신 걸 환영해요.", greet3: "기초를 천천히 다시 다져 봐요.",
@@ -121,7 +154,7 @@
       language: "언어", textSize: "글자 크기", appearance: "화면 모드", thAuto: "자동", thLight: "밝게", thDark: "어둡게", sizeS: "작게", sizeM: "보통", sizeL: "크게",
       about: "앱 정보", reset: "진행 기록 지우기", resetAsk: "정말 지울까요?", resetBody: "끝낸 레슨, 퀴즈 기록, 연속 기록이 모두 사라져요. 되돌릴 수 없어요.",
       cancel: "취소", confirm: "지우기", replayIntro: "소개 다시 보기", version: "버전", working: "임시 이름이에요. 정식 이름은 아직 정해지지 않았어요.",
-      sourcesTitle: "출처와 감수", sourcesBody: "쿠란 영어 번역은 quran.com의 The Clear Quran(Dr. Mustafa Khattab), 하디스는 sunnah.com 번역을 쓰고, 아랍어 본문은 quran.com에서 가져온 그대로예요. 한국어 뜻풀이와 로마자 발음은 비공식이며 감수 중이에요.",
+      bkJourney: "나의 여정", bkWeek1: "1주차 · 첫걸음", bkFurther: "더 읽어보기", bkCare: "학파에 따라 설명이 다를 수 있는 내용이에요. 베타 기간에 커뮤니티(구독자)의 검토를 부탁드려요.", bkOpenAny: "바로 열어 볼 수 있어요", bkBiblio: "참고 문헌", bkBiblioNote: "레슨 내용은 이 책을 바탕으로 앱의 짧은 문체로 다시 썼어요. 책의 사진과 그림은 사용하지 않았어요.", sourcesTitle: "출처와 감수", sourcesBody: "쿠란 영어 번역은 quran.com의 The Clear Quran(Dr. Mustafa Khattab), 하디스는 sunnah.com 번역을 쓰고, 아랍어 본문은 quran.com에서 가져온 그대로예요. 한국어 뜻풀이와 로마자 발음은 비공식이며 감수 중이에요.",
       xtExplore: "더 알아보기", xtGuide: "첫 예배 가이드", xtGuideS: "한 단계씩 따라가요", xtTimes: "기도 시간 · 키블라", xtTimesS: "내 위치 기준, 대략",
       xtGloss: "용어 사전", xtGlossS: "초보자를 위한 쉬운 설명", xtFaq: "새 무슬림 FAQ", xtFaqS: "자주 묻는 질문",
       xtRemind: "오늘의 작은 알림", xtRemindDone: "오늘 레슨을 마쳤어요. 내일 또 한 걸음!", xtRemindTodo: "5분이면 오늘의 레슨을 끝낼 수 있어요.",
@@ -134,6 +167,11 @@
       xtGuideStart: "가이드 시작", xtGuideDone: "가이드 마치기", xtGuideLesson: "살라 레슨 보기",
       xtGuideNote: "동작 순서와 설명은 일반적으로 가르치는 흐름을 따른 것이고, 세부는 학파마다 달라요.", xtCityPick: "도시 선택",
       xtContinue: "이어서", xtJourney: "나의 여정", xtTerms: "개 용어",
+      v5Beta: "Beta", v5BetaLine: "베타 버전이에요. 내용은 커뮤니티(구독자)가 함께 검토하고 있어요.",
+      v5VideoTitle: "Daud의 설명", v5VideoSoon: "Daud의 영상 준비 중", v5VoiceSoon: "Daud의 음성 설명 준비 중",
+      v5VideoSoonSub: "곧 여기에서 Daud의 짧은 설명을 들을 수 있어요.", v5Watch: "영상 보기", v5Listen: "음성 듣기",
+      v5Feedback: "오류 신고 · 의견 보내기", v5FbSubject: "[베타 의견]", v5FbBody: "화면", v5FbHint: "아래에 발견한 오류나 의견을 적어 주세요.",
+      v5FbCopied: "받을 주소가 아직 없어요. 의견 내용을 복사해 두었어요.", v5FbFormMissing: "의견 보내기 링크가 아직 준비되지 않았어요.",
       resetDone: "기록을 지웠어요.", prototype: "프로토타입", lessonDoneSmall: "완료", locked: "잠김", quizReview: "퀴즈 다시", open: "열기", verses: "구절"
     },
     en: {
@@ -146,7 +184,7 @@
       example: "EXAMPLE", videoNone: "Today's video link is coming soon. How about today's lesson first?",
       videoFail: "Could not load the video list.", openVideo: "Watch the video",
       doneToday: "Today's lesson is done!", doneTodaySub: "Come back tomorrow, or open the next lesson now if you feel like more.",
-      nextLesson: "Start the next lesson now", allDone: "Week 1 complete!", allDoneSub: "You finished the first week. Next week's lessons are being prepared and reviewed. Meanwhile, revisit anything in the Library.",
+      nextLesson: "Start the next lesson now",       allDone: "All lessons complete!", weekDone: "Week one complete!", weekDoneSub: "You finished the first week. Keep going with the next lesson.", allDoneSub: "You finished every lesson. You can revisit any of them in the Library.",
       welcomeBack: "Welcome back", welcomeBackSub: function (n) { return "Rest days are fine. Let's continue from Day " + n + "."; },
       persona1: "I recently became Muslim", persona2: "I'm curious about Islam", persona3: "I want to refresh the basics",
       greet1: "We're cheering for your new start.", greet2: "Welcome — curiosity is a great start.", greet3: "Let's slowly rebuild the basics.",
@@ -168,7 +206,7 @@
       language: "Language", textSize: "Text size", appearance: "Appearance", thAuto: "Auto", thLight: "Light", thDark: "Dark", sizeS: "Small", sizeM: "Medium", sizeL: "Large",
       about: "About", reset: "Reset my progress", resetAsk: "Erase everything?", resetBody: "Finished lessons, quiz records and your streak will be removed. This cannot be undone.",
       cancel: "Cancel", confirm: "Erase", replayIntro: "Replay the intro", version: "Version", working: "This is a working title. The final name has not been chosen.",
-      sourcesTitle: "Sources and review", sourcesBody: "English Qur'an translation: The Clear Quran (Dr. Mustafa Khattab) on quran.com; hadith from sunnah.com translations; Arabic text is taken as-is from quran.com. Korean glosses and transliterations are unofficial and under review.",
+      bkJourney: "My journey", bkWeek1: "Week 1 · First steps", bkFurther: "Further reading", bkCare: "Schools of thought may explain this differently. During the beta we ask the community (subscribers) to review it.", bkOpenAny: "Open anytime", bkBiblio: "Bibliography", bkBiblioNote: "Lesson text is rewritten from this book in the app's short style. No photos or images from the book are used.", sourcesTitle: "Sources and review", sourcesBody: "English Qur'an translation: The Clear Quran (Dr. Mustafa Khattab) on quran.com; hadith from sunnah.com translations; Arabic text is taken as-is from quran.com. Korean glosses and transliterations are unofficial and under review.",
       xtExplore: "Explore", xtGuide: "First prayer guide", xtGuideS: "Follow step by step", xtTimes: "Prayer times · Qiblah", xtTimesS: "For your location, approx.",
       xtGloss: "Glossary", xtGlossS: "Simple terms for beginners", xtFaq: "New Muslim FAQ", xtFaqS: "Common questions",
       xtRemind: "Today's small reminder", xtRemindDone: "Today's lesson is done. One more step tomorrow!", xtRemindTodo: "Five minutes is enough for today's lesson.",
@@ -181,6 +219,11 @@
       xtGuideStart: "Start the guide", xtGuideDone: "Finish guide", xtGuideLesson: "Open the salah lesson",
       xtGuideNote: "The order and descriptions follow a commonly taught flow; details vary among schools.", xtCityPick: "Choose a city",
       xtContinue: "Continue", xtJourney: "My journey", xtTerms: " terms",
+      v5Beta: "Beta", v5BetaLine: "Beta version. The content is being reviewed together with the community (subscribers).",
+      v5VideoTitle: "From Daud", v5VideoSoon: "Daud's video coming soon", v5VoiceSoon: "Daud's voice explanation coming soon",
+      v5VideoSoonSub: "Soon you'll be able to hear a short explanation from Daud right here.", v5Watch: "Watch video", v5Listen: "Listen",
+      v5Feedback: "Report an error · Send feedback", v5FbSubject: "[Beta feedback]", v5FbBody: "Screen", v5FbHint: "Please write the error you found or your feedback below.",
+      v5FbCopied: "No feedback address yet. Your feedback text was copied.", v5FbFormMissing: "The feedback link is not set up yet.",
       resetDone: "Progress erased.", prototype: "Prototype", lessonDoneSmall: "Done", locked: "Locked", quizReview: "Retake quiz", open: "Open", verses: "verses"
     }
   };
@@ -193,18 +236,59 @@
   var qs = new URLSearchParams(location.search);
   function today() { var o = qs.get("today"); return /^\d{4}-\d{2}-\d{2}$/.test(o || "") ? o : fmt(new Date()); }
 
+  (function () {
+    var I = window.I18N || {};
+    XL.forEach(function (lg) {
+      var u = I[lg] && I[lg].ui; if (!u) return;
+      var o = {}; for (var k in T.en) o[k] = u[k] != null ? u[k] : T.en[k];
+      for (var k2 in u) if (!(k2 in o)) o[k2] = u[k2];
+      if (lg === "id") {
+        o.dayN = function (n) { return "Hari ke-" + n; };
+        o.streakDays = function (n) { return n + " hari beruntun"; };
+        o.welcomeBackSub = function (n) { return "Hari istirahat tidak apa-apa. Mari lanjutkan dari hari ke-" + n + "."; };
+        o.scoreOf = function (sc, n) { return sc + " dari " + n + " benar"; };
+        o.streakNow = function (n) { return "Anda sedang dalam " + n + " hari beruntun"; };
+      } else if (lg === "bn") {
+        o.dayN = function (n) { return bnNum(n) + " দিন"; };
+        o.streakDays = function (n) { return bnNum(n) + " দিন ধারাবাহিক"; };
+        o.welcomeBackSub = function (n) { return "বিরতির দিন হলেও সমস্যা নেই। " + bnNum(n) + " দিন থেকে চালিয়ে যাই।"; };
+        o.scoreOf = function (sc, n) { return bnNum(n) + "টির মধ্যে " + bnNum(sc) + "টি সঠিক"; };
+        o.streakNow = function (n) { return "আপনি " + bnNum(n) + " দিন ধরে ধারাবাহিক আছেন"; };
+      } else if (lg === "ur") {
+        o.dayN = function (n) { return "دن " + n; };
+        o.streakDays = function (n) { return n + " دن کا تسلسل"; };
+        o.welcomeBackSub = function (n) { return "آرام کے دن ٹھیک ہیں۔ دن " + n + " سے جاری رکھتے ہیں۔"; };
+        o.scoreOf = function (sc, n) { return n + " میں سے " + sc + " درست"; };
+        o.streakNow = function (n) { return "آپ " + n + " دن کے تسلسل پر ہیں"; };
+      } else {
+        o.dayN = function (n) { return "اليوم " + n; };
+        o.streakDays = function (n) { return "تتابع " + n + " يوم"; };
+        o.welcomeBackSub = function (n) { return "لا بأس بأيام الراحة. لنتابع من اليوم " + n + "."; };
+        o.scoreOf = function (sc, n) { return sc + " من " + n + " صحيحة"; };
+        o.streakNow = function (n) { return "أنت في تتابع لمدة " + n + " يوم"; };
+      }
+      o.ofN = function (i, n) { return i + " / " + n; };
+      T[lg] = o;
+    });
+  })();
+  function bnNum(n) { return String(n).replace(/[0-9]/g, function (d) { return "০১২৩৪৫৬৭৮৯"[+d]; }); }
+  function isXL() { return XL.indexOf(st.lang) >= 0; }
   function defaults() {
     var nl = (navigator.language || "ko").toLowerCase();
-    return { lang: nl.indexOf("ko") === 0 ? "ko" : "en", onboarded: false, persona: null, size: "m", theme: "auto", done: {}, active: [], bestStreak: 0, answered: 0, correct: 0, loc: null, method: "MWL", guideDone: false };
+    var dl = "en";
+    if (nl.indexOf("ko") === 0) dl = "ko";
+    else for (var li = 0; li < XL.length; li++) if (nl.indexOf(XL[li]) === 0) dl = XL[li];
+    return { lang: dl, onboarded: false, persona: null, size: "m", theme: "auto", done: {}, active: [], bestStreak: 0, answered: 0, correct: 0, loc: null, method: "MWL", guideDone: false };
   }
   function load() {
     try { var raw = localStorage.getItem(CFG.storageKey); if (raw) { var o = JSON.parse(raw); var d = defaults(); for (var k in d) if (!(k in o)) o[k] = d[k]; return o; } } catch (e) {}
     return defaults();
   }
   var st = load();
+  if (ALL_LANGS.indexOf(st.lang) < 0) st.lang = "en";
   function save() { try { localStorage.setItem(CFG.storageKey, JSON.stringify(st)); } catch (e) {} }
-  function L(o) { return o == null ? "" : (typeof o === "object" && !Array.isArray(o) && ("ko" in o || "en" in o) ? (o[st.lang] != null ? o[st.lang] : o.ko) : o); }
-  function t(k) { var v = T[st.lang][k]; return v === undefined ? T.ko[k] : v; }
+  function L(o) { return o == null ? "" : (typeof o === "object" && !Array.isArray(o) && ("ko" in o || "en" in o) ? (o[st.lang] != null ? o[st.lang] : (o.en != null ? o.en : o.ko)) : o); }
+  function t(k) { var tb = T[st.lang] || T.en; var v = tb[k]; return v === undefined ? (T.en[k] !== undefined ? T.en[k] : T.ko[k]) : v; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function appName() { return L(CFG.name); }
 
@@ -227,10 +311,10 @@
   }
 
   /* ------------------------------------------------------------ videos */
-  var videos = null, videoErr = false;
+  var videos = null, videoErr = false, videosDoc = null;
   function loadVideos() {
     return fetch(CFG.videosFile, { cache: "no-cache" }).then(function (r) { return r.json(); })
-      .then(function (j) { videos = j.videos || []; }).catch(function () { videoErr = true; videos = []; });
+      .then(function (j) { videos = j.videos || []; videosDoc = j; }).catch(function () { videoErr = true; videos = []; });
   }
   function videoFor(day) {
     if (!videos) return null; var td = today();
@@ -245,10 +329,10 @@
   function srcLink(s) { return s ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + " " + ic("ext") .replace('class="i "', 'class="i " style="width:.9em;height:.9em"') + "</a>" : ""; }
   function quoteBlock(q) {
     if (!q) return "";
-    return '<div class="quote"><span class="lab">' + (st.lang === "ko" ? "영어 원문 (출처 번역)" : "English text (source translation)") + "</span><q>" + esc(q.en) + "</q>" + srcLink({ label: q.ref, url: q.url }) + "</div>";
+    return '<div class="quote"><span class="lab">' + (st.lang === "ko" ? "영어 원문 (출처 번역)" : isXL() ? t("xQuoteLab") : "English text (source translation)") + "</span><q>" + esc(q.en) + "</q>" + (isXL() && q[st.lang] ? '<div class="mn qmn"><span class="qlab">' + esc(t("xMeaning")) + "</span>" + esc(q[st.lang]) + "</div>" : "") + srcLink({ label: q.ref, url: q.url }) + "</div>";
   }
   function cardHTML(c, day, idx, total) {
-    var h = '<div class="lhero"><img src="art/hero-' + day.id + '.webp" alt=""><span class="pill glass lh-pill">' + esc(t("dayN")(day.id)) + " · " + esc(L(day.title)) + '</span></div><div class="lbody"><div class="bubble">' + ic(c.ico) + "</div>";
+    var h = '<div class="lhero"><img src="' + heroImg(day.id) + '" alt=""><span class="pill glass lh-pill">' + esc(t("dayN")(day.id)) + " · " + esc(L(day.title)) + '</span></div><div class="lbody"><div class="bubble">' + ic(c.ico) + "</div>";
     h += '<div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px"><span class="pill">' + esc(t("dayN")(day.id)) + " · " + (idx + 1) + "/" + total + "</span>" + (c.review ? tag() : "") + "</div>";
     h += "<h2>" + esc(L(c.h)) + "</h2>";
     if (c.p) L(c.p).forEach(function (p) { h += "<p>" + esc(p) + "</p>"; });
@@ -260,20 +344,35 @@
     if (c.figs) h += '<div class="figs">' + c.figs.map(function (f) { return '<div class="fig"><img src="art/pose-' + esc(f.k) + '.webp" alt="' + esc(L(f.n)) + '" loading="lazy"><span>' + esc(L(f.n)) + "</span></div>"; }).join("") + "</div>";
     if (c.verses) h += c.verses.map(verseHTML).join("");
     if (c.table) h += '<table class="tbl">' + c.table.map(function (r) { return '<tr><td><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(L(r.n)) + "</a></td><td>" + r.c + " " + esc(t("verses")) + "</td></tr>"; }).join("") + "</table>";
+    if (c.table2) h += '<table class="tbl tbl2">' + c.table2.map(function (r) { return "<tr><td>" + esc(L(r[0])) + "</td><td><b>" + esc(L(r[1])) + "</b></td></tr>"; }).join("") + "</table>";
+    if (c.phrases) h += c.phrases.map(phraseHTML).join("");
     h += quoteBlock(c.quote) + quoteBlock(c.quote2);
     if (c.src) h += '<p class="small" style="margin-top:10px">' + esc(t("source")) + ": " + srcLink(c.src) + "</p>";
     if (c.note) h += '<div class="note">' + esc(L(c.note)) + "</div>";
+    if (c.care) h += '<div class="care-note">' + ic("chat") + "<span>" + esc(L(c.care) === true || c.care === true ? t("bkCare") : L(c.care)) + "</span></div>";
+    if (idx === total - 1 && day.book) h += bookCreditHTML(day.book);
     return h + "</div>";
+  }
+  function phraseHTML(f) {
+    var src = f.src ? '<div class="psrc">' + srcLink(f.src) + "</div>" : "";
+    var ar = (f.parts || [f.ar]).map(function (a) { return '<div class="ar" dir="rtl" lang="ar">' + a + "</div>"; }).join("");
+    return '<div class="verse phrase">' + (f.when ? '<span class="key">' + esc(L(f.when)) + "</span>" : "") + ar +
+      (phrasePron(f) ? '<div class="tr kpr">(' + esc(phrasePron(f)) + ")</div>" : "") +
+      (st.lang === "ar" ? "" : '<div class="mn">' + esc(L(f.m)) + "</div>") + (f.tr ? '<div class="en">' + esc(f.tr) + "</div>" : "") + src + "</div>";
+  }
+  function bookCreditHTML(pg) {
+    var B = window.BOOK_LESSONS && window.BOOK_LESSONS.book; if (!B) return "";
+    return '<div class="book-credit">' + ic("book") + "<span>" + esc(t("bkFurther")) + ": " + esc(L(B.title)) + " " + esc(pg) + "</span></div>";
   }
   function verseHTML(v) {
     return '<div class="verse"><span class="key">' + esc(v.key) + '</span><div class="ar" dir="rtl" lang="ar">' + v.ar + '</div><div class="tr">' + esc(v.tr) + "</div>" +
-      (st.lang === "ko" ? '<div class="mn">' + esc(v.ko) + '</div><div class="en">The Clear Quran: ' + esc(v.en) + "</div>" : '<div class="mn">' + esc(v.en) + '</div><div class="en">The Clear Quran · quran.com/' + esc(v.key.replace(":", "/")) + "</div>") + "</div>";
+      (st.lang === "ko" ? '<div class="mn">' + esc(v.ko) + '</div><div class="en">The Clear Quran: ' + esc(v.en) + "</div>" : st.lang === "ar" ? '<div class="en">The Clear Quran: ' + esc(v.en) + "</div>" : (isXL() && v[st.lang]) ? '<div class="mn"><span class="qlab">' + esc(t("xMeaning")) + "</span>" + esc(v[st.lang]) + '</div><div class="en">The Clear Quran: ' + esc(v.en) + "</div>" : '<div class="mn">' + esc(v.en) + '</div><div class="en">The Clear Quran · quran.com/' + esc(v.key.replace(":", "/")) + "</div>") + "</div>";
   }
 
 
   /* ------------------------------------------------------------ v3 helpers */
   var X = window.EXTRAS || { glossary: [], faq: [], guide: [] };
-  function heroImg(n) { return "art/hero-" + n + ".webp"; }
+  function heroImg(n) { return "art/hero-" + (((n - 1) % 7) + 1) + ".webp"; }
   function findVerse(key) {
     var found = null;
     DAYS.forEach(function (d) { d.cards.forEach(function (c) { (c.verses || []).forEach(function (v) { if (v.key === key) found = v; }); }); });
@@ -282,24 +381,25 @@
   function journeyHTML(opts) {
     var cd = currentDay();
     /* smooth winding curve through 7 nodes */
-    var pts = [];
-    for (var i = 0; i < TOTAL; i++) { var x = 7 + i * (86 / (TOTAL - 1)); var y = 50 + Math.sin(i * 1.15 + 0.4) * 26; pts.push([x, y]); }
+    var pts = [], W0 = 0, WN = TOTAL;
+    if (TOTAL > WEEK1) { W0 = Math.max(0, Math.min(cd - 4, TOTAL - WEEK1)); WN = WEEK1; }
+    for (var i = W0; i < W0 + WN; i++) { var x = 7 + (i - W0) * (86 / (WN - 1)); var y = 50 + Math.sin(i * 1.15 + 0.4) * 26; pts.push([x, y]); }
     function path(upto) {
       var d = "M" + pts[0][0] + " " + pts[0][1];
-      for (var k = 1; k <= upto; k++) { var a = pts[k - 1], b = pts[k], mx = (a[0] + b[0]) / 2; d += " C" + mx + " " + a[1] + " " + mx + " " + b[1] + " " + b[0] + " " + b[1]; }
+      for (var k = 1; k <= Math.min(upto, pts.length - 1); k++) { var a = pts[k - 1], b = pts[k], mx = (a[0] + b[0]) / 2; d += " C" + mx + " " + a[1] + " " + mx + " " + b[1] + " " + b[0] + " " + b[1]; }
       return d;
     }
     var doneN = doneCount();
     var svg = '<svg class="curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path d="' + path(TOTAL - 1) + '" fill="none" stroke="var(--line-2)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke" stroke-dasharray="1 7"/>' +
-      (doneN > 0 ? '<path d="' + path(Math.min(doneN, TOTAL - 1)) + '" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' : "") + "</svg>";
+      '<path d="' + path(WN - 1) + '" fill="none" stroke="var(--line-2)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke" stroke-dasharray="1 7"/>' +
+      (doneN > W0 ? '<path d="' + path(Math.min(doneN - W0, WN - 1)) + '" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' : "") + "</svg>";
     var nodes = pts.map(function (p, k) {
-      var id = k + 1, scls = st.done[id] ? "done" : (id === cd ? "now" : "");
+      var id = W0 + k + 1, scls = st.done[id] ? "done" : (id === cd ? "now" : "");
       var tag = scls === "done" || scls === "now" ? "button" : "div";
       var attr = tag === "button" ? ' data-act="lesson" data-v="' + id + '"' + (scls === "done" ? ' data-review="1"' : "") : "";
       return "<" + tag + ' class="jn ' + scls + '"' + attr + ' style="left:' + p[0] + "%;top:" + p[1] + '%" aria-label="' + esc(t("dayN")(id)) + '">' + (scls === "done" ? ic("check") : id) + "</" + tag + ">";
     }).join("");
-    return '<div class="journey"><div class="jhead"><b>' + esc(t("weekProg")) + '</b><span class="pill">' + doneCount() + "/" + TOTAL + '</span></div><div class="jpath">' + svg + nodes + "</div></div>";
+    return '<div class="journey"><div class="jhead"><b>' + esc(TOTAL > WEEK1 ? t("bkJourney") : t("weekProg")) + '</b><span class="pill">' + doneCount() + "/" + TOTAL + '</span></div><div class="jpath">' + svg + nodes + "</div></div>";
   }
 
   /* ------------------------------------------------------------ views */
@@ -307,7 +407,7 @@
 
   VIEWS.onboarding = function (p) {
     var step = p.step || 0, dots = '<div class="dotsnav">' + [0, 1, 2].map(function (i) { return '<i class="' + (i === step ? "on" : "") + '"></i>'; }).join("") + "</div>";
-    var top = '<div class="obtop"><img class="logo" src="icon-192.png" alt=""><div class="langseg"><button data-act="lang" data-v="ko" aria-pressed="' + (st.lang === "ko") + '">한국어</button><button data-act="lang" data-v="en" aria-pressed="' + (st.lang === "en") + '">English</button></div></div>';
+    var top = '<div class="obtop"><img class="logo" src="icon-192.png" alt=""><div class="langseg">' + ALL_LANGS.map(function (lg) { return '<button data-act="lang" data-v="' + lg + '" aria-pressed="' + (st.lang === lg) + '">' + LANG_NAMES[lg] + "</button>"; }).join("") + '</div></div>';
     if (step === 0) return '<div class="ob"><img class="obg" src="art/onboard.webp" alt="">' + top +
       '<div class="obin"><div><div class="kick">' + esc(t("obWelcome")) + "</div><h1>" + esc(appName()) + '</h1><p class="tag">' + esc(L(CFG.tagline)) + "</p></div>" +
       '<div class="stack">' + dots + '<button class="btn gold" data-act="ob" data-v="1">' + esc(t("obStart")) + " " + ic("arrow") + '</button><p class="fine">' + esc(t("working")) + "</p></div></div></div>";
@@ -325,11 +425,15 @@
     var cd = currentDay(), sc = streakCount(), h = "";
     var greet = st.persona ? t("greet" + st.persona) : L(CFG.tagline);
     var hr = new Date().getHours();
-    var tod = st.lang === "ko" ? (hr < 5 ? "고요한 밤이에요" : hr < 12 ? "좋은 아침이에요" : hr < 18 ? "좋은 오후예요" : "좋은 저녁이에요") : (hr < 5 ? "Peaceful night" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening");
-    h += '<div class="top"><div><div class="hi">' + esc(tod) + " · " + esc(greet) + "</div><h1>" + esc(t("hello")) + '</h1></div><div class="streak" title="' + esc(t("streak")) + '">' + ic("moon") + "<span>" + sc + "</span></div></div>";
+    var tod = st.lang === "ko" ? (hr < 5 ? "고요한 밤이에요" : hr < 12 ? "좋은 아침이에요" : hr < 18 ? "좋은 오후예요" : "좋은 저녁이에요") : isXL() ? (hr < 5 ? t("xNight") : hr < 12 ? t("xMorning") : hr < 18 ? t("xAfternoon") : t("xEvening")) : (hr < 5 ? "Peaceful night" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening");
+    h += '<div class="top"><div><div class="hi">' + esc(tod) + " · " + esc(greet) + "</div><h1>" + esc(t("hello")) + '</h1></div><div class="topright">' + betaBadge() + '<div class="streak" title="' + esc(t("streak")) + '">' + ic("moon") + "<span>" + sc + "</span></div></div></div>";
     var la = lastActive(), gap = la && la < addDays(today(), -1) && cd <= TOTAL;
     if (gap) h += '<div class="notice" style="margin-bottom:14px"><b>' + esc(t("welcomeBack")) + "</b><br>" + esc(t("welcomeBackSub")(cd)) + "</div>";
-    if (cd > TOTAL) {
+    var wk = TOTAL > WEEK1 && cd === WEEK1 + 1;
+    if (wk) {
+      var dw = DAYS[cd - 1];
+      h += '<div class="hero"><img class="bg" src="' + heroImg(dw.id) + '" alt=""><div class="top-row"><span class="pill glass">' + esc(t("dayN")(dw.id)) + " / " + TOTAL + '</span></div><div class="kicker">' + esc(t("weekProg")) + "</div><h2>" + esc(t("weekDone")) + "</h2><p>" + esc(t("weekDoneSub")) + '</p><button class="btn gold" data-act="lesson" data-v="' + dw.id + '">' + esc(L(dw.title)) + " " + ic("arrow") + "</button></div>";
+    } else if (cd > TOTAL) {
       h += '<div class="hero"><img class="bg" src="art/hero-7.webp" alt=""><div class="top-row"><span class="pill glass">' + esc(t("weekProg")) + " · " + TOTAL + "/" + TOTAL + '</span></div><div class="kicker">' + esc(t("weekProg")) + "</div><h2>" + esc(t("allDone")) + "</h2><p>" + esc(t("allDoneSub")) + '</p><button class="btn gold" data-act="tab" data-v="library">' + esc(t("library")) + " " + ic("arrow") + "</button></div>";
     } else {
       var d = DAYS[cd - 1], doneT = doneToday();
@@ -357,20 +461,22 @@
   VIEWS.lesson = function (p) {
     LS = { day: p.day, i: 0, review: !!p.review };
     var d = DAYS[p.day - 1];
-    return '<div class="lhead"><button class="iconbtn" data-act="lclose" aria-label="close">' + ic("x") + '</button><div class="bar"><i id="lbar" style="width:0%"></i></div><span class="pill" id="lcnt"></span></div>' +
-      '<div id="lbox" class="lcard"></div><div class="lfoot"><button class="btn ghost" id="lprev" data-act="lprev" aria-label="' + esc(t("prev")) + '">' + ic("back") + '</button><button class="btn" id="lnext" data-act="lnext"></button></div>';
+    return '<div class="lhead"><button class="iconbtn" data-act="lclose" aria-label="close">' + ic("x") + '</button><div class="bar"><i id="lbar" style="width:0%"></i></div><span class="pill" id="lcnt"></span><button class="iconbtn fb-btn" data-act="feedback" data-v="lesson" aria-label="' + esc(t("v5Feedback")) + '" title="' + esc(t("v5Feedback")) + '">' + ic("flag2") + '</button></div>' +
+      '<div id="lbox" class="lcard"></div><div id="lslot"></div><div class="lfoot"><button class="btn ghost" id="lprev" data-act="lprev" aria-label="' + esc(t("prev")) + '">' + ic("back") + '</button><button class="btn" id="lnext" data-act="lnext"></button></div>';
   };
   function drawCard(dir) {
-    var d = DAYS[LS.day - 1], n = d.cards.length, box = document.getElementById("lbox");
+    var d = DAYS[LS.day - 1], n = d.cards.length, box = gid("lbox");
     box.className = "lcard " + (dir ? "swap-" + dir : "");
     box.innerHTML = cardHTML(d.cards[LS.i], d, LS.i, n);
-    document.getElementById("lbar").style.width = ((LS.i + 1) / (n + 1) * 100) + "%";
-    document.getElementById("lcnt").textContent = (LS.i + 1) + "/" + n;
-    document.getElementById("lprev").style.visibility = LS.i === 0 ? "hidden" : "visible";
-    var last = LS.i === n - 1, nb = document.getElementById("lnext");
+    gid("lbar").style.width = ((LS.i + 1) / (n + 1) * 100) + "%";
+    gid("lcnt").textContent = (LS.i + 1) + "/" + n;
+    gid("lprev").style.visibility = LS.i === 0 ? "hidden" : "visible";
+    var last = LS.i === n - 1, nb = gid("lnext");
     nb.innerHTML = esc(last ? t("startQuiz") : t("next")) + " " + ic("arrow");
     nb.className = "btn" + (last ? " gold" : "");
-    document.querySelector(".screen").scrollTop = 0;
+    var slot = gid("lslot");
+    if (slot) slot.innerHTML = (LS.i === 0 ? explainSlotHTML(LS.day) : "") + betaLineHTML() + feedbackLinkHTML("lesson");
+    (document.querySelector(".screen[data-view]") || document.querySelector(".screen")).scrollTop = 0;
   }
 
   var QS = null;
@@ -385,13 +491,13 @@
     return '<div class="lhead"><button class="iconbtn" data-act="lclose" aria-label="close">' + ic("x") + '</button><div class="bar"><i id="qbar" style="width:0%"></i></div><span class="pill" id="qcnt"></span></div><div id="qbox"></div>';
   };
   function drawQ() {
-    var d = DAYS[QS.day - 1], q = d.quiz[QS.i], n = d.quiz.length, box = document.getElementById("qbox");
-    document.getElementById("qbar").style.width = (QS.i / n * 100) + "%";
-    document.getElementById("qcnt").textContent = QS.i + 1 + " / " + n;
+    var d = DAYS[QS.day - 1], q = d.quiz[QS.i], n = d.quiz.length, box = gid("qbox");
+    gid("qbar").style.width = (QS.i / n * 100) + "%";
+    gid("qcnt").textContent = QS.i + 1 + " / " + n;
     var opts = L(q.o), ord = QS.order[QS.i];
     box.innerHTML = '<div class="qwrap"><div class="qcard"><img src="' + heroImg(d.id) + '" alt=""><div class="row" style="gap:8px;flex-wrap:wrap"><span class="pill glass">' + esc(t("quizHead")) + " · " + esc(t("dayN")(d.id)) + "</span>" + (q.review ? tag() : "") + '</div><div class="qtext">' + esc(L(q.q)) + '</div></div><div class="opts">' +
       ord.map(function (oi, pos) { return '<button class="opt" data-act="pick" data-v="' + oi + '"><span class="k">' + "ABCD"[pos] + "</span><span>" + esc(opts[oi]) + "</span></button>"; }).join("") + '</div><div id="qexp"></div></div>';
-    document.querySelector(".screen").scrollTop = 0;
+    (document.querySelector(".screen[data-view]") || document.querySelector(".screen")).scrollTop = 0;
   }
   function pick(oi) {
     if (QS.picked !== null) return;
@@ -404,9 +510,9 @@
     });
     var last = QS.i === d.quiz.length - 1;
     if (navigator.vibrate) { try { navigator.vibrate(ok ? 18 : [30, 40, 30]); } catch (e) {} }
-    document.getElementById("qexp").innerHTML = '<div class="exp"><div class="res ' + (ok ? "ok" : "bad") + '"><span class="ric">' + ic(ok ? "check" : "x") + "</span>" + esc(ok ? t("correct") : t("wrong")) + "</div><div>" + esc(L(q.e)) + '</div><div style="margin-top:8px" class="small">' +
+    gid("qexp").innerHTML = '<div class="exp"><div class="res ' + (ok ? "ok" : "bad") + '"><span class="ric">' + ic(ok ? "check" : "x") + "</span>" + esc(ok ? t("correct") : t("wrong")) + "</div><div>" + esc(L(q.e)) + '</div><div style="margin-top:8px" class="small">' +
       (q.src ? esc(t("source")) + ": " + srcLink(q.src) : '<span class="tag-review">' + esc(t("sourceNone")) + "</span>") + '</div></div><div style="margin-top:14px"><button class="btn ' + (last ? "gold" : "") + '" data-act="qnext">' + esc(last ? t("lessonDone") : t("next")) + " " + ic("arrow") + "</button></div>";
-    var e = document.getElementById("qexp"); e.scrollIntoView({ behavior: "smooth", block: "end" });
+    var e = gid("qexp"); e.scrollIntoView({ behavior: "smooth", block: "end" });
   }
 
   VIEWS.result = function (p) {
@@ -428,7 +534,7 @@
     h += '<div class="stat" hidden><b>' + sc + "</b><span>" + esc(t("streak")) + "</span></div>";
     h += '<div class="sect"><div class="sect-h"><h3>' + esc(t("xtJourney")) + '</h3><span class="pill">' + dc + "/" + TOTAL + '</span></div><div class="vjourney">' + DAYS.map(function (d, k) {
       var r = st.done[d.id], cls = r ? "done" : (d.id === cd ? "now" : "todo");
-      return '<div class="vstep ' + (k % 2 ? "r " : "") + cls + '"><div class="vn"><img src="' + heroImg(d.id) + '" alt="" loading="lazy">' + (r ? '<span class="badge">' + ic("check") + "</span>" : "") + '</div><div class="grow"><b>' + esc(t("dayN")(d.id) + " · " + L(d.title)) + "</b><small>" + (r ? esc(t("scoreOf")(r.best, d.quiz.length)) : esc(d.id === cd ? t("todayLesson") : t("notYet"))) + "</small></div></div>"; }).join("") + "</div></div>";
+      return '<div class="vstep ' + (k % 2 ? "r " : "") + cls + '"><div class="vn"><img src="' + heroImg(d.id) + '" alt="" loading="lazy">' + (r ? '<span class="badge">' + ic("check") + "</span>" : "") + '</div><div class="grow"><b>' + esc(t("dayN")(d.id) + " · " + L(d.title)) + "</b><small>" + (r ? esc(t("scoreOf")(r.best, d.quiz.length)) : esc(d.id === currentDay() ? t("todayLesson") : t("notYet"))) + "</small></div></div>"; }).join("") + "</div></div>";
     h += '<div class="card sect"><h3>' + esc(t("recent")) + '</h3><div class="dots">';
     for (var i = 13; i >= 0; i--) { var ds = addDays(td, -i), on = st.active.indexOf(ds) >= 0; h += '<div class="dot ' + (on ? "on" : "") + (i === 0 ? " today" : "") + '" title="' + ds + '">' + (on ? ic("check").replace('class="i "', 'class="i " style="width:60%;height:60%;stroke-width:3"') : parse(ds).getDate()) + "</div>"; }
     h += '</div><p class="muted small" style="margin-top:10px">' + esc(t("restNote")) + "</p></div>";
@@ -441,9 +547,13 @@
       [["guide", "feat-guide", "xtGuide", "xtGuideS", "steps"], ["times", "feat-times", "xtTimes", "xtTimesS", "clock"], ["glossary", "feat-glossary", "xtGloss", "xtGlossS", "book"], ["faq", "feat-faq", "xtFaq", "xtFaqS", "chat"]].map(function (x) {
         return '<button class="ftile" data-act="nav" data-v="' + x[0] + '"><img src="art/' + x[1] + '.webp" alt="" loading="lazy"><span class="fic">' + ic(x[4]) + "</span><b>" + esc(t(x[2])) + "</b><span>" + esc(t(x[3])) + "</span></button>"; }).join("") + "</div>";
     h += '<div class="sect"><div class="sect-h"><h3>' + esc(t("finished")) + '</h3><span class="pill">' + doneCount() + "/" + TOTAL + '</span></div><div class="list">';
+    var lastCh = null;
     DAYS.forEach(function (d) {
       var r = st.done[d.id];
+      var ch = d.ch ? L(d.ch) : t("bkWeek1");
+      if (ch !== lastCh) { h += '<div class="chh">' + esc(ch) + "</div>"; lastCh = ch; }
       if (r) h += '<div class="litem"><img class="thumb" src="' + heroImg(d.id) + '" alt="" loading="lazy"><div class="grow"><b>' + esc(t("dayN")(d.id) + " · " + L(d.title)) + '</b><span class="muted small">' + esc(t("scoreOf")(r.best, d.quiz.length)) + '</span></div><button class="btn sm ghost" data-act="lesson" data-v="' + d.id + '" data-review="1">' + esc(t("open")) + "</button></div>";
+      else if (d.id === currentDay() || d.book) h += '<div class="litem"><img class="thumb" src="' + heroImg(d.id) + '" alt="" loading="lazy"><div class="grow"><b>' + esc(t("dayN")(d.id) + " · " + L(d.title)) + '</b><span class="muted small">' + esc(d.id === currentDay() ? t("todayLesson") : t("bkOpenAny")) + '</span></div><button class="btn sm ghost" data-act="lesson" data-v="' + d.id + '">' + esc(t("open")) + "</button></div>";
       else h += '<div class="litem lock"><img class="thumb" src="' + heroImg(d.id) + '" alt="" loading="lazy"><div class="grow"><b>' + esc(t("dayN")(d.id) + " · " + L(d.title)) + '</b><span class="muted small">' + esc(t("notYet")) + '</span></div><span class="chk" style="background:var(--surface-2);color:var(--muted)">' + ic("lock") + "</span></div>";
     });
     h += "</div></div>";
@@ -454,13 +564,17 @@
     return h;
   };
 
+  function bibliographyHTML() {
+    var B = window.BOOK_LESSONS && window.BOOK_LESSONS.book; if (!B) return "";
+    return '<div class="sect card biblio"><h3>' + esc(t("bkBiblio")) + '</h3><p class="small" style="margin-top:6px"><b>' + esc(L(B.title)) + "</b>" + (B.titleOrig ? " · " + esc(B.titleOrig) : "") + '</p><p class="small muted" style="margin-top:4px">' + esc(L(B.details)) + '</p><p class="small muted" style="margin-top:4px">' + esc(t("bkBiblioNote")) + "</p>" + (B.url ? '<p class="small" style="margin-top:6px">' + srcLink({ label: B.url.replace(/^https?:\/\//, ""), url: B.url }) + "</p>" : "") + "</div>";
+  }
   VIEWS.settings = function () {
-    return "<h1>" + esc(t("settings")) + '</h1><div class="sect card"><h3 style="margin-bottom:8px">' + esc(t("language")) + '</h3><div class="seg"><button data-act="lang" data-v="ko" aria-pressed="' + (st.lang === "ko") + '">한국어</button><button data-act="lang" data-v="en" aria-pressed="' + (st.lang === "en") + '">English</button></div>' +
+    return "<h1>" + esc(t("settings")) + '</h1><div class="sect card"><h3 style="margin-bottom:8px">' + esc(t("language")) + '</h3><div class="seg langpick">' + ALL_LANGS.map(function (lg) { return '<button data-act="lang" data-v="' + lg + '" aria-pressed="' + (st.lang === lg) + '">' + LANG_NAMES[lg] + "</button>"; }).join("") + '</div>' +
       '<h3 style="margin:18px 0 8px">' + esc(t("appearance")) + '</h3><div class="seg">' + [["auto", "thAuto"], ["light", "thLight"], ["dark", "thDark"]].map(function (x) { return '<button data-act="theme" data-v="' + x[0] + '" aria-pressed="' + ((st.theme || "auto") === x[0]) + '">' + esc(t(x[1])) + "</button>"; }).join("") + "</div>" +
       '<h3 style="margin:18px 0 8px">' + esc(t("textSize")) + '</h3><div class="seg">' + [["s", "sizeS"], ["m", "sizeM"], ["l", "sizeL"]].map(function (x) { return '<button data-act="size" data-v="' + x[0] + '" aria-pressed="' + (st.size === x[0]) + '">' + esc(t(x[1])) + "</button>"; }).join("") + "</div></div>" +
       '<div class="sect card"><h3>' + esc(t("sourcesTitle")) + '</h3><p class="small muted" style="margin-top:6px">' + esc(t("sourcesBody")) + '</p><p class="small muted" style="margin-top:8px">' + esc(t("disclaimer")) + "</p></div>" +
-      '<div class="sect stack"><button class="btn ghost" data-act="replay">' + esc(t("replayIntro")) + '</button><button class="btn ghost danger" data-act="resetask">' + esc(t("reset")) + "</button></div>" +
-      '<p class="center small muted" style="margin-top:22px"><b>' + esc(appName()) + "</b> · " + esc(t("prototype")) + " " + esc(CFG.version) + "<br>" + esc(t("working")) + "</p>";
+      bibliographyHTML() + '<div class="sect stack"><button class="btn ghost" data-act="replay">' + esc(t("replayIntro")) + '</button><button class="btn ghost danger" data-act="resetask">' + esc(t("reset")) + "</button></div>" +
+      betaLineHTML() + betaTransHTML() + feedbackLinkHTML("settings") + '<p class="center small muted" style="margin-top:22px"><b>' + esc(appName()) + "</b> · " + esc(t("prototype")) + " " + esc(CFG.version) + "<br>" + esc(t("working")) + "</p>";
   };
 
 
@@ -484,7 +598,7 @@
     });
     if (!items.length) return '<div class="empty">' + esc(t("xtNoResult")) + "</div>";
     return '<div class="glist">' + items.map(function (g) {
-      var other = st.lang === "ko" ? g.term.en : g.term.ko;
+      var other = st.lang === "ko" ? g.term.en : st.lang === "en" ? g.term.ko : (g.term[st.lang] ? g.term.en : g.term.ko);
       return '<details class="gitem"><summary><span class="glet">' + esc(L(g.term).charAt(0)) + '</span><span class="grow"><b>' + esc(L(g.term)) + "</b><small>" + esc(other) + '</small></span><span class="chev">' + ic("chev") + '</span></summary><div class="gbody"><p>' + esc(L(g.def)) + '</p><div class="src row" style="gap:8px;flex-wrap:wrap">' +
         (g.review ? tag() : "") + (g.src ? srcLink(g.src) : "") + "</div></div></details>";
     }).join("") + "</div>";
@@ -512,11 +626,11 @@
   VIEWS.guide = function (p) {
     if (p && p.reset) { GS.i = 0; GS.dir = "fwd"; }
     return '<div class="lhead"><button class="iconbtn" data-act="back" aria-label="close">' + ic("x") + '</button><div class="gsteps" id="gsteps">' +
-      X.guide.map(function (_, k) { return '<i class="' + (k <= GS.i ? "on" : "") + '"></i>'; }).join("") + '</div></div><div id="gbox"></div>' +
+      X.guide.map(function (_, k) { return '<i class="' + (k <= GS.i ? "on" : "") + '"></i>'; }).join("") + '</div><button class="iconbtn fb-btn" data-act="feedback" data-v="guide" aria-label="' + esc(t("v5Feedback")) + '" title="' + esc(t("v5Feedback")) + '">' + ic("flag2") + '</button></div><div id="gbox"></div>' +
       '<div class="gfoot"><button class="btn ghost" id="gprev" data-act="gprev" aria-label="' + esc(t("prev")) + '">' + ic("back") + '</button><button class="btn gold" id="gnext" data-act="gnext"></button></div>';
   };
   function drawGuide() {
-    var g = X.guide[GS.i], n = X.guide.length, box = document.getElementById("gbox"); if (!box) return;
+    var g = X.guide[GS.i], n = X.guide.length, box = gid("gbox"); if (!box) return;
     var steps = document.querySelectorAll("#gsteps i"); steps.forEach(function (el, k) { el.classList.toggle("on", k <= GS.i); });
     var pose = /^art\/pose-/.test(g.img);
     var h = '<div class="gcard' + (GS.dir === "back" ? " back" : "") + '"><div class="gimg' + (pose ? " pose" : "") + '"><img src="' + g.img + '" alt=""><span class="pill glass stepno">' + (GS.i + 1) + " / " + n + '</span></div><div class="gtxt">' +
@@ -528,10 +642,13 @@
     if (g.k === "done") h += '<p style="margin-top:12px"><button class="btn sm ghost" data-act="lesson" data-v="4">' + esc(t("xtGuideLesson")) + "</button></p>";
     h += "</div></div>";
     box.innerHTML = h;
-    document.getElementById("gprev").style.visibility = GS.i === 0 ? "hidden" : "visible";
-    var last = GS.i === n - 1, nb = document.getElementById("gnext");
+    gid("gprev").style.visibility = GS.i === 0 ? "hidden" : "visible";
+    var last = GS.i === n - 1, nb = gid("gnext");
     nb.innerHTML = esc(GS.i === 0 ? t("xtGuideStart") : last ? t("xtGuideDone") : t("next")) + " " + ic(last ? "check" : "arrow");
-    var sc = document.querySelector(".screen"); if (sc) sc.scrollTop = 0;
+    var gf = document.querySelector(".gfoot");
+    if (gf && !gid("gslot")) { var gs = document.createElement("div"); gs.id = "gslot"; gf.parentNode.insertBefore(gs, gf.nextSibling); }
+    var gslot = gid("gslot"); if (gslot) gslot.innerHTML = betaLineHTML() + feedbackLinkHTML("guide");
+    var sc = document.querySelector(".screen[data-view]"); if (sc) sc.scrollTop = 0;
   }
 
   /* ---- prayer times (approximate, in-app solar calculation) ---- */
@@ -629,7 +746,7 @@
     ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(function (k) { if (next == null && pt[k] != null && pt[k] > nowH) next = k; });
     var nextT = next ? pt[next] : null, nextName = next ? t("xt" + next.charAt(0).toUpperCase() + next.slice(1)) : t("xtFajr");
     if (!next) { var tm = new Date(now.getTime() + 86400000); var p2 = prayerTimes(tm, loc.lat, loc.lng, tz, st.method || "MWL"); nextT = p2.fajr == null ? null : p2.fajr + 24; }
-    var left = nextT == null ? "" : (function () { var d = Math.max(0, nextT - nowH), hh = Math.floor(d), mm = Math.floor((d - hh) * 60); return (st.lang === "ko" ? hh + "시간 " + mm + "분 " + t("xtIn") : hh + "h " + mm + "m " + t("xtIn")); })();
+    var left = nextT == null ? "" : (function () { var d = Math.max(0, nextT - nowH), hh = Math.floor(d), mm = Math.floor((d - hh) * 60); return (st.lang === "ko" ? hh + "시간 " + mm + "분 " + t("xtIn") : isXL() ? hh + " " + t("xHour") + " " + mm + " " + t("xMin") + " " + t("xtIn") : hh + "h " + mm + "m " + t("xtIn")); })();
     var locName = loc.city != null && CITIES[loc.city] ? L(CITIES[loc.city].n) : (loc.name || "");
     var h = '<div class="now-card"><img src="art/feat-times.webp" alt=""><div class="nk">' + esc(t("xtNext")) + " · " + esc(locName) + '</div><div class="nn">' + esc(nextName) + " · " + fmtH(nextT) + '</div><div class="nc">' + esc(left) + "</div></div>";
     h += '<div class="plist">' + PKEYS.map(function (k) {
@@ -641,37 +758,82 @@
     h += '<div class="approx">' + ic("clock") + "<span>" + esc(t("xtApprox")) + " " + tag() + "</span></div>";
     /* qibla */
     var qb = qiblaBearing(loc.lat, loc.lng);
-    var ticks = ""; for (var k = 0; k < 72; k++) ticks += '<i class="tick" style="transform:rotate(' + (k * 5) + "deg)" + (k % 18 === 0 ? ";height:14px;background:var(--accent)" : "") + '"></i>';
-    h += '<div class="sect"><div class="sect-h"><h3>' + esc(t("xtQibla")) + '</h3></div><div class="card"><div class="qib"><div class="dial" id="dial"><div class="rose" id="rose">' + ticks +
-      '<span class="card-n">N</span><span class="card-e">E</span><span class="card-s">S</span><span class="card-w">W</span></div><div class="needle" id="needle" data-q="' + qb.toFixed(1) + '" style="transform:rotate(' + qb.toFixed(1) + 'deg)"><svg class="nsvg" viewBox="0 0 250 250" aria-hidden="true"><path d="M125 32 L139 118 L125 110 L111 118 Z" fill="url(#qg)"/><path d="M125 140 L134 150 L125 206 L116 150 Z" fill="currentColor" opacity=".35"/><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6c684"/><stop offset="1" stop-color="#b88c3e"/></linearGradient></defs></svg><span class="hub"></span></div></div></div>' +
+    var ticks = ""; for (var k = 0; k < 72; k++) ticks += '<i class="tick" style="transform:rotate(' + (k * 5) + "deg)" + (k % 18 === 0 ? ";height:16px;width:3px;background:var(--accent)" : (k % 6 === 0 ? ";height:11px" : "")) + '"></i>';
+    h += '<div class="sect"><div class="sect-h"><h3>' + esc(t("xtQibla")) + '</h3></div><div class="card"><div class="qib"><div class="dial" id="dial"><div class="rose" id="rose"><span class="inner-ring"></span>' + ticks +
+      '<span class="card-n">N</span><span class="card-e">E</span><span class="card-s">S</span><span class="card-w">W</span></div><div class="needle" id="needle" data-q="' + qb.toFixed(1) + '" style="transform:rotate(' + qb.toFixed(1) + 'deg)"><svg class="nsvg" viewBox="0 0 250 250" aria-hidden="true"><path d="M125 30 L146 124 L125 114 Z" fill="#f0d28e"/><path d="M125 30 L104 124 L125 114 Z" fill="#b88c3e"/><path d="M125 136 L140 128 L125 214 L110 128 Z" fill="currentColor" opacity=".28"/><path d="M125 136 L125 214 L110 128 Z" fill="currentColor" opacity=".18"/><defs><linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6c684"/><stop offset="1" stop-color="#b88c3e"/></linearGradient></defs></svg><span class="hub"></span></div></div></div>' +
       '<div class="qib-deg">' + Math.round(qb) + "°<small>" + esc(t("xtQiblaS")) + "</small></div>" +
       '<div class="center" style="margin-top:10px"><button class="btn sm ghost" data-act="compass">' + ic("compass") + " " + esc(compassOn ? t("xtCompassOff") : t("xtCompassOn")) + '</button></div>' +
       '<p class="small muted center" id="cnote" style="margin-top:8px">' + esc(t("xtCompassNote")) + "</p></div></div>";
     return h;
   }
   VIEWS.times = function () { return subHead(t("xtTimes")) + '<div id="tbody">' + timesBody() + "</div>"; };
-  function refreshTimes() { var b = document.getElementById("tbody"); if (b) b.innerHTML = timesBody(); }
+  function refreshTimes() { var b = gid("tbody"); if (b) b.innerHTML = timesBody(); }
   function onOrient(e) {
     var hd = null;
     if (typeof e.webkitCompassHeading === "number") hd = e.webkitCompassHeading;
     else if (e.absolute && e.alpha != null) hd = 360 - e.alpha;
     else if (e.alpha != null) hd = 360 - e.alpha;
     if (hd == null) return; heading = hd;
-    var rose = document.getElementById("rose"), nd = document.getElementById("needle");
+    var rose = gid("rose"), nd = gid("needle");
     if (rose) rose.style.transform = "rotate(" + (-hd) + "deg)";
     if (nd) nd.style.transform = "rotate(" + (parseFloat(nd.getAttribute("data-q")) - hd) + "deg)";
   }
   function stopCompass() { compassOn = false; window.removeEventListener("deviceorientationabsolute", onOrient); window.removeEventListener("deviceorientation", onOrient); }
 
+
+  /* ------------------------------------------------------------ v5: beta label, feedback, Daud explain slot */
+  function betaBadge() { return CFG.beta === false ? "" : '<span class="beta-badge">' + esc(t("v5Beta")) + "</span>"; }
+  function betaLineHTML() { return CFG.beta === false ? "" : '<p class="beta-line">' + betaBadge() + "<span>" + esc(t("v5BetaLine")) + "</span></p>"; }
+  function feedbackLinkHTML(where) {
+    return '<div class="fb-row"><button class="fb-link" data-act="feedback" data-v="' + where + '">' + ic("flag2") + "<span>" + esc(t("v5Feedback")) + "</span></button></div>";
+  }
+  function screenLabel(where) {
+    if (where === "lesson" && LS) { var d = DAYS[LS.day - 1]; return (st.lang === "ko" ? LS.day + "일차 레슨" : isXL() ? t("xLessonLabel") + " " + LS.day : "Day " + LS.day + " lesson") + " · " + (st.lang === "ko" ? "카드 " : isXL() ? t("xCard") + " " : "card ") + (LS.i + 1) + "/" + d.cards.length + " · " + L(d.cards[LS.i].h); }
+    if (where === "guide") { var g = X.guide[GS.i]; return (st.lang === "ko" ? "첫 예배 가이드 " : isXL() ? t("xGuideLabel") + " " : "First prayer guide ") + (GS.i + 1) + "/" + X.guide.length + " · " + L(g.t); }
+    return route.name;
+  }
+  function openFeedback(where) {
+    var F = CFG.feedback || {};
+    var label = screenLabel(where);
+    var subject = t("v5FbSubject") + " " + L(CFG.name) + " · " + label;
+    var body = t("v5FbBody") + ": " + label + "\n" + (st.lang === "ko" ? "언어" : isXL() ? t("xLang") : "Language") + ": " + st.lang + " · " + (st.lang === "ko" ? "버전" : isXL() ? t("xVersion") : "Version") + ": " + (CFG.version || "") + "\n\n" + t("v5FbHint") + "\n\n";
+    if (F.formUrl) {
+      var u = F.formUrl.replace("{subject}", encodeURIComponent(subject)).replace("{body}", encodeURIComponent(body));
+      window.open(u, "_blank", "noopener"); return;
+    }
+    if (F.email) { window.location.href = "mailto:" + F.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body); return; }
+    /* placeholder: nothing configured yet */
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(subject + "\n\n" + body).catch(function () {});
+    toast(t("v5FbCopied"));
+  }
+  function explainFor(day) {
+    var L5 = videosDoc && videosDoc.lessonExplain; if (!L5) return null;
+    var e = L5[String(day)];
+    return e && e.url ? e : (e ? { kind: e.kind || "video", url: "" } : null);
+  }
+  function explainSlotHTML(day) {
+    var e = explainFor(day) || { kind: "video", url: "" };
+    var voice = e.kind === "audio" || e.kind === "voice";
+    if (e.url) {
+      return '<a class="dslot" href="' + esc(e.url) + '" target="_blank" rel="noopener"><span class="dthumb"><img src="' + heroImg(day) + '" alt=""><span class="dplay">' + ic(voice ? "mic" : "play", voice ? "" : "fill") + '</span></span><span class="grow"><small>' + esc(t("v5VideoTitle")) + "</small><b>" + esc(e.title ? L(e.title) : (voice ? t("v5Listen") : t("v5Watch"))) + '</b></span>' + ic("ext") + "</a>";
+    }
+    return '<div class="dslot soon"><span class="dthumb"><img src="' + heroImg(day) + '" alt=""><span class="dplay">' + ic(voice ? "mic" : "play", voice ? "" : "fill") + '</span></span><span class="grow"><small>' + esc(t("v5VideoTitle")) + "</small><b>" + esc(voice ? t("v5VoiceSoon") : t("v5VideoSoon")) + "</b><span class=\"dsub\">" + esc(t("v5VideoSoonSub")) + "</span></span></div>";
+  }
+
   /* ------------------------------------------------------------ router */
   var route = { name: "home", params: {} };
+  /* v5: look up elements inside the current screen only (an outgoing screen can linger ~330ms during transitions) */
+  function gid(id) { var cur = $view.lastElementChild; var e = cur && cur.querySelector("#" + id); return e || (cur ? null : document.getElementById(id)); }
   function go(name, params, dir) {
     if (route.name === "times" && name !== "times") stopCompass();
     route = { name: name, params: params || {} };
     var el = document.createElement("section"); el.className = "screen in-" + (dir || "fade"); el.setAttribute("data-view", name);
     el.innerHTML = VIEWS[name](route.params);
-    var old = $view.firstElementChild;
-    if (old) { old.className = "screen out-" + (dir || "fade"); old.removeAttribute("data-view"); setTimeout(function () { old.remove(); }, 330); }
+    /* v5: retire every earlier screen (rapid navigation can leave more than one behind) */
+    Array.prototype.slice.call($view.children).forEach(function (old) {
+      if (!old.hasAttribute("data-view") && / out-/.test(old.className)) return;
+      old.className = "screen out-" + (dir || "fade"); old.removeAttribute("data-view"); setTimeout(function () { old.remove(); }, 330);
+    });
     $view.appendChild(el);
     var showTabs = TABS.indexOf(name) >= 0;
     $tabs.hidden = !showTabs; document.body.classList.toggle("has-tabs", showTabs);
@@ -694,7 +856,23 @@
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", dark ? "#0d1715" : "#f5f1e9");
   }
   if (darkMQ && darkMQ.addEventListener) darkMQ.addEventListener("change", function () { applyTheme(); });
-  function applySize() { document.documentElement.setAttribute("data-size", st.size); document.documentElement.lang = st.lang; applyTheme(); }
+  var LANG_NAMES = { ko: "한국어", en: "English", bn: "বাংলা", id: "Bahasa Indonesia", ur: "اردو", ar: "العربية" };
+  function phrasePron(f) {
+    if (st.lang === "ko" || !isXL()) return f.kpr;
+    if (st.lang === "ar") return "";
+    var P2 = window.PRON && window.PRON[st.lang];
+    return (P2 && P2[f.kpr]) || f.kpr;
+  }
+  function applyDir() {
+    var r = document.documentElement;
+    r.lang = st.lang; r.dir = RTL_LANGS[st.lang] ? "rtl" : "ltr";
+    r.setAttribute("data-lang", st.lang);
+  }
+  function betaTransHTML() {
+    if (!isXL()) return "";
+    return '<p class="beta-tr"><button class="fb-link" data-act="feedback" data-v="settings">' + ic("flag2") + "<span>" + esc(t("xBetaTr")) + "</span></button></p>";
+  }
+  function applySize() { document.documentElement.setAttribute("data-size", st.size); applyDir(); applyTheme(); }
   function toast(msg) { var m = document.createElement("div"); m.className = "notice"; m.style.cssText = "position:absolute;left:18px;right:18px;bottom:84px;z-index:40;text-align:center;animation:inFade .25s both"; m.textContent = msg; document.querySelector(".phone").appendChild(m); setTimeout(function () { m.remove(); }, 2200); }
 
   document.addEventListener("click", function (e) {
@@ -702,7 +880,7 @@
     var a = b.getAttribute("data-act"), v = b.getAttribute("data-v");
     switch (a) {
       case "tab": go(v, {}, route.name === "result" || route.name === "lesson" || route.name === "quiz" ? "back" : "fade"); break;
-      case "lang": st.lang = v; save(); applySize(); go(route.name, route.params, "fade"); break;
+      case "lang": if (ALL_LANGS.indexOf(v) < 0) break; st.lang = v; save(); applySize(); go(route.name, route.params, "fade"); break;
       case "size": st.size = v; save(); applySize(); go(route.name, route.params, "fade"); break;
       case "theme": st.theme = v; save(); applyTheme(); go(route.name, route.params, "fade"); break;
       case "ob": go("onboarding", { step: +v }, "fwd"); break;
@@ -722,30 +900,31 @@
         break; }
       case "nav": go(v, { reset: v === "guide" }, "fwd"); break;
       case "back": go("home", {}, "back"); break;
-      case "gcat": GL.cat = v; document.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-v") === v); }); document.getElementById("glist").innerHTML = glossList(); break;
+      case "gcat": GL.cat = v; document.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-v") === v); }); gid("glist").innerHTML = glossList(); break;
       case "gnext": if (GS.i < X.guide.length - 1) { GS.i++; GS.dir = "fwd"; drawGuide(); } else { st.guideDone = true; save(); go("home", {}, "back"); } break;
       case "gprev": if (GS.i > 0) { GS.i--; GS.dir = "back"; drawGuide(); } break;
       case "geo": {
         if (!navigator.geolocation) { toast(t("xtLocFail")); break; }
         toast(t("xtLocating"));
         navigator.geolocation.getCurrentPosition(function (pos) {
-          st.loc = { lat: pos.coords.latitude, lng: pos.coords.longitude, name: st.lang === "ko" ? "내 위치" : "My location", city: null }; save(); refreshTimes();
+          st.loc = { lat: pos.coords.latitude, lng: pos.coords.longitude, name: st.lang === "ko" ? "내 위치" : isXL() ? t("xMyLoc") : "My location", city: null }; save(); refreshTimes();
         }, function () { toast(t("xtLocFail")); }, { timeout: 10000, maximumAge: 600000 });
         break; }
       case "compass": {
         if (compassOn) { stopCompass(); refreshTimes(); break; }
         var startC = function () { compassOn = true; window.addEventListener("deviceorientationabsolute", onOrient); window.addEventListener("deviceorientation", onOrient); refreshTimes();
-          setTimeout(function () { if (compassOn && heading == null) { var n = document.getElementById("cnote"); if (n) n.textContent = t("xtNoCompass"); } }, 1500); };
+          setTimeout(function () { if (compassOn && heading == null) { var n = gid("cnote"); if (n) n.textContent = t("xtNoCompass"); } }, 1500); };
         if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") DeviceOrientationEvent.requestPermission().then(function (r) { if (r === "granted") startC(); }).catch(function () {});
         else startC();
         break; }
+      case "feedback": openFeedback(v); break;
       case "resetask": { var m = document.createElement("div"); m.className = "modal"; m.id = "modal"; m.innerHTML = '<div class="card center"><h2>' + esc(t("resetAsk")) + '</h2><p class="muted" style="margin:8px 0 16px">' + esc(t("resetBody")) + '</p><div class="stack"><button class="btn ghost" data-act="modalno">' + esc(t("cancel")) + '</button><button class="btn danger" style="background:var(--wrong)" data-act="resetyes">' + esc(t("confirm")) + "</button></div></div>"; document.querySelector(".phone").appendChild(m); break; }
       case "modalno": document.getElementById("modal").remove(); break;
       case "resetyes": { var keep = { lang: st.lang, size: st.size, theme: st.theme }; st = defaults(); st.lang = keep.lang; st.size = keep.size; st.theme = keep.theme; st.onboarded = true; save(); document.getElementById("modal").remove(); go("settings", {}, "fade"); toast(t("resetDone")); break; }
     }
   });
   document.addEventListener("input", function (e) {
-    if (e.target && e.target.id === "gq") { GL.q = e.target.value; var g = document.getElementById("glist"); if (g) g.innerHTML = glossList(); }
+    if (e.target && e.target.id === "gq") { GL.q = e.target.value; var g = gid("glist"); if (g) g.innerHTML = glossList(); }
   });
   document.addEventListener("change", function (e) {
     var el = e.target, a = el && el.getAttribute && el.getAttribute("data-act");
@@ -757,7 +936,7 @@
   document.addEventListener("touchstart", function (e) { sx = route.name === "lesson" ? e.touches[0].clientX : null; }, { passive: true });
   document.addEventListener("touchend", function (e) {
     if (sx === null || route.name !== "lesson") return; var dx = e.changedTouches[0].clientX - sx; sx = null;
-    if (Math.abs(dx) < 60) return; document.querySelector(dx < 0 ? "#lnext" : "#lprev").click();
+    if (Math.abs(dx) < 60) return; var fwd = RTL_LANGS[st.lang] ? dx > 0 : dx < 0; var tgt = document.querySelector(fwd ? "#lnext" : "#lprev"); if (tgt) tgt.click();
   }, { passive: true });
 
   /* ------------------------------------------------------------ boot */

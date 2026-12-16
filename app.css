@@ -534,3 +534,110 @@ html:lang(ko) .ob h1{font-size:2.35rem}
 .ftile b,.brand b{font-weight:400}
 html:lang(ko) .ftile b{font-weight:500}
 .btn{font-weight:600;letter-spacing:-.005em}
+
+/* ==========================================================================
+   v5 (2026-12-15): beta label, feedback, Daud explain slot, lighter lesson text, refined qibla
+   ========================================================================== */
+.topright{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.beta-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-family:var(--font-body);font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent-ink);background:var(--accent-soft);border:1px solid var(--review-line)}
+.beta-line{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px 4px 0;font-size:.74rem;color:var(--muted);text-align:center;line-height:1.45}
+.fb-btn{margin-left:2px}
+.fb-btn svg{width:18px;height:18px}
+.fb-row{display:flex;justify-content:center;margin-top:10px}
+.fb-link{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;font-size:.8rem;font-weight:600;color:var(--muted);background:transparent;border:1px solid var(--line-2);transition:transform .16s var(--ease),color .2s}
+.fb-link svg{width:15px;height:15px}
+.fb-link:active{transform:scale(.97);color:var(--text)}
+#lslot,#gslot{padding-bottom:4px}
+
+/* Daud explain slot */
+.dslot{display:flex;align-items:center;gap:14px;margin-top:16px;padding:10px 14px 10px 10px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-1);text-decoration:none;color:inherit}
+.dslot.soon{border-style:dashed;border-color:var(--line-2);box-shadow:none;background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.dthumb{position:relative;width:64px;height:64px;border-radius:18px;overflow:hidden;flex:none}
+.dthumb img{width:100%;height:100%;object-fit:cover}
+.dslot.soon .dthumb img{filter:saturate(.75) brightness(.95)}
+.dplay{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:rgba(6,26,22,.28)}
+.dplay svg{width:24px;height:24px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.dslot small{display:block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent-ink)}
+.dslot b{display:block;font-size:.95rem;font-weight:700;line-height:1.3;margin-top:1px}
+.dslot .dsub{display:block;font-size:.76rem;color:var(--muted);margin-top:2px;line-height:1.4}
+
+/* lighter lesson text: one idea per line, airy */
+.lbody > p{font-size:1.04rem;line-height:1.65;margin:10px 0;color:var(--text-2)}
+.lbody > p + p{padding-top:10px;border-top:1px solid var(--line)}
+.lcard h2{margin-bottom:12px}
+
+/* refined qibla compass */
+.dial{background:radial-gradient(circle at 50% 35%,var(--surface) 0%,var(--surface-2) 70%,color-mix(in srgb,var(--accent) 10%,var(--surface-2)) 100%);
+  box-shadow:var(--shadow-2), inset 0 0 0 1px var(--line-2), inset 0 0 0 9px color-mix(in srgb,var(--surface) 55%,transparent), inset 0 0 0 10px color-mix(in srgb,var(--accent) 35%,transparent)}
+.dial::after{content:"";position:absolute;left:50%;top:-2px;width:0;height:0;margin-left:-7px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid var(--primary);z-index:3}
+.dial .tick{height:7px;opacity:.8}
+.dial .card-n{font-family:var(--font-display);font-size:.95rem}
+.needle .nsvg{filter:drop-shadow(0 6px 10px rgba(120,86,24,.28))}
+.needle .hub{width:20px;height:20px;margin:-10px 0 0 -10px;background:radial-gradient(circle at 35% 30%,#f3e3bf,#b88c3e);border:3px solid var(--surface);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+
+.dial .inner-ring{position:absolute;inset:40px;border-radius:50%;border:1px solid color-mix(in srgb,var(--accent) 28%,transparent)}
+
+/* ===== book lessons (v5 coverage) ===== */
+.phrase .kpr{font-weight:600}
+.phrase .psrc{margin-top:6px;font-size:.82rem}
+.care-note{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb, var(--gold) 12%, transparent);font-size:.84rem;line-height:1.5;color:var(--muted)}
+.care-note .i{flex:none;width:1.05em;height:1.05em;margin-top:.2em}
+.book-credit{display:flex;gap:8px;align-items:center;margin-top:14px;padding-top:10px;border-top:1px dashed var(--line-2);font-size:.82rem;color:var(--muted)}
+.book-credit .i{flex:none;width:1.05em;height:1.05em}
+.chh{margin:16px 2px 8px;font-size:.8rem;font-weight:700;letter-spacing:.04em;color:var(--muted);text-transform:none}
+.tbl2 td:last-child{text-align:right;white-space:nowrap}
+.biblio b{font-size:1rem}
+
+/* ===== i18n: bn / id / ur / ar (2026-12-16) ===== */
+html[data-lang="bn"]{--font-body:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;--font-display:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif}
+html[data-lang="id"]{--font-body:"Inter","Pretendard",system-ui,sans-serif}
+html[data-lang="ur"]{--font-body:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif;--font-display:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif}
+html[data-lang="ar"]{--font-body:"Noto Naskh Arabic","Noto Sans Arabic",serif;--font-display:"Noto Naskh Arabic","Noto Sans Arabic",serif}
+html[data-lang="bn"] body{line-height:1.85;letter-spacing:0}
+html[data-lang="id"] body{letter-spacing:0}
+html[data-lang="ur"] body{line-height:2.25;letter-spacing:0}
+html[data-lang="ar"] body{line-height:1.95;letter-spacing:0}
+html[data-lang="bn"] h1,html[data-lang="bn"] h2,html[data-lang="bn"] h3,html[data-lang="id"] h1,html[data-lang="id"] h2,html[data-lang="id"] h3{letter-spacing:0;line-height:1.45}
+html[data-lang="ur"] h1,html[data-lang="ur"] h2,html[data-lang="ur"] h3{letter-spacing:0;line-height:2.05;font-weight:600}
+html[data-lang="ar"] h1,html[data-lang="ar"] h2,html[data-lang="ar"] h3{letter-spacing:0;line-height:1.6}
+html[data-lang="ur"] .qtext,html[data-lang="ar"] .qtext{line-height:2}
+html[data-lang="ur"] .eyebrow,html[data-lang="ar"] .eyebrow,html[data-lang="bn"] .eyebrow{letter-spacing:.02em;text-transform:none}
+html[data-lang="ur"] .quote q,html[data-lang="ar"] .quote q{font-family:"Inter",system-ui,sans-serif;direction:ltr;text-align:left}
+html[data-lang="ur"] .verse .tr,html[data-lang="ar"] .verse .tr,html[data-lang="bn"] .verse .tr:not(.kpr){direction:ltr;text-align:left}
+html[data-lang="ur"] .phrase .kpr,html[data-lang="bn"] .phrase .kpr{direction:rtl}
+html[data-lang="bn"] .phrase .kpr{direction:ltr}
+.qlab{display:block;font-size:.72rem;font-weight:700;color:var(--muted);margin-bottom:2px}
+.quote .qmn{margin-top:8px}
+.langseg{flex-wrap:wrap;max-width:70vw;justify-content:flex-end;gap:2px}
+.langpick{flex-wrap:wrap;gap:4px}
+.langpick button{flex:1 1 30%}
+.beta-tr{margin:10px 0 0;text-align:center}
+.beta-tr .fb-link{font-size:.8rem}
+/* RTL: Urdu & Arabic */
+html[dir="rtl"] body{text-align:right}
+html[dir="rtl"] .quote q{direction:ltr;text-align:left}
+html[dir="rtl"] .verse .ar{text-align:right}
+html[dir="rtl"] [dir="ltr"]{direction:ltr}
+html[dir="rtl"] .back,html[dir="rtl"] .chev,html[dir="rtl"] .arrow,html[dir="rtl"] .go{transform:scaleX(-1)}
+html[dir="rtl"] input,html[dir="rtl"] select{text-align:right}
+html[dir="rtl"] .jpath{direction:ltr}
+html[dir="rtl"] .ftile,html[dir="rtl"] .opt,html[dir="rtl"] .choice{text-align:right}
+html[dir="rtl"] .ftile .fic{left:auto;right:12px}
+html[dir="rtl"] .lhero .lh-pill{left:auto;right:16px}
+html[dir="rtl"] .gcard .gimg .stepno{left:auto;right:16px}
+html[dir="rtl"] .lcard li{padding-left:0;padding-right:26px}
+html[dir="rtl"] .lcard ul li::before{left:auto;right:6px}
+html[dir="rtl"] .lcard ol li{padding-left:0;padding-right:34px}
+html[dir="rtl"] .lcard ol li::before{left:auto;right:0}
+html[dir="rtl"] .quote{padding:var(--s4) var(--s5) var(--s4) var(--s4);border-left:0;border-right:3px solid var(--accent)}
+html[dir="rtl"] .tbl td:last-child,html[dir="rtl"] .tbl2 td:last-child{text-align:left}
+html[dir="rtl"] .vstep.r{margin-left:0;margin-right:auto;flex-direction:row;text-align:left}
+html[dir="rtl"] .vstep:not(.r){flex-direction:row-reverse;text-align:right}
+html[dir="rtl"] .vstep .vn .badge{right:auto;left:-2px}
+html[dir="rtl"] .choice .ck,html[dir="rtl"] .gitem .chev,html[dir="rtl"] .faq .chev{margin-left:0;margin-right:auto}
+html[dir="rtl"] .chips{padding-left:var(--s5);padding-right:var(--s5)}
+html[dir="rtl"] .qib-deg small{margin-left:0;margin-right:6px}
+html[dir="rtl"] .fb-btn{margin-left:0;margin-right:2px}
+html[dir="rtl"] .iconbtn svg,html[dir="rtl"] #lprev svg,html[dir="rtl"] #gprev svg,html[dir="rtl"] .gitem .chev svg,html[dir="rtl"] .faq .chev svg{transform:scaleX(-1)}
+html[dir="rtl"] .dial,html[dir="rtl"] .compass{direction:ltr}
