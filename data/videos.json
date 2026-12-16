@@ -82,5 +82,64 @@
         "en": "[Example] Day 7 related video (Weekly review)"
       }
     }
-  ]
+  ],
+  "_README_lessonExplain": "v5: 각 레슨(1~7)의 'Daud의 설명' 칸. url 이 비어 있으면 'Daud의 영상 준비 중' 자리표시가 보여요. url 에 영상/음성 주소를 넣고, 음성이면 kind 를 \"audio\" 로 바꾸세요.",
+  "lessonExplain": {
+    "1": {
+      "url": "",
+      "kind": "video",
+      "title": {
+        "ko": "",
+        "en": ""
+      }
+    },
+    "2": {
+      "url": "",
+      "kind": "video",
+      "title": {
+        "ko": "",
+        "en": ""
+      }
+    },
+    "3": {
+      "url": "",
+      "kind": "video",
+      "title": {
+        "ko": "",
+        "en": ""
+      }
+    },
+    "4": {
+      "url": "",
+      "kind": "video",
+      "title": {
+        "ko": "",
+        "en": ""
+      }
+    },
+    "5": {
+      "url": "",
+      "kind": "video",
+      "title": {
+        "ko": "",
+        "en": ""
+      }
+    },
+    "6": {
+      "url": "",
+      "kind": "video",
+      "title": {
+        "ko": "",
+        "en": ""
+      }
+    },
+    "7": {
+      "url": "",
+      "kind": "video",
+      "title": {
+        "ko": "",
+        "en": ""
+      }
+    }
+  }
 }
