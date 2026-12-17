@@ -155,6 +155,8 @@
       about: "앱 정보", reset: "진행 기록 지우기", resetAsk: "정말 지울까요?", resetBody: "끝낸 레슨, 퀴즈 기록, 연속 기록이 모두 사라져요. 되돌릴 수 없어요.",
       cancel: "취소", confirm: "지우기", replayIntro: "소개 다시 보기", version: "버전", working: "임시 이름이에요. 정식 이름은 아직 정해지지 않았어요.",
       bkJourney: "나의 여정", bkWeek1: "1주차 · 첫걸음", bkFurther: "더 읽어보기", bkCare: "학파에 따라 설명이 다를 수 있는 내용이에요. 베타 기간에 커뮤니티(구독자)의 검토를 부탁드려요.", bkOpenAny: "바로 열어 볼 수 있어요", bkBiblio: "참고 문헌", bkBiblioNote: "레슨 내용은 이 책을 바탕으로 앱의 짧은 문체로 다시 썼어요. 책의 사진과 그림은 사용하지 않았어요.", sourcesTitle: "출처와 감수", sourcesBody: "쿠란 영어 번역은 quran.com의 The Clear Quran(Dr. Mustafa Khattab), 하디스는 sunnah.com 번역을 쓰고, 아랍어 본문은 quran.com에서 가져온 그대로예요. 한국어 뜻풀이와 로마자 발음은 비공식이며 감수 중이에요.",
+      gmReviewTag: "복습", gmReviewNote: "복습 문제예요 · 티켓은 새 문제에서 받아요", gmLessonBonus: "레슨을 끝까지 읽었어요! 플레이권 +{n}", gmNoTkTitle: "플레이권이 없어요", gmNoTkSuggest: "새 레슨을 끝까지 읽거나 새 퀴즈 문제를 풀면 플레이권을 받아요.", gmReadLesson: "레슨 보러 가기", gmQuizSub: "새 문제를 처음 맞히면 플레이권 {n}장. 복습 문제는 티켓이 없어요.", gmHow: "새 문제 정답 · 레슨 끝까지 읽기 → 플레이권 → 게임",
+      gmTitle: "미니게임", gmSub: "퀴즈를 맞히고 게임을 열어요", gmTickets: "플레이권", gmQuizBtn: "퀴즈 3문제 풀기", gmQuizSub: "정답 1개마다 플레이권 1장 (항상 같아요)", gmRule: "무작위 뽑기 없음 · 결제 없음 · 보상은 정답으로만", gmJump: "오아시스 길", gmJumpS: "점프하며 대추야자와 등불을 모아요", gmMasjid: "마스지드 마을", gmMasjidS: "오늘의 퀴즈로 재료를 모아 마스지드를 지어요", gmDefend: "성지키기", gmDefendS: "정답으로 담장을 튼튼하게, 모래폭풍을 막아요", gmUnlock: "정답 {n}개를 모으면 열려요", gmCost1: "플레이권 1장", gmFree: "플레이권 없이 열려요", gmEarned: "모은 정답 {n}개", gmGot: "플레이권 +{n}", gmQuizDone: "퀴즈 끝!", gmAgain: "3문제 더 풀기", gmToHub: "미니게임으로", gmNeedTk: "플레이권이 없어요. 먼저 퀴즈를 풀어요.", gmNoQ: "아직 풀 수 있는 문제가 없어요.", gmHow: "퀴즈 정답 → 플레이권 → 게임", gmStage: "마스지드 {n}/7단계",
       xtExplore: "더 알아보기", xtGuide: "첫 예배 가이드", xtGuideS: "한 단계씩 따라가요", xtTimes: "기도 시간 · 키블라", xtTimesS: "내 위치 기준, 대략",
       xtGloss: "용어 사전", xtGlossS: "초보자를 위한 쉬운 설명", xtFaq: "새 무슬림 FAQ", xtFaqS: "자주 묻는 질문",
       xtRemind: "오늘의 작은 알림", xtRemindDone: "오늘 레슨을 마쳤어요. 내일 또 한 걸음!", xtRemindTodo: "5분이면 오늘의 레슨을 끝낼 수 있어요.",
@@ -207,6 +209,8 @@
       about: "About", reset: "Reset my progress", resetAsk: "Erase everything?", resetBody: "Finished lessons, quiz records and your streak will be removed. This cannot be undone.",
       cancel: "Cancel", confirm: "Erase", replayIntro: "Replay the intro", version: "Version", working: "This is a working title. The final name has not been chosen.",
       bkJourney: "My journey", bkWeek1: "Week 1 · First steps", bkFurther: "Further reading", bkCare: "Schools of thought may explain this differently. During the beta we ask the community (subscribers) to review it.", bkOpenAny: "Open anytime", bkBiblio: "Bibliography", bkBiblioNote: "Lesson text is rewritten from this book in the app's short style. No photos or images from the book are used.", sourcesTitle: "Sources and review", sourcesBody: "English Qur'an translation: The Clear Quran (Dr. Mustafa Khattab) on quran.com; hadith from sunnah.com translations; Arabic text is taken as-is from quran.com. Korean glosses and transliterations are unofficial and under review.",
+      gmReviewTag: "Review", gmReviewNote: "Review question · tickets come from new questions", gmLessonBonus: "You read the lesson to the end! +{n} play tickets", gmNoTkTitle: "No play tickets left", gmNoTkSuggest: "Read a new lesson to the end or answer new quiz questions to earn play tickets.", gmReadLesson: "Go to lessons", gmQuizSub: "{n} play ticket the first time you answer a new question correctly. Review questions give none.", gmHow: "New correct answer · read a lesson to the end → play ticket → game",
+      gmTitle: "Mini-games", gmSub: "Answer quizzes, unlock games", gmTickets: "Play tickets", gmQuizBtn: "Answer 3 quiz questions", gmQuizSub: "1 play ticket for each correct answer (always the same)", gmRule: "No random draws · No payments · Rewards only for correct answers", gmJump: "Oasis Trail", gmJumpS: "Run, jump and collect dates and lanterns", gmMasjid: "Masjid Village", gmMasjidS: "Earn materials with the daily quiz and build a masjid", gmDefend: "Protect the Masjid", gmDefendS: "Answers build walls that hold back sandstorms", gmUnlock: "Opens after {n} correct answers", gmCost1: "1 play ticket", gmFree: "No ticket needed", gmEarned: "{n} correct answers so far", gmGot: "+{n} play tickets", gmQuizDone: "Quiz complete!", gmAgain: "3 more questions", gmToHub: "Back to mini-games", gmNeedTk: "No play tickets yet. Answer the quiz first.", gmNoQ: "No questions available yet.", gmHow: "Correct answer → play ticket → game", gmStage: "Masjid stage {n}/7",
       xtExplore: "Explore", xtGuide: "First prayer guide", xtGuideS: "Follow step by step", xtTimes: "Prayer times · Qiblah", xtTimesS: "For your location, approx.",
       xtGloss: "Glossary", xtGlossS: "Simple terms for beginners", xtFaq: "New Muslim FAQ", xtFaqS: "Common questions",
       xtRemind: "Today's small reminder", xtRemindDone: "Today's lesson is done. One more step tomorrow!", xtRemindTodo: "Five minutes is enough for today's lesson.",
@@ -445,6 +449,7 @@
     /* daily reminder card (in-app only; no push notifications) */
     var dt = doneToday();
     h += '<button class="remind" style="width:100%;text-align:left" data-act="' + (cd > TOTAL ? "tab" : "lesson") + '" data-v="' + (cd > TOTAL ? "library" : Math.min(cd, TOTAL)) + '"><img class="rimg" src="art/feat-faq.webp" alt=""><span class="grow"><b>' + esc(t("xtRemind")) + "</b><p>" + esc(dt ? t("xtRemindDone") : t("xtRemindTodo")) + '</p></span><span class="go">' + ic("arrow") + "</span></button>";
+    h += gamesBanner();
     /* explore */
     h += '<div class="sect"><div class="sect-h"><h3>' + esc(t("xtExplore")) + '</h3></div><div class="fgrid">' +
       [["guide", "feat-guide", "xtGuide", "xtGuideS", "steps"], ["times", "feat-times", "xtTimes", "xtTimesS", "clock"], ["glossary", "feat-glossary", "xtGloss", "xtGlossS", "book"], ["faq", "feat-faq", "xtFaq", "xtFaqS", "chat"]].map(function (x) {
@@ -457,6 +462,7 @@
     return h;
   };
 
+  function gamesBanner() { var g = gstate(); return '<button class="remind gban" style="width:100%;text-align:left" data-act="nav" data-v="games"><img class="rimg" src="art/game-jump.webp" alt=""><span class="grow"><b>' + esc(t("gmTitle")) + " · 🎟 " + g.tk + "</b><p>" + esc(t("gmSub")) + '</p></span><span class="go">' + ic("arrow") + "</span></button>"; }
   var LS = null; /* lesson state {day, i} */
   VIEWS.lesson = function (p) {
     LS = { day: p.day, i: 0, review: !!p.review };
@@ -542,7 +548,7 @@
   };
 
   VIEWS.library = function () {
-    var h = '<div class="phead"><h1>' + esc(t("library")) + "</h1></div>";
+    var h = '<div class="phead"><h1>' + esc(t("library")) + "</h1></div>" + gamesBanner().replace("remind gban", "remind gban lib");
     h += '<div class="fgrid" style="margin-top:0">' +
       [["guide", "feat-guide", "xtGuide", "xtGuideS", "steps"], ["times", "feat-times", "xtTimes", "xtTimesS", "clock"], ["glossary", "feat-glossary", "xtGloss", "xtGlossS", "book"], ["faq", "feat-faq", "xtFaq", "xtFaqS", "chat"]].map(function (x) {
         return '<button class="ftile" data-act="nav" data-v="' + x[0] + '"><img src="art/' + x[1] + '.webp" alt="" loading="lazy"><span class="fic">' + ic(x[4]) + "</span><b>" + esc(t(x[2])) + "</b><span>" + esc(t(x[3])) + "</span></button>"; }).join("") + "</div>";
@@ -603,6 +609,91 @@
         (g.review ? tag() : "") + (g.src ? srcLink(g.src) : "") + "</div></div></details>";
     }).join("") + "</div>";
   }
+  /* ------------------------------------------------------------ v6 mini-games hub
+     Ticket rule (2026-12-17): a hub quiz question gives a ticket only the FIRST time it is answered correctly;
+     finishing reading a lesson to the end gives a one-time bonus per lesson. Amounts are set in data/config.js (games).
+     No payments, no random draws, no "game over". Games live in games/<name>/ and share fs-state-v1.games. */
+  var GAMES = [
+    { id: "jump", img: "art/game-jump.webp", t: "gmJump", s: "gmJumpS", need: 0, cost: 1 },
+    { id: "masjid", img: "art/game-masjid.webp", t: "gmMasjid", s: "gmMasjidS", need: 3, cost: 0 },
+    { id: "defend", img: "art/game-defend.webp", t: "gmDefend", s: "gmDefendS", need: 6, cost: 1 }
+  ];
+  function gstate() { var g = st.games || {}; if (g.tk == null) g.tk = 0; if (g.earned == null) g.earned = 0;
+    /* qok: question ids already answered correctly in the hub quiz (rewarded once); lb: lesson ids that already gave the reading bonus.
+       Older saves simply start with empty qok/lb and keep their current tickets. */
+    if (!g.qok) g.qok = {};
+    if (!g.lb) g.lb = {};
+    st.games = g; return g; }
+  function gcfg(k, d) { var c = CFG.games || {}; return typeof c[k] === "number" ? c[k] : d; }
+  function qRewarded(g, id) { return !!g.qok[id]; }
+  /* unanswered (= not yet answered correctly) questions first; review mode only when every question is done */
+  function pickHubQuiz() {
+    var g = gstate(), P = gamePool();
+    function shuf(arr) { for (var k = arr.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), t0 = arr[k]; arr[k] = arr[j]; arr[j] = t0; } return arr; }
+    var fresh = shuf(P.filter(function (q) { return !qRewarded(g, q.id); }));
+    var done = shuf(P.filter(function (q) { return qRewarded(g, q.id); }));
+    var allDone = P.length > 0 && fresh.length === 0;
+    return { items: fresh.concat(done).slice(0, 3), review: allDone };
+  }
+  function lessonBonus(day) {
+    var g = gstate(), key = "d" + day; if (g.lb[key]) return 0;
+    var n = gcfg("lessonReadBonus", 2); g.lb[key] = 1; g.tk += n; save();
+    setTimeout(function () { toast("🎟 " + tpl("gmLessonBonus", n)); }, 380);
+    return n;
+  }
+  function tpl(k, n) { return String(t(k)).replace("{n}", st.lang === "bn" ? bnNum(n) : n); }
+  function gamePool() {
+    var items = [];
+    DAYS.forEach(function (d) { (d.quiz || []).forEach(function (q, i) {
+      if (q.review || q.a == null) return; var o = L(q.o); if (!o || !o.length) return;
+      items.push({ id: d.id + "-" + i, q: L(q.q), o: o, a: q.a, e: L(q.e), src: q.src ? q.src.label : "" }); }); });
+    return items;
+  }
+  function writePool() { try { localStorage.setItem("fs-gq-v1", JSON.stringify({ lang: st.lang, items: gamePool() })); } catch (e) {} }
+  VIEWS.games = function () {
+    var g = gstate(); writePool();
+    var h = subHead(t("gmTitle"));
+    h += '<div class="gtop card"><div class="row between"><div><div class="muted small">' + esc(t("gmTickets")) + '</div><div class="gtk"><span class="gtkic">🎟</span><b id="gtk">' + g.tk + '</b></div></div><div class="gearn small muted">' + esc(tpl("gmEarned", g.earned)) + "</div></div>" +
+      '<p class="small muted" style="margin-top:6px">' + esc(t("gmHow")) + '</p><button class="btn gold" style="margin-top:12px" data-act="gquiz">' + ic("ques") + " " + esc(t("gmQuizBtn")) + '</button><p class="small muted" style="margin-top:8px;text-align:center">' + esc(tpl("gmQuizSub", gcfg("ticketPerNewCorrect", 1))) + "</p>" + (g.tk < 1 ? '<div class="notice gnotk" style="margin-top:10px"><b>' + esc(t("gmNoTkTitle")) + "</b><br>" + esc(t("gmNoTkSuggest")) + ' <button class="fb-link" data-act="nav" data-v="library">' + esc(t("gmReadLesson")) + "</button></div>" : "") + "</div>";
+    h += '<div class="glist">' + GAMES.map(function (x) {
+      var lock = g.earned < x.need, extra = x.id === "masjid" && g.masjid ? " · " + tpl("gmStage", g.masjid.stage || 0) : "";
+      return '<button class="gcard' + (lock ? " lock" : "") + '" data-act="game" data-v="' + x.id + '"' + (lock ? ' aria-disabled="true"' : "") + '><img src="' + x.img + '" alt="" loading="lazy"><span class="gtx"><b>' + esc(t(x.t)) + "</b><span>" + esc(t(x.s)) + '</span><span class="gmeta">' +
+        (lock ? ic("lock") + " " + esc(tpl("gmUnlock", x.need)) : esc(x.cost ? "🎟 " + t("gmCost1") : t("gmFree")) + esc(extra)) + '</span></span><span class="go">' + ic(lock ? "lock" : "arrow") + "</span></button>"; }).join("") + "</div>";
+    h += '<p class="small muted" style="margin:16px 4px 0;text-align:center">' + esc(t("gmRule")) + "</p>";
+    return h;
+  };
+  var GQ = null;
+  VIEWS.gquiz = function () {
+    var pk = pickHubQuiz(), pick = pk.items;
+    GQ = { items: pick, i: 0, got: 0, tkGot: 0, picked: null, review: pk.review };
+    if (!pick.length) return subHead(t("gmTitle")) + '<div class="card"><p class="muted">' + esc(t("gmNoQ")) + "</p></div>";
+    return '<div class="lhead"><button class="iconbtn" data-act="gclose" aria-label="close">' + ic("x") + '</button><div class="bar"><i id="qbar" style="width:0%"></i></div><span class="pill" id="qcnt"></span></div><div id="qbox"></div>';
+  };
+  function drawGQ() {
+    var q = GQ.items[GQ.i], n = GQ.items.length, box = gid("qbox"); if (!box) return;
+    gid("qbar").style.width = (GQ.i / n * 100) + "%"; gid("qcnt").textContent = GQ.i + 1 + " / " + n;
+    var ord = q.o.map(function (_, k) { return k; }); for (var k = ord.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), tmp = ord[k]; ord[k] = ord[j]; ord[j] = tmp; }
+    box.innerHTML = '<div class="qwrap"><div class="qcard"><img src="art/game-jump.webp" alt=""><div class="row" style="gap:8px;flex-wrap:wrap"><span class="pill glass">' + esc(t("gmTitle")) + " · 🎟 " + gstate().tk + '</span>' + (qRewarded(gstate(), q.id) ? '<span class="pill glass">' + esc(t("gmReviewTag")) + "</span>" : "") + '</div><div class="qtext">' + esc(q.q) + '</div></div><div class="opts">' +
+      ord.map(function (oi, pos) { return '<button class="opt" data-act="gpick" data-v="' + oi + '"><span class="k">' + "ABCD"[pos] + "</span><span>" + esc(q.o[oi]) + "</span></button>"; }).join("") + '</div><div id="qexp"></div></div>';
+    GQ.picked = null;
+  }
+  function gpick(oi) {
+    if (!GQ || GQ.picked !== null) return; var q = GQ.items[GQ.i], ok = oi === q.a, g = gstate(); GQ.picked = oi;
+    var first = ok && !qRewarded(g, q.id), add = first ? gcfg("ticketPerNewCorrect", 1) : 0;
+    if (ok) { GQ.got++; if (first) GQ.tkGot = (GQ.tkGot || 0) + add; if (first) { g.qok[q.id] = 1; g.tk += add; g.earned++; } } st.answered++; if (ok) st.correct++; save();
+    document.querySelectorAll(".opt").forEach(function (b) { var v = +b.getAttribute("data-v"); b.disabled = true; if (v === q.a) b.classList.add("ok"); else if (v === oi) b.classList.add("bad"); else b.classList.add("dim"); });
+    if (navigator.vibrate) { try { navigator.vibrate(ok ? 18 : [30, 40, 30]); } catch (e) {} }
+    var last = GQ.i === GQ.items.length - 1;
+    gid("qexp").innerHTML = '<div class="exp"><div class="res ' + (ok ? "ok" : "bad") + '"><span class="ric">' + ic(ok ? "check" : "x") + "</span>" + esc(ok ? (first ? t("correct") + " · " + tpl("gmGot", add) : t("correct")) : t("wrong")) + "</div>" + (qRewarded(g, q.id) && !first ? '<div class="small muted grevnote" style="margin-bottom:4px">' + esc(t("gmReviewNote")) + "</div>" : "") + '<div>' + esc(q.e) + "</div>" + (q.src ? '<div style="margin-top:8px" class="small">' + esc(t("source")) + ": " + esc(q.src) + "</div>" : "") +
+      '</div><div style="margin-top:14px"><button class="btn ' + (last ? "gold" : "") + '" data-act="gnextq">' + esc(last ? t("gmQuizDone") : t("next")) + " " + ic("arrow") + "</button></div>";
+    var e = gid("qexp"); if (e && e.scrollIntoView) e.scrollIntoView({ behavior: "smooth", block: "end" });
+  }
+  VIEWS.gresult = function (p) {
+    var g = gstate();
+    return '<div class="center" style="padding-top:40px"><div class="emblem">' + ic("star") + "</div><h1>" + esc(t("gmQuizDone")) + '</h1><p class="muted" style="margin-top:6px">' + esc(t("scoreOf")(p.got, p.n)) + '</p><p style="margin-top:10px"><b>' + esc(tpl("gmGot", p.tk || 0)) + "</b> · 🎟 " + g.tk + "</p>" + (GQ && GQ.review ? '<p class="small muted grevnote" style="margin-top:6px">' + esc(t("gmReviewNote")) + "</p>" : "") +
+      '<div class="stack" style="margin-top:22px"><button class="btn gold" data-act="nav" data-v="games">' + esc(t("gmToHub")) + " " + ic("arrow") + '</button><button class="btn ghost" data-act="gquiz">' + ic("redo") + " " + esc(t("gmAgain")) + "</button></div></div>";
+  };
+
   VIEWS.glossary = function () {
     return subHead(t("xtGloss")) + fhero("art/feat-glossary.webp", t("xtGloss"), t("xtGlossS") + " · " + X.glossary.length + t("xtTerms")) +
       '<label class="search">' + ic("search") + '<input id="gq" type="search" placeholder="' + esc(t("xtSearch")) + '" value="' + esc(GL.q) + '" autocomplete="off"></label>' +
@@ -873,7 +964,7 @@
     return '<p class="beta-tr"><button class="fb-link" data-act="feedback" data-v="settings">' + ic("flag2") + "<span>" + esc(t("xBetaTr")) + "</span></button></p>";
   }
   function applySize() { document.documentElement.setAttribute("data-size", st.size); applyDir(); applyTheme(); }
-  function toast(msg) { var m = document.createElement("div"); m.className = "notice"; m.style.cssText = "position:absolute;left:18px;right:18px;bottom:84px;z-index:40;text-align:center;animation:inFade .25s both"; m.textContent = msg; document.querySelector(".phone").appendChild(m); setTimeout(function () { m.remove(); }, 2200); }
+  function toast(msg) { var m = document.createElement("div"); m.className = "notice"; m.style.cssText = "position:absolute;left:18px;right:18px;bottom:84px;z-index:40;text-align:center;pointer-events:none;animation:inFade .25s both"; m.textContent = msg; document.querySelector(".phone").appendChild(m); setTimeout(function () { m.remove(); }, 2200); }
 
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-act]"); if (!b) return;
@@ -890,7 +981,7 @@
       case "lesson": go("lesson", { day: +v, review: b.getAttribute("data-review") === "1" }, "fwd"); break;
       case "lclose": go("home", {}, "back"); break;
       case "lprev": if (LS.i > 0) { LS.i--; drawCard("back"); } break;
-      case "lnext": if (LS.i < DAYS[LS.day - 1].cards.length - 1) { LS.i++; drawCard("fwd"); } else go("quiz", { day: LS.day }, "fwd"); break;
+      case "lnext": if (LS.i < DAYS[LS.day - 1].cards.length - 1) { LS.i++; drawCard("fwd"); } else { lessonBonus(LS.day); go("quiz", { day: LS.day }, "fwd"); } break;
       case "quiz": go("quiz", { day: +v }, "fwd"); break;
       case "pick": pick(+v); break;
       case "qnext": {
@@ -899,6 +990,12 @@
         else { complete(QS.day, QS.score); go("result", { day: QS.day, score: QS.score }, "fwd"); }
         break; }
       case "nav": go(v, { reset: v === "guide" }, "fwd"); break;
+      case "gquiz": go("gquiz", {}, "fwd"); setTimeout(drawGQ, 0); break;
+      case "gpick": gpick(+v); break;
+      case "gnextq": if (GQ.i < GQ.items.length - 1) { GQ.i++; drawGQ(); } else go("gresult", { got: GQ.got, tk: GQ.tkGot || 0, n: GQ.items.length }, "fwd"); break;
+      case "gclose": go("games", {}, "back"); break;
+      case "game": { var gm = GAMES.filter(function (x) { return x.id === v; })[0], gs = gstate(); if (!gm || gs.earned < gm.need) break;
+        if (gm.cost && gs.tk < gm.cost) { toast(t("gmNeedTk")); break; } writePool(); save(); location.href = "games/" + v + "/index.html"; break; }
       case "back": go("home", {}, "back"); break;
       case "gcat": GL.cat = v; document.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-v") === v); }); gid("glist").innerHTML = glossList(); break;
       case "gnext": if (GS.i < X.guide.length - 1) { GS.i++; GS.dir = "fwd"; drawGuide(); } else { st.guideDone = true; save(); go("home", {}, "back"); } break;
@@ -945,6 +1042,10 @@
   loadVideos().then(function () {
     if (route.name === "home" && $view.firstElementChild && $view.firstElementChild.getAttribute("data-view") === "home") go("home", {}, "fade");
   });
-  go(st.onboarded ? "home" : "onboarding", { step: 0 }, "fade");
-  window.__fs = { state: function () { return st; }, go: go };
+  var bootHash = location.hash; if (bootHash && history.replaceState) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+  if (st.onboarded && bootHash === "#games") go("games", {}, "fade");
+  else if (st.onboarded && bootHash === "#games-quiz") { go("gquiz", {}, "fade"); setTimeout(drawGQ, 0); }
+  else go(st.onboarded ? "home" : "onboarding", { step: 0 }, "fade");
+  window.addEventListener("hashchange", function () { var hs = location.hash; if (!st.onboarded || (hs !== "#games" && hs !== "#games-quiz")) return; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} if (hs === "#games") go("games", {}, "fade"); else { go("gquiz", {}, "fade"); setTimeout(drawGQ, 0); } });
+  window.__fs = { state: function () { return st; }, go: go, gq: function () { return GQ; } };
 })();

@@ -641,3 +641,17 @@ html[dir="rtl"] .qib-deg small{margin-left:0;margin-right:6px}
 html[dir="rtl"] .fb-btn{margin-left:0;margin-right:2px}
 html[dir="rtl"] .iconbtn svg,html[dir="rtl"] #lprev svg,html[dir="rtl"] #gprev svg,html[dir="rtl"] .gitem .chev svg,html[dir="rtl"] .faq .chev svg{transform:scaleX(-1)}
 html[dir="rtl"] .dial,html[dir="rtl"] .compass{direction:ltr}
+
+/* v6 mini-games hub */
+.gban{margin-top:var(--s3)} .gban.lib{margin:0 0 var(--s3)}
+.gtop{margin-top:4px} .gtk{display:flex;align-items:center;gap:8px;font-size:1.9rem;font-weight:800;line-height:1.2} .gtk .gtkic{font-size:1.4rem}
+.gearn{text-align:end;max-width:50%}
+.glist{display:grid;gap:12px;margin-top:var(--s4)}
+.gcard{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:start;padding:10px 14px 10px 10px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-1, 0 2px 10px rgba(0,0,0,.05));color:inherit;font:inherit}
+.gcard:active{transform:scale(.98)} .gcard img{width:84px;height:84px;border-radius:18px;object-fit:cover;flex:none;image-rendering:pixelated;background:#0b3d30}
+.gcard .gtx{flex:1;min-width:0} .gcard b{display:block;font-family:var(--font-display);font-size:1.08rem;line-height:1.25}
+.gcard .gtx>span{display:block;font-size:.8rem;color:var(--muted);line-height:1.45;margin-top:2px}
+.gcard .gtx .gmeta{margin-top:6px;font-weight:700;color:var(--primary)} .gcard .gmeta svg{width:1em;height:1em;vertical-align:-.12em}
+.gcard .go{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary);flex:none}
+.gcard.lock{opacity:.6} .gcard.lock img{filter:grayscale(.7)}
+html[dir="rtl"] .gban, html[dir="rtl"] .gcard{text-align:right}
