@@ -22,8 +22,18 @@ window.APP_CONFIG = {
      - 둘 다 비어 있으면 버튼은 의견 내용을 클립보드에 복사하고 안내만 보여 줘요.
    ========================================================================== */
 window.APP_CONFIG.beta = true;
-window.APP_CONFIG.version = "0.5.0-beta";
+window.APP_CONFIG.version = "0.6.0-beta";
 window.APP_CONFIG.feedback = {
   email: "",     // 예: "name@example.com"  ← 받을 주소를 정해 주세요 (PLACEHOLDER)
   formUrl: "https://forms.gle/ZKBobTBnLZLXvxMt6"   // 베타 피드백 구글 폼 (2026-12-16)
+};
+
+/* ==========================================================================
+   v6 미니게임 티켓 규칙 (2026-12-17) — 숫자만 바꾸면 돼요.
+   ticketPerNewCorrect: 미니게임 퀴즈에서 새 문제를 "처음" 맞혔을 때 받는 플레이권 (이미 맞힌 문제는 복습이라 0)
+   lessonReadBonus: 레슨을 끝까지 읽었을 때 레슨마다 한 번 받는 플레이권
+   ========================================================================== */
+window.APP_CONFIG.games = {
+  ticketPerNewCorrect: 1,
+  lessonReadBonus: 2
 };
