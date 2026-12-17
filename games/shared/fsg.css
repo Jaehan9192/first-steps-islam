@@ -1,0 +1,29 @@
+/* Shared mini-game overlay styles, matching the app (deep green + gold, soft cards). */
+:root{--g-deep:#0b3d30;--g-mid:#145c45;--gold:#c6a04a;--gold-b:#e4c878;--cream:#fffaf0;--card:#fffcf6;--ink:#142823;--muted:#5a6d66;--ok:#1d7a55;--bad:#9a2f2f;
+  --f-body:"Inter","Pretendard",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+html[data-lang="bn"]{--f-body:"Noto Sans Bengali",system-ui,sans-serif}
+html[data-lang="ur"]{--f-body:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif}
+html[data-lang="ar"]{--f-body:"Noto Naskh Arabic","Noto Sans Arabic",serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--g-deep);font-family:var(--f-body);color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+html[data-lang="ur"] body{line-height:2.1} html[data-lang="ar"] body{line-height:1.8} html[data-lang="bn"] body{line-height:1.7}
+[hidden]{display:none!important}
+.fsg-ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,30,24,.62);backdrop-filter:blur(2px)}
+.fsg-card{width:100%;max-width:380px;max-height:100%;overflow:auto;background:var(--card);border:1px solid rgba(198,160,74,.5);border-radius:20px;padding:18px 16px;box-shadow:0 16px 40px rgba(0,0,0,.35);text-align:center}
+.fsg-kick{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.02em;color:var(--gold-b);background:var(--g-deep);border-radius:999px;padding:4px 12px;margin-bottom:10px}
+.fsg-q{font-size:18px;font-weight:800;line-height:1.45;margin:4px 0 14px;text-align:start}
+.fsg-opts{display:grid;gap:8px}
+.fsg-opt{appearance:none;font:inherit;font-size:15px;font-weight:700;text-align:start;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(20,92,69,.25);background:#fff;color:var(--ink);min-height:48px;cursor:pointer}
+.fsg-opt:active{transform:scale(.98)} .fsg-opt.ok{background:#e3f4ec;border-color:var(--ok)} .fsg-opt.bad{background:#f8e8e6;border-color:var(--bad)} .fsg-opt.dim{opacity:.5}
+.fsg-exp{margin-top:12px;text-align:start;font-size:14px;line-height:1.55;background:#f6f1e6;border-radius:12px;padding:10px 12px}
+.fsg-exp p{margin:6px 0 0} .fsg-exp .ok{color:var(--ok)} .fsg-exp .bad{color:var(--bad)} .fsg-src{color:var(--muted);font-size:12px} .fsg-bonus{color:var(--gold);font-weight:800}
+.fsg-btn{appearance:none;font:inherit;font-weight:800;font-size:16px;border:0;border-radius:14px;padding:12px 18px;min-height:48px;width:100%;margin-top:12px;background:var(--g-mid);color:#fff;cursor:pointer}
+.fsg-btn.gold{background:linear-gradient(180deg,var(--gold-b),var(--gold));color:#1d1505}
+.fsg-btn.ghost{background:transparent;color:var(--g-mid);border:1.5px solid rgba(20,92,69,.35)}
+.fsg-foot{margin-top:10px;font-size:11px;color:var(--muted)}
+.fsg-title{font-size:22px;font-weight:900;margin:2px 0 6px;color:var(--g-deep)} .fsg-p{font-size:14px;line-height:1.55;color:var(--muted);margin:4px 0 8px}
+.fsg-row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.fsg-pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;background:#f1ead9;border-radius:999px;padding:5px 12px;color:var(--g-deep)}
+.fsg-top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 6px;pointer-events:none}
+.fsg-top>*{pointer-events:auto}
+.fsg-ib{appearance:none;border:0;font:inherit;font-weight:800;font-size:13px;min-height:38px;min-width:38px;padding:6px 12px;border-radius:999px;background:rgba(6,30,24,.72);color:#fff;cursor:pointer}

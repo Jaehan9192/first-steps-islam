@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d30">
+<title>Oasis Trail · First Steps</title>
+<link rel="icon" type="image/png" href="../../favicon-32.png">
+<link rel="stylesheet" href="../../fonts/fonts-i18n.css">
+<link rel="stylesheet" href="../shared/fsg.css">
+<style>
+  body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:#08261f}
+  #bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top) + 6px) 10px 6px;color:#fff}
+  #bar .ttl{font-weight:900;font-size:15px;color:#e4c878;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #bar .grp{display:flex;gap:6px}
+  #wrap{position:relative;flex:0 0 auto;display:flex;justify-content:center;background:#000}
+  canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+  #pad{flex:1 1 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px calc(env(safe-area-inset-bottom) + 14px);
+    background:radial-gradient(120% 90% at 50% 0%,#12493a,#08261f);touch-action:none;min-height:150px}
+  #dpad{position:relative;display:flex;width:184px;height:96px;border-radius:48px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 2px rgba(228,200,120,.25);touch-action:none}
+  #dpad .k{flex:1;display:flex;align-items:center;justify-content:center;color:#e4c878;font-size:34px;font-weight:900;border-radius:48px;transition:background .06s}
+  #dpad .k.on{background:rgba(228,200,120,.22)}
+  #jbtn{width:104px;height:104px;border-radius:50%;border:0;font:inherit;font-weight:900;font-size:16px;color:#1d1505;
+    background:radial-gradient(circle at 40% 35%,#f4dc8f,#c6a04a 70%);box-shadow:0 6px 0 #8f6f28,0 10px 18px rgba(0,0,0,.35);touch-action:none}
+  #jbtn.on{transform:translateY(4px);box-shadow:0 2px 0 #8f6f28,0 4px 10px rgba(0,0,0,.35)}
+  .stg{display:grid;gap:8px;margin-top:10px}
+  .stg button{appearance:none;font:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(20,92,69,.25);background:#fff;font-weight:800;font-size:14px;color:#142823;min-height:46px}
+  .stg button[disabled]{opacity:.45}
+  .stg button[aria-pressed="true"]{border-color:#c6a04a;background:#fbf3dd}
+  .stars{color:#c6a04a;letter-spacing:1px;direction:ltr}
+</style>
+</head>
+<body>
+<div id="bar"><button class="fsg-ib" id="bExit" type="button"></button><span class="ttl" id="ttl"></span><span class="grp"><button class="fsg-ib" id="bSfx" type="button"></button><button class="fsg-ib" id="bPause" type="button" aria-label="pause">II</button></span></div>
+<div id="wrap"><canvas id="cv" width="256" height="240"></canvas></div>
+<div id="pad" dir="ltr"><div id="dpad"><div class="k" id="kl">◀</div><div class="k" id="kr">▶</div></div><button id="jbtn" type="button"></button></div>
+<div class="fsg-ov" id="ovStart"><div class="fsg-card"><div class="fsg-kick" id="sKick"></div><div class="fsg-title" id="sTitle"></div><p class="fsg-p" id="sIntro"></p><p class="fsg-p" id="sHow"></p>
+  <div class="fsg-row"><span class="fsg-pill" id="sTk"></span></div><div class="stg" id="sList"></div><p class="fsg-p" id="sNoTk" hidden></p>
+  <button class="fsg-btn gold" id="sGo" type="button"></button><button class="fsg-btn ghost" id="sQuiz" type="button" hidden></button></div></div>
+<div class="fsg-ov" id="ovPause" hidden><div class="fsg-card"><div class="fsg-title" id="pT"></div><button class="fsg-btn gold" id="pGo" type="button"></button><button class="fsg-btn ghost" id="pExit" type="button"></button></div></div>
+<div class="fsg-ov" id="ovRest" hidden><div class="fsg-card"><div class="fsg-title" id="rT"></div><p class="fsg-p" id="rB"></p><button class="fsg-btn gold" id="rGo" type="button"></button></div></div>
+<div class="fsg-ov" id="ovClear" hidden><div class="fsg-card"><div class="fsg-kick" id="cKick"></div><div class="fsg-title" id="cT"></div><div class="fsg-row" id="cStats"></div><p class="fsg-p" id="cNote"></p>
+  <button class="fsg-btn gold" id="cNext" type="button"></button><button class="fsg-btn ghost" id="cSel" type="button"></button><button class="fsg-btn ghost" id="cExit" type="button"></button></div></div>
+<script src="../shared/strings.js"></script>
+<script src="../shared/fsg.js"></script>
+<script src="jump.js"></script>
+</body>
+</html>

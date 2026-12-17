@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d30">
+<title>Protect the Masjid · First Steps</title>
+<link rel="icon" type="image/png" href="../../favicon-32.png">
+<link rel="stylesheet" href="../../fonts/fonts-i18n.css">
+<link rel="stylesheet" href="../shared/fsg.css">
+<style>
+  body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:#08261f}
+  #bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top) + 6px) 10px 6px;color:#fff}
+  #bar .ttl{font-weight:900;font-size:15px;color:#e4c878;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #wrap{position:relative;flex:1 1 auto;display:flex;align-items:flex-start;justify-content:center;overflow:hidden}
+  canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;border-radius:6px}
+  #hint{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;max-width:92%;background:rgba(6,30,24,.82);color:#fff6cf;font-weight:800;font-size:14px;padding:8px 14px;border-radius:999px;text-align:center;pointer-events:none}
+  #go{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;width:auto;min-width:180px;margin:0}
+</style>
+</head>
+<body>
+<div id="bar"><button class="fsg-ib" id="bExit" type="button"></button><span class="ttl" id="ttl"></span><button class="fsg-ib" id="bSfx" type="button"></button></div>
+<div id="wrap"><canvas id="cv" width="180" height="320"></canvas><div id="hint" hidden></div><button class="fsg-btn gold" id="go" type="button" hidden></button></div>
+<div class="fsg-ov" id="ovStart"><div class="fsg-card"><div class="fsg-kick" id="sKick"></div><div class="fsg-title" id="sTitle"></div><p class="fsg-p" id="sIntro"></p>
+  <div class="fsg-row"><span class="fsg-pill" id="sTk"></span></div><p class="fsg-p" id="sNoTk" hidden></p>
+  <button class="fsg-btn gold" id="sGo" type="button"></button><button class="fsg-btn ghost" id="sQuiz" type="button" hidden></button>
+  <button class="fsg-btn ghost" id="sKh" type="button" style="opacity:.8"></button><p class="fsg-p" id="sKhB" hidden></p></div></div>
+<div class="fsg-ov" id="ovEnd" hidden><div class="fsg-card"><div class="fsg-title" id="eT"></div><p class="fsg-p" id="eB"></p><button class="fsg-btn gold" id="eGo" type="button"></button><button class="fsg-btn ghost" id="eExit" type="button"></button></div></div>
+<script src="../shared/strings.js"></script>
+<script src="../shared/fsg.js"></script>
+<script src="defend.js"></script>
+</body>
+</html>
