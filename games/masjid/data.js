@@ -42,6 +42,7 @@
       needMosque: "중앙 모스크 레벨을 먼저 올려 주세요.",
       maxCount: "이 건물은 최대 개수에 도달했어요.",
       roadBlocked: "진격로는 병사들이 이동하는 길이라 비워 둬야 해요!",
+      gapRule: "건물 사이는 최소 1칸 길을 비워 두세요!",
       hire: "고용하기", hired: "배치 가능", lvUp: "강화",
       hp: "체력", atk: "공격", rng: "사거리", prod: "수입", beauty: "번영도",
       startBattle: "방어전 시작!", selectStage: "캠페인 스테이지 (1~20)",
@@ -118,6 +119,7 @@
       needMosque: "Upgrade your Central Masjid first.",
       maxCount: "Maximum count reached for this building.",
       roadBlocked: "Keep the main desert roads open for marching lanes!",
+      gapRule: "Leave at least 1 open path tile between buildings!",
       hire: "Recruit", hired: "Ready", lvUp: "Level Up",
       hp: "HP", atk: "ATK", rng: "Range", prod: "Income", beauty: "Beauty",
       startBattle: "Start Defense!", selectStage: "Campaign Stages (1–20)",
@@ -174,6 +176,7 @@
   };
 
   I18N.id = Object.assign({}, I18N.en, {
+    gapRule: "Sisakan minimal 1 petak jalan di antara bangunan!",
     title: "Desa Benteng Oasis", exit: "Kembali", gold: "Emas", prosperity: "Kemakmuran", stage: "Tahap",
     day: "Siang", dusk: "Senja", night: "Malam",
     tabBuild: "Bangun", tabSoldiers: "Pasukan", tabMissions: "Misi", tabBattle: "Bertahan",
@@ -189,6 +192,7 @@
     eraAdvance: "✨ Era Baru! Mencapai {era}!"
   });
   I18N.bn = Object.assign({}, I18N.en, {
+    gapRule: "ভবনগুলোর মাঝে অন্তত ১টি খালি পথ রাখুন!",
     title: "মরূদ্যান দুর্গ গ্রাম", exit: "ফিরুন", gold: "স্বর্ণ", prosperity: "সমৃদ্ধি", stage: "ধাপ",
     day: "দিন", dusk: "গোধূলি", night: "রাত",
     tabBuild: "নির্মাণ", tabSoldiers: "সৈন্য", tabMissions: "মিশন", tabBattle: "প্রতিরক্ষা",
@@ -204,6 +208,7 @@
     eraAdvance: "✨ যুগ উন্নীত! {era}-এ পৌঁছেছেন!"
   });
   I18N.ur = Object.assign({}, I18N.en, {
+    gapRule: "عمارتوں کے درمیان کم از کم ایک راستہ خالی رکھیں!",
     title: "نخلستان قلعہ بستی", exit: "واپس", gold: "سونا", prosperity: "خوشحالی", stage: "مرحلہ",
     day: "دن", dusk: "شام", night: "رات",
     tabBuild: "تعمیر", tabSoldiers: "سپاہی", tabMissions: "مشن", tabBattle: "دفاع",
@@ -219,6 +224,7 @@
     eraAdvance: "✨ نیا دور! آپ {era} تک پہنچ گئے!"
   });
   I18N.ar = Object.assign({}, I18N.en, {
+    gapRule: "اترك مساحة ممر واحدة على الأقل بين المباني!",
     title: "قرية قلعة الواحة", exit: "عودة", gold: "ذهب", prosperity: "الازدهار", stage: "المرحلة",
     day: "نهار", dusk: "غسق", night: "ليل",
     tabBuild: "البناء", tabSoldiers: "الحماة", tabMissions: "المهام", tabBattle: "الدفاع",
@@ -306,15 +312,18 @@
 
   // Minimalist, serene Era-1 Arabian Desert Nomad Camp centered at (7, 7)
   // Keeps 2x2 emerald oasis pond at (9..10, 3..4) and 3 wide open desert roads completely clear!
+  // Minimalist Era-1 Arabian Desert Nomad Camp (gridVersion 18):
+  // every starter structure keeps at least 1 open alley tile from its neighbours,
+  // the 3 open desert roads and the 2x2 emerald oasis pond stay clear.
   function starterBuildings() {
     return [
       { uid: 1, type: "mosque", gx: 7,  gy: 7,  lv: 1 },
       { uid: 2, type: "bazaar", gx: 9,  gy: 5,  lv: 1 },
       { uid: 3, type: "tent",   gx: 5,  gy: 5,  lv: 1 },
       { uid: 4, type: "tent",   gx: 11, gy: 5,  lv: 1 },
-      { uid: 5, type: "tower",  gx: 6,  gy: 9,  lv: 1 },
-      { uid: 6, type: "wall",   gx: 6,  gy: 10, lv: 1 },
-      { uid: 7, type: "wall",   gx: 8,  gy: 10, lv: 1 }
+      { uid: 5, type: "tower",  gx: 5,  gy: 9,  lv: 1 },
+      { uid: 6, type: "wall",   gx: 5,  gy: 11, lv: 1 },
+      { uid: 7, type: "wall",   gx: 9,  gy: 11, lv: 1 }
     ];
   }
 

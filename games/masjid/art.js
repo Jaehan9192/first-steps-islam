@@ -251,7 +251,8 @@
         if (opts.quickTile && opts.quickTile.gx === gx && opts.quickTile.gy === gy) {
           var qp = 0.35 + 0.20 * Math.sin(now * 0.009);
           isoDiamond(ctx, c.x, c.y, TW * 0.49 * z, TH * 0.49 * z,
-            "rgba(255,214,82," + qp.toFixed(2) + ")", "#fff2a6", 2.4);
+            opts.quickBlocked ? "rgba(255,120,100," + qp.toFixed(2) + ")" : "rgba(255,214,82," + qp.toFixed(2) + ")",
+            opts.quickBlocked ? "#ffb0a0" : "#fff2a6", 2.4);
         } else if (opts.highlight && opts.highlight.gx === gx && opts.highlight.gy === gy) {
           isoDiamond(ctx, c.x, c.y, TW * 0.48 * z, TH * 0.48 * z,
             opts.highlight.ok ? "rgba(95,245,195,0.34)" : "rgba(255,100,100,0.38)",

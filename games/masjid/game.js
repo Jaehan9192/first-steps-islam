@@ -37,7 +37,7 @@
 
   function defaultSave() {
     return {
-      gridVersion: 17,
+      gridVersion: 18,
       gold: 280,
       tod: "day",
       nextUid: 50,
@@ -51,6 +51,45 @@
       daily: { day: todayKey(), upgrade1: 0, build1: 0, win1: 0, quiz1: 0, claimed: {} },
       lastSeen: Date.now()
     };
+  }
+
+  // Mandatory spacing: at least 1 open tile between all non-path structures (orthogonal neighbours).
+  function spacingOkIn(list, type, gx, gy, ignoreUid) {
+    if (type === "path") return true;
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i];
+      if (o.uid === ignoreUid || o.type === "path") continue;
+      if (Math.abs(o.gx - gx) + Math.abs(o.gy - gy) === 1) return false;
+    }
+    return true;
+  }
+  function tileFreeFor(list, gx, gy) {
+    if (gx < 0 || gy < 0 || gx >= A.GRID || gy >= A.GRID) return false;
+    if (D.isRoadTile(gx, gy) || (D.isPondTile && D.isPondTile(gx, gy))) return false;
+    for (var i = 0; i < list.length; i++) if (list[i].gx === gx && list[i].gy === gy) return false;
+    return true;
+  }
+  // Move any non-path building that touches another structure onto the nearest valid spaced tile.
+  function enforceSpacing(buildings) {
+    var placed = [], movers = [];
+    var sorted = buildings.slice().sort(function (a, b) { return (a.type === "mosque" ? -1 : 0) - (b.type === "mosque" ? -1 : 0); });
+    sorted.forEach(function (b) {
+      if (b.type === "path" || spacingOkIn(placed, b.type, b.gx, b.gy, null)) placed.push(b);
+      else movers.push(b);
+    });
+    movers.forEach(function (b) {
+      var best = null, bd = 999;
+      for (var y = 1; y < A.GRID - 1; y++) {
+        for (var x = 1; x < A.GRID - 1; x++) {
+          if (!tileFreeFor(placed, x, y) || !spacingOkIn(placed, b.type, x, y, null)) continue;
+          var dd = Math.hypot(x - b.gx, y - b.gy) + Math.hypot(x - 7, y - 7) * 0.05;
+          if (dd < bd) { bd = dd; best = { x: x, y: y }; }
+        }
+      }
+      if (best) { b.gx = best.x; b.gy = best.y; }
+      placed.push(b);
+    });
+    return buildings;
   }
 
   function migrateToGrid16(buildings, fromOldGrid) {
@@ -95,7 +134,28 @@
       if (raw && Array.isArray(raw.buildings) && raw.buildings.length) {
         var oldGrid = (raw.gridVersion || 0) < 16;
         raw.buildings = migrateToGrid16(raw.buildings, oldGrid);
-        raw.gridVersion = 17;
+        if ((raw.gridVersion || 0) < 18) {
+          // v17 Era-1 starter camps that were never edited get the new airy v18 starter layout.
+          var OLD_STARTER = { mosque: "7,7", bazaar: "9,5", tower: "6,9" };
+          var untouched = raw.buildings.length === 7 && raw.buildings.every(function (b) {
+            if (b.type === "tent") return (b.gx === 5 || b.gx === 11) && b.gy === 5;
+            if (b.type === "wall") return (b.gx === 6 || b.gx === 8) && b.gy === 10;
+            return OLD_STARTER[b.type] === b.gx + "," + b.gy;
+          });
+          if (untouched) {
+            var fresh = D.starterBuildings();
+            raw.buildings.forEach(function (b, i) { b.gx = fresh[i] ? fresh[i].gx : b.gx; b.gy = fresh[i] ? fresh[i].gy : b.gy; });
+            // match by type rather than index to be safe
+            var pool = fresh.slice();
+            raw.buildings.forEach(function (b) {
+              for (var k = 0; k < pool.length; k++) {
+                if (pool[k].type === b.type) { b.gx = pool[k].gx; b.gy = pool[k].gy; pool.splice(k, 1); break; }
+              }
+            });
+          }
+          enforceSpacing(raw.buildings);
+        }
+        raw.gridVersion = 18;
         if (!raw.daily || raw.daily.day !== todayKey()) {
           raw.daily = { day: todayKey(), upgrade1: 0, build1: 0, win1: 0, quiz1: 0, claimed: {} };
         }
@@ -148,12 +208,22 @@
     }
     return null;
   }
-  function canPlace(gx, gy, ignoreUid) {
+  function hasSpacingConflict(gx, gy, type, ignoreUid) {
+    return !spacingOkIn(sv.buildings, type, gx, gy, ignoreUid);
+  }
+  // type: building type being placed/moved (paths are exempt from the 1-tile alley rule)
+  function canPlace(gx, gy, ignoreUid, type) {
     if (gx < 0 || gy < 0 || gx >= A.GRID || gy >= A.GRID) return false;
     if (D.isRoadTile(gx, gy)) return false;
     if (D.isPondTile && D.isPondTile(gx, gy)) return false;
     var ex = buildingAt(gx, gy);
-    return !ex || ex.uid === ignoreUid;
+    if (ex && ex.uid !== ignoreUid) return false;
+    if (type && hasSpacingConflict(gx, gy, type, ignoreUid)) return false;
+    return true;
+  }
+  // For quick-build tile taps: ok if ANY buildable type could go there (paths always can).
+  function tileBlockedBySpacing(gx, gy) {
+    return hasSpacingConflict(gx, gy, "tent", null);
   }
   function getMosque() {
     for (var i = 0; i < sv.buildings.length; i++) if (sv.buildings[i].type === "mosque") return sv.buildings[i];
@@ -379,46 +449,17 @@
     });
   }
 
-  /* ---------- 16x16 Camera: Pinch-to-Zoom, Wheel Zoom, Smooth Pan & Presets ---------- */
-  var MIN_Z = 0.40, MAX_Z = 1.45;
-  function clampCam() {
-    var spanX = A.GRID * A.TW * 0.5 * cam.z;
-    var spanY = A.GRID * A.TH * 0.5 * cam.z;
-    cam.x = Math.max(W * 0.5 - spanX * 0.85, Math.min(W * 0.5 + spanX * 0.85, cam.x));
-    cam.y = Math.max(H * 0.5 - spanY * 1.65, Math.min(H * 0.5 + spanY * 0.45, cam.y));
-  }
-  function setZoomCentered(newZ, focusX, focusY) {
-    var oldZ = cam.z;
-    newZ = Math.max(MIN_Z, Math.min(MAX_Z, newZ));
-    if (Math.abs(newZ - oldZ) < 0.0005) return;
-    var fx = focusX !== undefined ? focusX : W * 0.5;
-    var fy = focusY !== undefined ? focusY : H * 0.5;
-    var ratio = newZ / oldZ;
-    cam.x = fx - (fx - cam.x) * ratio;
-    cam.y = fy - (fy - cam.y) * ratio;
-    cam.z = newZ;
-    clampCam();
-    if (selUid) positionFloatRing();
-  }
+  /* ---------- Locked 16x16 Camera: auto-fitted, rock-steady (no pan / pinch / wheel / zoom rail) ---------- */
   function fitOverview() {
-    // Full 16x16 desert plateau overview showing all 3 outer raid gates + central citadel
-    var zFit = Math.min((W - 14) / (A.GRID * A.TW), (H - 250) / (A.GRID * A.TH));
-    cam.z = Math.max(MIN_Z, Math.min(0.62, zFit));
+    // Full 16x16 desert plateau overview: all 3 outer raid gates + central oasis, centered between HUD and dock.
+    var topPad = 128, botPad = 176;
+    var availH = Math.max(260, H - topPad - botPad);
+    var zFit = Math.min((W - 10) / (A.GRID * A.TW), availH / (A.GRID * A.TH + 60));
+    cam.z = Math.max(0.34, Math.min(0.72, zFit));
     cam.x = W * 0.5;
-    cam.y = H * 0.5 - (A.GRID * A.TH * 0.5 * cam.z) + 12;
-    clampCam();
-    if (selUid) positionFloatRing();
+    cam.y = topPad + 30 * cam.z + (availH - (A.GRID * A.TH + 30) * cam.z) * 0.5;
   }
-  function resetCam() {
-    if (mode === "battle") { fitOverview(); return; }
-    // Inviting village view framed around the central oasis citadel
-    var zVil = Math.max(0.68, Math.min(0.92, W / 465));
-    cam.z = zVil;
-    cam.x = W * 0.5;
-    cam.y = H * 0.5 - (A.GRID * A.TH * 0.5 * cam.z) + 14;
-    clampCam();
-    if (selUid) positionFloatRing();
-  }
+  function resetCam() { fitOverview(); }
   function fit() {
     var rect = $("app").getBoundingClientRect();
     W = Math.max(320, rect.width); H = Math.max(520, rect.height);
@@ -429,80 +470,26 @@
   }
   window.addEventListener("resize", fit);
 
-  // True 2-finger pinch-to-zoom + 1-finger smooth drag-pan + desktop mouse-wheel zoom!
-  var activePtrs = new Map();
-  var drag = { active: false, moved: false, sx: 0, sy: 0, cx: 0, cy: 0 };
-  var pinch = { active: false, startDist: 0, startZ: 1, used: false };
+  // Locked camera: pointer only detects taps (small finger jitter tolerated); the map never moves.
+  var drag = { active: false, moved: false, sx: 0, sy: 0, id: null };
   var hoverTile = null;
-
-  function twoPtrInfo() {
-    var vals = Array.from(activePtrs.values());
-    var a = vals[0], b = vals[1];
-    return {
-      dist: Math.hypot(b.x - a.x, b.y - a.y),
-      mx: (a.x + b.x) * 0.5,
-      my: (a.y + b.y) * 0.5
-    };
-  }
-
   cv.addEventListener("pointerdown", function (e) {
-    var rect = cv.getBoundingClientRect();
-    var lx = e.clientX - rect.left, ly = e.clientY - rect.top;
-    activePtrs.set(e.pointerId, { x: lx, y: ly });
-    cv.setPointerCapture(e.pointerId);
-
-    if (activePtrs.size === 2) {
-      var info = twoPtrInfo();
-      pinch.active = true; pinch.used = true;
-      pinch.startDist = Math.max(10, info.dist);
-      pinch.startZ = cam.z;
-      drag.active = false;
-    } else if (activePtrs.size === 1) {
-      pinch.active = false; pinch.used = false;
-      drag.active = true; drag.moved = false;
-      drag.sx = e.clientX; drag.sy = e.clientY; drag.cx = cam.x; drag.cy = cam.y;
-    }
+    if (drag.active) return;
+    drag.active = true; drag.moved = false; drag.id = e.pointerId;
+    drag.sx = e.clientX; drag.sy = e.clientY;
   });
   cv.addEventListener("pointermove", function (e) {
     var rect = cv.getBoundingClientRect();
-    var lx = e.clientX - rect.left, ly = e.clientY - rect.top;
-    hoverTile = A.screenToIso(lx, ly, cam);
-    if (activePtrs.has(e.pointerId)) activePtrs.set(e.pointerId, { x: lx, y: ly });
-
-    if (activePtrs.size === 2 && pinch.active) {
-      var info = twoPtrInfo();
-      var targetZ = pinch.startZ * (info.dist / pinch.startDist);
-      setZoomCentered(targetZ, info.mx, info.my);
-      return;
-    }
-    if (!drag.active) return;
-    var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
-    if (Math.hypot(dx, dy) > 8) drag.moved = true;
-    if (drag.moved) {
-      cam.x = drag.cx + dx;
-      cam.y = drag.cy + dy;
-      clampCam();
-      if (selUid) positionFloatRing();
-    }
+    hoverTile = A.screenToIso(e.clientX - rect.left, e.clientY - rect.top, cam);
+    if (!drag.active || e.pointerId !== drag.id) return;
+    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 14) drag.moved = true;
   });
-  function onPtrEnd(e) {
-    activePtrs.delete(e.pointerId);
-    if (activePtrs.size < 2) pinch.active = false;
-    if (activePtrs.size === 0) {
-      var shouldTap = drag.active && !drag.moved && !pinch.used;
-      drag.active = false;
-      pinch.used = false;
-      if (shouldTap) handleCanvasTap(e.clientX, e.clientY);
-    }
-  }
-  cv.addEventListener("pointerup", onPtrEnd);
-  cv.addEventListener("pointercancel", onPtrEnd);
-  cv.addEventListener("wheel", function (e) {
-    e.preventDefault();
-    var rect = cv.getBoundingClientRect();
-    var factor = e.deltaY < 0 ? 1.12 : 0.89;
-    setZoomCentered(cam.z * factor, e.clientX - rect.left, e.clientY - rect.top);
-  }, { passive: false });
+  cv.addEventListener("pointerup", function (e) {
+    if (!drag.active || e.pointerId !== drag.id) return;
+    drag.active = false;
+    if (!drag.moved) handleCanvasTap(e.clientX, e.clientY);
+  });
+  cv.addEventListener("pointercancel", function () { drag.active = false; });
 
   function handleCanvasTap(clientX, clientY) {
     var rect = cv.getBoundingClientRect();
@@ -538,7 +525,10 @@
 
     // 3. Place mode (from full Build sheet)
     if (mode === "place" && placeType) {
-      if (!canPlace(t.gx, t.gy)) { toast(L.placeHint); return; }
+      if (!canPlace(t.gx, t.gy, null, placeType)) {
+        toast(tileBlockedBySpacing(t.gx, t.gy) && !buildingAt(t.gx, t.gy) && placeType !== "path" && !D.isRoadTile(t.gx, t.gy) ? L.gapRule : L.placeHint);
+        return;
+      }
       placeBuildingOnTile(placeType, t.gx, t.gy);
       return;
     }
@@ -546,7 +536,11 @@
     // 4. Move mode
     if (mode === "move" && selUid) {
       var mb = findB(selUid);
-      if (mb && canPlace(t.gx, t.gy, mb.uid)) {
+      if (mb && !canPlace(t.gx, t.gy, mb.uid, mb.type)) {
+        if (!buildingAt(t.gx, t.gy) && hasSpacingConflict(t.gx, t.gy, mb.type, mb.uid)) toast(L.gapRule);
+        return;
+      }
+      if (mb) {
         mb.gx = t.gx; mb.gy = t.gy; mb._pop = 1;
         vFx.push({ kind: "dust", gx: t.gx + 0.5, gy: t.gy + 0.5, col: "#ffe6a3", t: 0.45, maxT: 0.45 });
         sfx(520, 0.06, "triangle", 0.08);
@@ -574,11 +568,16 @@
     selUid = null; syncFloatRing();
     if (D.isRoadTile(t.gx, t.gy) || (D.isPondTile && D.isPondTile(t.gx, t.gy))) { toast(L.roadBlocked); quickTile = null; syncQuickBuild(); return; }
     quickTile = (quickTile && quickTile.gx === t.gx && quickTile.gy === t.gy) ? null : { gx: t.gx, gy: t.gy };
+    if (quickTile && tileBlockedBySpacing(t.gx, t.gy)) toast(L.gapRule);
     sfx(420, 0.04, "sine", 0.05);
     syncQuickBuild();
   }
 
   function placeBuildingOnTile(type, gx, gy) {
+    if (!canPlace(gx, gy, null, type)) {
+      toast(!buildingAt(gx, gy) && hasSpacingConflict(gx, gy, type, null) ? L.gapRule : L.placeHint);
+      return;
+    }
     var def = D.BUILDINGS[type];
     var cost = def.cost[0];
     if (sv.gold < cost) { toast(L.needGold); setMode("view"); return; }
@@ -685,7 +684,7 @@
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "qb-item";
-      btn.disabled = cnt >= def.max || sv.gold < cost;
+      btn.disabled = cnt >= def.max || sv.gold < cost || !canPlace(quickTile.gx, quickTile.gy, null, id);
       var thumb = def.sprite
         ? '<img src="' + def.sprite + '" alt="">'
         : '<div class="qb-ico">' + def.icon + '</div>';
@@ -1371,9 +1370,6 @@
     btn.textContent = L[btn.dataset.tod];
     btn.onclick = function () { sv.tod = btn.dataset.tod; persist(); syncHud(); };
   });
-  $("bZIn").onclick = function () { setZoomCentered(cam.z * 1.22); };
-  $("bZOut").onclick = function () { setZoomCentered(cam.z * 0.82); };
-  $("bZReset").onclick = function () { fitOverview(); };
   $("bModeCancel").onclick = function () { setMode("view"); };
   $("harvestAllBtn").onclick = harvestAll;
 
@@ -1455,19 +1451,17 @@
     }
 
     ctx.save();
-    // Subtle micro screen-shake on boss slams
-    if (battle && battle.shakeT > 0) {
-      var mag = battle.shakeT * 10;
-      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
-    }
+    // Locked camera: no screen shake, the map stays rock-steady.
 
     A.drawSkyAndOasis(ctx, W, H, cam, sv.tod, now);
     var hl = (mode === "place" || mode === "move") && hoverTile
-      ? { gx: hoverTile.gx, gy: hoverTile.gy, ok: canPlace(hoverTile.gx, hoverTile.gy, mode === "move" ? selUid : null) }
+      ? { gx: hoverTile.gx, gy: hoverTile.gy, ok: canPlace(hoverTile.gx, hoverTile.gy, mode === "move" ? selUid : null,
+          mode === "move" ? ((findB(selUid) || {}).type) : placeType) }
       : null;
     A.drawIslandGrid(ctx, cam, sv.tod, now, {
       highlight: hl,
       quickTile: quickTile,
+      quickBlocked: !!(quickTile && tileBlockedBySpacing(quickTile.gx, quickTile.gy)),
       battleMode: mode === "battle",
       activeLanes: battle ? battle.activeLanes : [0, 1, 2],
       deployActive: !!(battle && battle.selectedCard)
@@ -1511,7 +1505,8 @@
     requestAnimationFrame(loop);
   }
 
-  window.__OV_DEBUG = { cam: cam, GRID: A.GRID, fitOverview: fitOverview, resetCam: resetCam, getBattle: function () { return battle; } };
+  window.__OV_DEBUG = { cam: cam, GRID: A.GRID, fitOverview: fitOverview, resetCam: resetCam, getBattle: function () { return battle; },
+    getSave: function () { return sv; }, canPlace: function (x, y, ig, t) { return canPlace(x, y, ig, t); } };
   fit();
   syncHud();
   checkOfflineIncome();
