@@ -3,906 +3,250 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#2a1a0e">
-<title>오아시스 마을 퀴즈 · Oasis Village Quiz (Prototype)</title>
-<style>
-  :root{--ink:#2a1a0e;--ink2:#1f130a;--wood:#4a2f1a;--wood2:#a8743a;--paper:#f3e3b8;--paper2:#c9a45a;--green:#3a9a5c;--greenD:#12301f;--gold:#f6c64a}
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:#1a0f07;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-  body{font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",system-ui,sans-serif;color:var(--ink)}
-  [hidden]{display:none !important}
-  .shell{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-  #frame{position:relative;overflow:hidden;background:#000;font-size:calc(var(--u,1px)*10);touch-action:none}
-  #cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
-  img.px{image-rendering:pixelated}
-  /* pixel panels */
-  .pnl{background:var(--wood);border:.3em solid var(--ink2);box-shadow:inset 0 0 0 .2em var(--wood2),0 .3em 0 var(--ink2);color:#fff3d6}
-  .paper{background:var(--paper);border:.3em solid var(--ink2);box-shadow:inset 0 0 0 .2em var(--paper2),inset 0 0 0 .4em #e8cf92,0 .4em 0 var(--ink2);color:var(--ink)}
-  .pbtn{appearance:none;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.6em;font-weight:800;font-size:1.5em;color:#fff;text-shadow:.1em .1em 0 var(--greenD);
-    background:var(--green);border:.3em solid var(--greenD);box-shadow:inset 0 -.4em 0 #247043,inset 0 .25em 0 #7ad895,0 .3em 0 var(--greenD);padding:.55em .8em;min-height:2.9em;width:100%}
-  .pbtn:active{transform:translateY(.25em);box-shadow:inset 0 -.4em 0 #247043,inset 0 .25em 0 #7ad895,0 .05em 0 var(--greenD)}
-  .pbtn.gold{background:#e0a92a;border-color:#4a3008;text-shadow:.1em .1em 0 #4a3008;box-shadow:inset 0 -.4em 0 #b07d12,inset 0 .25em 0 #ffe08a,0 .3em 0 #4a3008}
-  .pbtn.wood{background:#7a4f2a;border-color:var(--ink2);text-shadow:.1em .1em 0 var(--ink2);box-shadow:inset 0 -.4em 0 #5a3719,inset 0 .25em 0 #b07d4a,0 .3em 0 var(--ink2)}
-  .pbtn.dis{filter:grayscale(.85) brightness(.8);cursor:default}
-  .pbtn small{font-size:.7em;font-weight:700;opacity:.9}
-  /* HUD */
-  #hud{position:absolute;left:0;right:0;top:0;padding:.7em .7em 0;display:flex;flex-direction:column;gap:.5em;pointer-events:none}
-  .row{display:flex;gap:.5em;align-items:center}
-  .chip{display:flex;align-items:center;gap:.4em;padding:.35em .6em .35em .45em;font-weight:800;font-size:1.35em;flex:1;min-width:0;justify-content:flex-start;border:.25em solid var(--ink2);background:rgba(42,26,14,.88);box-shadow:inset 0 0 0 .15em #8a5a2b;color:#fff3d6}
-  .chip img{width:1.7em;height:1.7em;object-fit:contain}
-  .chip.pop{animation:pop .4s steps(4)}
-  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
-  .chip.streak{flex:0 0 auto;font-size:1.2em;padding:.3em .6em .3em .4em}
-  #gear{pointer-events:auto;margin-left:auto;appearance:none;border:.25em solid var(--ink2);background:rgba(42,26,14,.55);color:#fff3d6;width:2.8em;height:2.4em;font-size:1.15em;font-weight:900;cursor:pointer;opacity:.55;box-shadow:inset 0 0 0 .15em #8a5a2b}
-  #bottom{position:absolute;left:0;right:0;bottom:0;padding:.8em .9em 1em;display:flex;flex-direction:column;gap:.7em}
-  #bottom .two{display:flex;gap:.7em}
-  #bottom .two .pbtn{flex:1}
-  .pill{appearance:none;font:inherit;cursor:pointer;text-align:left;display:flex;align-items:center;gap:.6em;padding:.4em .7em;font-size:1.15em;font-weight:700;min-height:2.3em}
-  .pill img{width:1.5em;height:1.5em}
-  .alert{background:#c6572b;border-color:#3c1608;box-shadow:inset 0 0 0 .15em #f09060,0 .3em 0 #3c1608;animation:blink 1.2s steps(2) infinite}
-  @keyframes blink{50%{filter:brightness(1.2)}}
-  /* overlays */
-  .ov{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;padding:1em;background:rgba(30,18,8,.72)}
-  .ov.bgimg{background:linear-gradient(rgba(30,18,8,.55),rgba(30,18,8,.8)),url(assets/bg.png) center/cover no-repeat;image-rendering:pixelated}
-  .qtop{display:flex;align-items:center;gap:.6em;margin:.2em 0 .8em}
-  .dots{display:flex;gap:.4em;flex:1}
-  .dots i{display:block;width:1.3em;height:1.3em;background:#3a2412;border:.2em solid var(--ink2)}
-  .dots i.on{background:var(--gold)} .dots i.bad{background:#c6572b} .dots i.cur{outline:.2em solid #fff3d6}
-  .qbox{padding:1.4em 1.2em;margin-bottom:1em;font-size:1.65em;line-height:1.5;font-weight:800;min-height:5.5em;display:flex;align-items:center;justify-content:center;text-align:center}
-  .choices{display:flex;flex-direction:column;gap:.8em}
-  .choice{appearance:none;font:inherit;cursor:pointer;text-align:left;font-size:1.5em;font-weight:700;padding:.75em .9em;background:#fbf0d2;color:var(--ink);border:.3em solid var(--ink2);box-shadow:inset 0 -.3em 0 #e2c98c,0 .3em 0 var(--ink2);line-height:1.35}
-  .choice:active{transform:translateY(.2em)}
-  .choice.ok{background:#8fe0a4;box-shadow:inset 0 -.3em 0 #4bb36b,0 .3em 0 var(--ink2)}
-  .choice.no{background:#f2b4a0;box-shadow:inset 0 -.3em 0 #d27c63,0 .3em 0 var(--ink2)}
-  .choice.dim{opacity:.55}
-  .reward{margin-top:auto;padding:.8em 1em;font-size:1.3em;font-weight:800}
-  .reward .t{font-size:.85em;opacity:.9;margin-bottom:.4em;display:flex;justify-content:space-between}
-  .reward .r{display:flex;justify-content:space-between;gap:.4em}
-  .reward .r span{display:flex;align-items:center;gap:.3em}
-  .reward img{width:1.9em;height:1.9em;object-fit:contain}
-  .note{margin-top:.8em;padding:.8em 1em;font-size:1.25em;line-height:1.5;font-weight:700}
-  .fb{font-size:1.4em;font-weight:900;margin-bottom:.3em}
-  .center{margin:auto 0}
-  .sheet{position:absolute;left:0;right:0;bottom:0;z-index:12;padding:1em .9em 1em;max-height:72%;display:flex;flex-direction:column;gap:.7em}
-  .tabs{display:flex;gap:.4em}
-  .tab{appearance:none;font:inherit;flex:1;cursor:pointer;padding:.55em .2em;font-size:1.25em;font-weight:800;background:#2e1c0e;color:#d7b88a;border:.25em solid var(--ink2)}
-  .tab.on{background:var(--paper);color:var(--ink)}
-  .list{overflow:auto;display:flex;flex-direction:column;gap:.6em;padding-bottom:.4em}
-  .item{display:flex;align-items:center;gap:.8em;padding:.6em .7em;font-size:1.2em;font-weight:700}
-  .item .ic{width:5em;height:4.6em;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.08);border:.2em solid rgba(0,0,0,.2);flex:none}
-  .item .ic img{max-width:90%;max-height:90%;image-rendering:pixelated}
-  .item .tx{flex:1;min-width:0} .item .tx b{display:block;font-size:1.1em} .item .tx span{font-size:.85em;opacity:.8}
-  .cost{display:flex;gap:.5em;flex-wrap:wrap;margin-top:.2em}
-  .cost span{display:inline-flex;align-items:center;gap:.2em;font-size:.95em;font-weight:800;background:rgba(0,0,0,.1);padding:0 .3em}
-  .cost span.lack{color:#b3261e}
-  .cost img{width:1.3em;height:1.3em;object-fit:contain}
-  .item .pbtn{width:5.6em;flex:none;font-size:1.1em;min-height:2.4em;padding:.3em}
-  .stagebar{display:flex;gap:.3em}
-  .stagebar i{flex:1;height:.9em;background:#2e1c0e;border:.2em solid var(--ink2)} .stagebar i.on{background:var(--gold)}
-  .banner{position:absolute;left:0;right:0;top:22%;z-index:14;display:flex;justify-content:center;pointer-events:none}
-  .banner div{padding:.8em 1.4em;font-size:1.9em;font-weight:900;text-align:center;animation:ban 2.4s steps(12) forwards}
-  .banner small{display:block;font-size:.55em;font-weight:700;margin-top:.2em}
-  @keyframes ban{0%{transform:translateY(-1.5em);opacity:0}15%{transform:translateY(0);opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(-.6em)}}
-  .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:15em;z-index:15;padding:.6em 1em;font-size:1.25em;font-weight:800;max-width:90%;text-align:center}
-  .lang{display:flex;gap:.3em} .lang button{appearance:none;font:inherit;font-weight:800;font-size:1.2em;padding:.4em .9em;border:.25em solid var(--ink2);background:#fbf0d2;color:var(--ink);cursor:pointer}
-  .lang button[aria-pressed=true]{background:var(--green);color:#fff}
-  .srow{display:flex;align-items:center;justify-content:space-between;gap:.6em;padding:.5em 0;font-size:1.3em;font-weight:800;border-bottom:.15em dashed rgba(0,0,0,.2)}
-  .sum .big{font-size:2.6em;font-weight:900;text-align:center;margin:.2em 0}
-  .sum .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5em;margin:.6em 0}
-  .sum .grid div{display:flex;flex-direction:column;align-items:center;gap:.2em;font-size:1.3em;font-weight:900;background:rgba(0,0,0,.07);padding:.5em 0}
-  .sum .grid img{width:2em;height:2em;object-fit:contain}
-  .dhud{position:absolute;left:0;right:0;top:0;padding:.7em .7em 0;display:flex;flex-direction:column;gap:.5em;pointer-events:none;z-index:6}
-  .bar{height:2.1em;background:#2e1c0e;border:.25em solid var(--ink2);position:relative;flex:1}
-  .bar b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#8fe0a4,#3a9a5c)}
-  .bar.t b{background:linear-gradient(#f6dd9a,#c99a34)}
-  .bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.15em;font-weight:900;color:#fff;text-shadow:.1em .1em 0 #000}
-  .charges{display:flex;gap:.2em;align-items:center} .charges img{width:1.6em;height:1.6em;object-fit:contain;opacity:.25} .charges img.on{opacity:1}
-  .hint{font-size:1.2em;font-weight:800;padding:.5em .8em;text-align:center}
-  .kandaq{opacity:.9}
-</style>
+<meta name="theme-color" content="#10252b">
+<title>오아시스 성채 마을 · Oasis Citadel Village</title>
 <link rel="icon" type="image/png" href="../../favicon-32.png">
 <link rel="stylesheet" href="../../fonts/fonts-i18n.css">
-<style>html[data-lang="bn"] body{font-family:"Noto Sans Bengali",system-ui,sans-serif}html[data-lang="ur"] body{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif}html[data-lang="ar"] body{font-family:"Noto Naskh Arabic",serif}html[dir="rtl"] .choice,html[dir="rtl"] .qbox,html[dir="rtl"] .note{text-align:right}</style>
+<link rel="stylesheet" href="../shared/fsg.css">
+<style>
+  :root{
+    --bg:#0e1f26;--panel:rgba(16,32,38,.90);--panel2:#152c33;--line:rgba(244,212,126,.34);
+    --gold:#f6cc58;--gold2:#c9942c;--turq:#26bfa8;--cream:#fff6e0;--sand:#e8d4aa;--ink:#1b150c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--cream);font-family:"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  #app{position:relative;width:100%;max-width:480px;height:100dvh;margin:0 auto;overflow:hidden;background:#0e1f26}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  #cv:active{cursor:grabbing}
+
+  /* Top HUD */
+  .top-hud{position:absolute;top:0;left:0;right:0;z-index:6;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+  .top-hud>*{pointer-events:auto}
+  .bar-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .pill-btn{appearance:none;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px);color:var(--cream);font:inherit;font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;min-height:32px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+  .pill-btn:active{transform:scale(.96)}
+  .res-strip{display:flex;align-items:center;gap:5px;flex:1;justify-content:center;flex-wrap:nowrap;overflow:hidden}
+  .res-chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:12px;font-weight:900;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .res-chip b{color:var(--gold);font-variant-numeric:tabular-nums}
+  .res-chip.pros b{color:#7cf2dc}
+  .sub-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .tod-group{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}
+  .tod-btn{appearance:none;border:0;background:transparent;color:rgba(255,246,224,.72);font:inherit;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;cursor:pointer}
+  .tod-btn[aria-pressed="true"]{background:linear-gradient(180deg,#f6cc58,#c9942c);color:#1a1304}
+  .zoom-group{display:inline-flex;gap:4px}
+  .zbtn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--cream);font:inherit;font-size:13px;font-weight:900;width:30px;height:30px;border-radius:999px;cursor:pointer}
+
+  /* Placement / Toast Banner */
+  .mode-banner{align-self:center;background:rgba(16,42,38,.94);border:1.5px solid #6bf0c8;color:#d6ffef;font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .mode-banner[hidden]{display:none}
+  .mode-banner button{appearance:none;border:0;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;cursor:pointer}
+  .toast{position:absolute;top:106px;left:50%;transform:translateX(-50%);z-index:25;background:rgba(18,34,40,.95);border:1px solid var(--gold);color:var(--cream);font-size:12px;font-weight:800;padding:7px 14px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .2s}
+  .toast[hidden]{display:none}
+
+  /* Selected Building Context Card */
+  .sel-bar{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:8;background:var(--panel);backdrop-filter:blur(10px);border:1.5px solid var(--line);border-radius:18px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:8px}
+  .sel-bar[hidden]{display:none}
+  .sel-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .sel-title{font-size:14px;font-weight:900;color:var(--gold)}
+  .sel-meta{font-size:11.5px;color:var(--sand);font-weight:700}
+  .sel-acts{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:6px}
+  .act-btn{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.09);color:var(--cream);font:inherit;font-size:12px;font-weight:800;padding:8px 6px;border-radius:11px;cursor:pointer;text-align:center}
+  .act-btn.gold{background:linear-gradient(180deg,#fae08c,#cf982e);color:#1a1304;border-color:#ffe9a3}
+  .act-btn.danger{background:rgba(210,72,62,.22);border-color:rgba(255,120,110,.38);color:#ffd0cc}
+  .act-btn:disabled{opacity:.45;cursor:not-allowed}
+
+  /* Bottom Village Navigation Dock */
+  .dock{position:absolute;left:0;right:0;bottom:0;z-index:7;padding:8px 10px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(180deg,rgba(14,31,38,0),rgba(10,22,28,.95) 32%);display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr;gap:6px}
+  .dock[hidden]{display:none}
+  .nav-btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--cream);font:inherit;font-size:11px;font-weight:800;padding:8px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.32)}
+  .nav-btn i{font-style:normal;font-size:17px;line-height:1}
+  .nav-btn:active{transform:scale(.96)}
+  .nav-btn.battle{background:linear-gradient(180deg,#fae08c,#cf9428);color:#1a1304;border-color:#fff0b0;box-shadow:0 4px 0 #7a520e,0 8px 20px rgba(0,0,0,.4)}
+
+  /* Live Clash-Style Battle HUD */
+  .battle-top{position:absolute;top:0;left:0;right:0;z-index:9;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+  .battle-top[hidden]{display:none}
+  .battle-top>*{pointer-events:auto}
+  .b-card{background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:7px 10px;display:flex;flex-direction:column;gap:5px}
+  .b-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:800}
+  .hp-track{flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;border:1px solid rgba(255,255,255,.18)}
+  .hp-track>i{display:block;height:100%;background:linear-gradient(90deg,#2fd48c,#8bf7c0);transition:width .12s}
+  .hp-track.boss>i{background:linear-gradient(90deg,#ff6a2b,#ffba42)}
+
+  .battle-dock{position:absolute;left:0;right:0;bottom:0;z-index:9;padding:8px 8px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(180deg,rgba(10,22,28,0),rgba(9,19,24,.96) 24%);display:flex;flex-direction:column;gap:6px}
+  .battle-dock[hidden]{display:none}
+  .elixir-row{display:flex;align-items:center;gap:8px;padding:0 4px}
+  .elixir-badge{font-size:13px;font-weight:900;color:#7cf5ff;min-width:54px;font-variant-numeric:tabular-nums}
+  .elixir-bar{flex:1;height:11px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;border:1px solid rgba(124,245,255,.4)}
+  .elixir-bar>i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#1da4e8,#78f5ff);transition:width .08s linear;box-shadow:0 0 10px rgba(120,245,255,.65)}
+  .card-tray{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+  .deploy-card{appearance:none;border:1.5px solid rgba(244,212,126,.45);background:linear-gradient(180deg,#1b3942,#11262c);color:var(--cream);border-radius:12px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative;transition:transform .08s,opacity .15s}
+  .deploy-card:active{transform:scale(.93)}
+  .deploy-card:disabled{opacity:.42;cursor:not-allowed}
+  .deploy-card.skill{border-color:rgba(124,245,255,.55);background:linear-gradient(180deg,#1b3452,#112036)}
+  .deploy-card .ic{font-size:18px;line-height:1}
+  .deploy-card .nm{font-size:9.5px;font-weight:800;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .deploy-card .cost{font-size:10px;font-weight:900;color:#7cf5ff;background:rgba(0,0,0,.45);padding:1px 5px;border-radius:999px}
+
+  /* Sheets / Modals */
+  .sheet-ov{position:fixed;inset:0;z-index:20;background:rgba(6,14,18,.72);backdrop-filter:blur(5px);display:flex;align-items:flex-end;justify-content:center;padding:8px}
+  .sheet-ov[hidden]{display:none}
+  .sheet{width:100%;max-width:468px;max-height:82dvh;overflow-y:auto;background:linear-gradient(180deg,#173139,#102329);border:1.5px solid var(--line);border-radius:22px;padding:14px 13px 16px;box-shadow:0 18px 44px rgba(0,0,0,.6)}
+  .sheet-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .sheet-hd h2{font-size:16px;font-weight:900;color:var(--gold)}
+  .s-close{appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:var(--cream);font:inherit;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;cursor:pointer}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+  .tab-btn{appearance:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--sand);font:inherit;font-size:12px;font-weight:800;padding:7px 4px;border-radius:10px;cursor:pointer}
+  .tab-btn[aria-pressed="true"]{background:linear-gradient(180deg,#f6cc58,#c9942c);color:#1a1304;border-color:#ffe9a3}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .item-card{background:rgba(255,255,255,.05);border:1px solid rgba(244,212,126,.22);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:5px}
+  .item-top{display:flex;align-items:center;gap:7px}
+  .item-ic{width:32px;height:32px;border-radius:10px;background:rgba(246,204,88,.14);border:1px solid rgba(246,204,88,.32);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+  .item-nm{font-size:12.5px;font-weight:900;color:var(--cream);line-height:1.2}
+  .item-sub{font-size:10.5px;color:#8ee8d8;font-weight:700}
+  .item-desc{font-size:10.5px;color:rgba(255,246,224,.75);line-height:1.35;min-height:28px}
+  .item-btn{appearance:none;border:0;width:100%;padding:7px 6px;border-radius:9px;font:inherit;font-size:11.5px;font-weight:900;cursor:pointer;background:linear-gradient(180deg,#f6cc58,#c9942c);color:#1a1304}
+  .item-btn.sec{background:rgba(38,191,168,.22);color:#9bf7e8;border:1px solid rgba(38,191,168,.45)}
+  .item-btn:disabled{opacity:.42;cursor:not-allowed}
+
+  /* Stage selector & Mission rows */
+  .stage-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+  .stg-btn{appearance:none;border:1.5px solid rgba(244,212,126,.28);background:rgba(255,255,255,.06);color:var(--cream);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+  .stg-btn.sel{border-color:var(--gold);background:rgba(246,204,88,.18)}
+  .stg-btn.boss{border-color:#ff9442}
+  .stg-btn:disabled{opacity:.35;cursor:not-allowed}
+  .stg-num{font-size:13px;font-weight:900}
+  .stg-stars{font-size:10px;color:var(--gold);letter-spacing:1px}
+  .stage-info{background:rgba(0,0,0,.26);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:5px}
+  .m-row{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .m-row b{font-size:12.5px;color:var(--cream);display:block}
+  .m-row small{font-size:11px;color:#8ee8d8}
+  .m-btn{appearance:none;border:0;background:linear-gradient(180deg,#f6cc58,#c9942c);color:#1a1304;font:inherit;font-size:11.5px;font-weight:900;padding:7px 11px;border-radius:9px;cursor:pointer;white-space:nowrap}
+  .m-btn:disabled{opacity:.42;cursor:not-allowed}
+
+  /* Result / Offline Modal */
+  .modal-ov{position:fixed;inset:0;z-index:26;background:rgba(6,14,18,.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal-ov[hidden]{display:none}
+  .modal-card{width:100%;max-width:360px;background:linear-gradient(180deg,#1a363f,#10232a);border:1.5px solid var(--gold);border-radius:22px;padding:18px 16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+  .modal-stars{font-size:28px;color:var(--gold);letter-spacing:4px;margin-bottom:4px}
+  .modal-card h2{font-size:20px;font-weight:900;color:var(--gold);margin-bottom:6px}
+  .modal-card p{font-size:12.5px;color:var(--sand);line-height:1.45;margin-bottom:12px}
+  .modal-reward{background:rgba(246,204,88,.14);border:1px solid var(--line);border-radius:12px;padding:9px;font-size:14px;font-weight:900;color:#ffe680;margin-bottom:12px}
+  .modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
 </head>
 <body>
-<div class="shell">
- <div id="frame">
-  <canvas id="cv" width="180" height="320"></canvas>
+<div id="app">
+  <canvas id="cv"></canvas>
 
-  <div id="hud">
-    <div class="row">
-      <div class="chip"><img class="px" src="assets/icon_brick.png" alt=""><span id="rBricks">0</span></div>
-      <div class="chip"><img class="px" src="assets/icon_dates.png" alt=""><span id="rDates">0</span></div>
-      <div class="chip"><img class="px" src="assets/icon_water.png" alt=""><span id="rWater">0</span></div>
-      <div class="chip"><img class="px" src="assets/icon_coin.png" alt=""><span id="rCoin">0</span></div>
+  <!-- Village Top HUD -->
+  <div class="top-hud" id="villageTop">
+    <div class="bar-row">
+      <button class="pill-btn" id="bExit" type="button"></button>
+      <div class="res-strip">
+        <span class="res-chip">🪙 <b id="vGold">0</b></span>
+        <span class="res-chip pros">✨ <b id="vPros">0</b></span>
+        <span class="res-chip">⚔️ <b id="vStg">1</b></span>
+      </div>
+      <button class="pill-btn" id="bSfx" type="button"></button>
     </div>
-    <div class="row">
-      <div class="chip streak"><img class="px" src="assets/icon_flame.png" alt=""><span id="rStreak">0</span><span id="rStreakL" style="font-size:.8em;opacity:.85"></span></div>
-      <div class="chip streak" id="demoChip" hidden style="background:#6a1f1f"><span>DEMO ×3</span></div>
-      <button id="gear" type="button" aria-label="exit">✕</button>
+    <div class="sub-row">
+      <div class="tod-group" id="todGroup">
+        <button class="tod-btn" type="button" data-tod="day" aria-pressed="true"></button>
+        <button class="tod-btn" type="button" data-tod="dusk" aria-pressed="false"></button>
+        <button class="tod-btn" type="button" data-tod="night" aria-pressed="false"></button>
+      </div>
+      <div class="zoom-group">
+        <button class="zbtn" id="bZOut" type="button">−</button>
+        <button class="zbtn" id="bZReset" type="button">⌖</button>
+        <button class="zbtn" id="bZIn" type="button">+</button>
+      </div>
+    </div>
+    <div class="mode-banner" id="modeBanner" hidden>
+      <span id="modeTxt"></span>
+      <button id="bModeCancel" type="button">✕</button>
     </div>
   </div>
 
-  <div id="bottom">
-    <button id="evBtn" class="pill pnl alert" type="button" hidden><img class="px" src="assets/def_sandstorm.png" alt=""><span id="evTxt"></span></button>
-    <div class="two">
-      <button id="btnQuiz" class="pbtn" type="button"></button>
-      <button id="btnBuild" class="pbtn wood" type="button"></button>
-    </div>
-    <div class="row">
-      <button id="btnKandaq" class="pill pnl kandaq" type="button" style="flex:1"><img class="px" src="assets/icon_lock.png" alt=""><span id="kTxt"></span></button>
-      <button id="btnDemoEv" class="pill pnl" type="button" hidden style="flex:0 0 auto"><span id="demoEvTxt"></span></button>
+  <!-- Live Battle Top HUD -->
+  <div class="battle-top" id="battleTop" hidden>
+    <div class="b-card">
+      <div class="b-row">
+        <span id="bStgTitle">Stage 1</span>
+        <span id="bWaveInfo">Wave 1/2</span>
+        <div style="display:flex;gap:5px">
+          <button class="pill-btn" id="bSpd" type="button" style="min-height:26px;padding:3px 8px;font-size:11px">1x</button>
+          <button class="pill-btn" id="bRetreat" type="button" style="min-height:26px;padding:3px 8px;font-size:11px"></button>
+        </div>
+      </div>
+      <div class="b-row">
+        <span style="font-size:11px;color:#ffe680" id="bMasjidLbl">🕌</span>
+        <div class="hp-track"><i id="bMasjidBar" style="width:100%"></i></div>
+        <span style="font-size:11px;min-width:44px;text-align:end" id="bMasjidVal">100%</span>
+      </div>
+      <div class="b-row" id="bBossRow" hidden>
+        <span style="font-size:11px;color:#ffab5c" id="bBossLbl">BOSS</span>
+        <div class="hp-track boss"><i id="bBossBar" style="width:100%"></i></div>
+      </div>
     </div>
   </div>
 
-  <div id="dhud" class="dhud" hidden>
-    <div class="row"><div class="bar"><b id="comfB" style="width:100%"></b><span id="comfT"></span></div></div>
-    <div class="row"><div class="bar t"><b id="timeB" style="width:0"></b><span id="timeT"></span></div><div class="charges pnl" id="charges" style="padding:.3em .5em"></div></div>
-  </div>
-  <div id="dbottom" class="dhud" hidden style="top:auto;bottom:0;padding:.8em .9em 1em;gap:.6em">
-    <div class="hint pnl" id="dHint" style="pointer-events:none"></div>
-    <button id="dStart" class="pbtn" type="button" style="pointer-events:auto"></button>
+  <div class="toast" id="toast" hidden></div>
+
+  <!-- Selected Building Context Bar -->
+  <div class="sel-bar" id="selBar" hidden>
+    <div class="sel-hd">
+      <div>
+        <div class="sel-title" id="selTitle"></div>
+        <div class="sel-meta" id="selMeta"></div>
+      </div>
+      <button class="s-close" id="bSelClose" type="button">✕</button>
+    </div>
+    <div class="sel-acts">
+      <button class="act-btn gold" id="bSelUp" type="button"></button>
+      <button class="act-btn" id="bSelMove" type="button"></button>
+      <button class="act-btn danger" id="bSelSell" type="button"></button>
+    </div>
   </div>
 
-  <!-- quiz -->
-  <section id="ovQuiz" class="ov bgimg" hidden>
-    <div class="qtop"><div class="dots" id="qDots"></div><div class="pnl" style="padding:.3em .7em;font-size:1.2em;font-weight:800" id="qPhase"></div></div>
-    <div class="paper qbox" id="qText"></div>
-    <div class="choices" id="qChoices"></div>
-    <div id="qFb" class="paper note" hidden></div>
-    <button id="qNext" class="pbtn" type="button" hidden style="margin-top:1em"></button>
-    <div class="pnl reward" id="qReward"></div>
-  </section>
-  <!-- summary -->
-  <section id="ovSum" class="ov bgimg sum" hidden>
-    <div class="paper center" style="padding:1.2em 1.1em">
-      <div class="big" id="sumTitle"></div>
-      <div class="srow"><span id="sumScoreL"></span><span id="sumScore"></span></div>
-      <div class="grid" id="sumGrid"></div>
-      <div id="sumLines"></div>
-      <button id="sumDone" class="pbtn" type="button" style="margin-top:1.1em"></button>
-      <button id="sumAgain" class="pbtn gold" type="button" hidden style="margin-top:.8em"></button>
-    </div>
-  </section>
-  <!-- build -->
-  <section id="shBuild" class="sheet pnl" hidden>
-    <div class="tabs"><button class="tab on" data-tab="masjid" type="button"></button><button class="tab" data-tab="decor" type="button"></button></div>
-    <div class="list" id="bList"></div>
-    <button id="bClose" class="pbtn wood" type="button" style="min-height:2.4em;font-size:1.3em"></button>
-  </section>
-  <!-- settings -->
-  <section id="ovSet" class="ov" hidden>
-    <div class="paper center" style="padding:1.2em 1.1em">
-      <div class="srow"><span data-i="language"></span><div class="lang"><button type="button" data-lang="ko">한글</button><button type="button" data-lang="en">EN</button></div></div>
-      <div class="srow"><span data-i="sfx"></span><div class="lang"><button id="setSfx" type="button"></button></div></div>
-      <div class="srow"><span data-i="demoMode"></span><div class="lang"><button type="button" id="setDemo"></button></div></div>
-      <div class="srow"><span data-i="resetSave"></span><div class="lang"><button type="button" id="setReset"></button></div></div>
-      <p style="font-size:1.05em;line-height:1.5;margin-top:.8em;opacity:.8" data-i="setNote"></p>
-      <button id="setClose" class="pbtn" type="button" style="margin-top:1em"></button>
-    </div>
-  </section>
-  <!-- info modal (kandaq coming soon) -->
-  <section id="ovInfo" class="ov" hidden>
-    <div class="paper center" style="padding:1.2em 1.1em;text-align:center">
-      <div style="font-size:1.8em;font-weight:900;margin:.3em 0" id="infoT"></div>
-      <p style="font-size:1.35em;line-height:1.6;font-weight:700" id="infoB"></p>
-      <button id="infoClose" class="pbtn" type="button" style="margin-top:1.1em"></button>
-    </div>
-  </section>
-  <!-- defense result -->
-  <section id="ovDef" class="ov" hidden>
-    <div class="paper center sum" style="padding:1.2em 1.1em">
-      <div class="big" id="dTitle"></div>
-      <p style="font-size:1.35em;line-height:1.55;font-weight:700;text-align:center" id="dBody"></p>
-      <div class="grid" id="dGrid"></div>
-      <button id="dAgain" class="pbtn gold" type="button" style="margin-top:1em"></button>
-      <button id="dHome" class="pbtn" type="button" style="margin-top:.8em"></button>
-    </div>
-  </section>
+  <!-- Village Bottom Dock -->
+  <div class="dock" id="villageDock">
+    <button class="nav-btn" id="bOpenBuild" type="button"><i>🏗</i><span id="lBuild"></span></button>
+    <button class="nav-btn" id="bOpenSoldiers" type="button"><i>🛡</i><span id="lSoldiers"></span></button>
+    <button class="nav-btn" id="bOpenMissions" type="button"><i>📜</i><span id="lMissions"></span></button>
+    <button class="nav-btn battle" id="bOpenBattle" type="button"><i>⚔️</i><span id="lBattle"></span></button>
+  </div>
 
-  <div class="banner" id="banner" hidden><div class="pnl" id="bannerBox"></div></div>
-  <div class="toast pnl" id="toast" hidden></div>
- </div>
+  <!-- Clash-Style Battle Bottom Dock -->
+  <div class="battle-dock" id="battleDock" hidden>
+    <div class="elixir-row">
+      <span class="elixir-badge" id="bElixirTxt">💧 5/10</span>
+      <div class="elixir-bar"><i id="bElixirBar" style="width:50%"></i></div>
+    </div>
+    <div class="card-tray" id="cardTray"></div>
+  </div>
 </div>
+
+<!-- Sheet Overlay (Build / Soldiers / Missions / Stage Select) -->
+<div class="sheet-ov" id="sheetOv" hidden role="dialog" aria-modal="true">
+  <div class="sheet">
+    <div class="sheet-hd">
+      <h2 id="sheetTitle"></h2>
+      <button class="s-close" id="bSheetClose" type="button"></button>
+    </div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- Modal Overlay (Victory / Rest / Offline Income) -->
+<div class="modal-ov" id="modalOv" hidden role="dialog" aria-modal="true">
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
 <script src="../shared/strings.js"></script>
 <script src="../shared/fsg.js"></script>
-<script>
-(() => {
-"use strict";
-/* =====================================================================
-   Oasis Village Quiz — prototype
-   Rewards come ONLY from correct answers, streaks and fixed events.
-   No random draws, gacha, loot boxes or paid random items.
-   Content rules: faceless villagers, no prophets/companions, no Kaaba, no music.
-   ===================================================================== */
-
-/* ---------- text ---------- */
-const T = {
-  ko: {
-    title: "오아시스 마을 퀴즈", quiz: "오늘의 퀴즈", quizDone: "오늘 완료 ✓", quizExtra: "추가 라운드 (데모)", build: "짓기",
-    q: "문제", review: "복습", reviewSub: "틀린 문제를 다시 풀어요",
-    rewardPrev: "정답 보상", perCorrect: "문제당", next: "다음", finish: "결과 보기", correct: "정답이에요!", wrong: "아쉬워요", wrongSub: "나중에 다시 나와요. 설명을 읽어 봐요.",
-    sumTitle: "오늘의 퀴즈 끝!", sumTitleExtra: "추가 라운드 끝!", sumScoreL: "맞힌 문제", toVillage: "마을로", again: "한 번 더 (데모)",
-    streakUp: "연속 기록", streakBonus: "연속 보너스", roundBonus: "라운드 완료 보너스", reviewLeft: "복습할 문제", none: "없음",
-    masjid: "마스지드", decor: "꾸미기", defense: "방어", close: "닫기", buildBtn: "짓기", buy: "사기", done: "완료", locked: "잠김",
-    stageName: ["터 다지기", "벽 올리기", "아치 출입구", "지붕과 돔", "미나렛(첨탑)", "안뜰과 분수", "완성 · 등불"],
-    stageOf: (n) => "단계 " + n + " / 7", nextStage: "다음 단계", allBuilt: "마스지드가 완성되었어요! 마을을 꾸며 봐요.",
-    needMasjid: (n) => "마스지드 " + n + "단계 필요", lackRes: "재료가 부족해요",
-    stageDone: (n) => n + "단계 완성!", decorDone: (n) => n + " 놓았어요!", defDone: (n) => n + " 세웠어요!",
-    decorNames: { house: "작은 집", palm_a: "야자수", palm_b: "큰 야자수", olive: "올리브 나무", well: "우물", lantern: "등불 (1)", lantern2: "등불 (2)", stall: "대추 가게", garden: "텃밭", flowers: "꽃밭", bench: "벤치", goldpalm: "황금 야자수" },
-    defNames: { wall: "돌담", windbreak: "야자 방풍림", gate: "마을 문" },
-    defDesc: { wall: "모래폭풍에 강해요", windbreak: "메뚜기 떼에 강해요", gate: "튼튼해요 (둘 다 보통)" },
-    slots: "방어 칸", slotsFull: "방어 칸이 가득 찼어요 (5/5)",
-    evStorm: "멀리서 모래폭풍이 다가와요! 대비하기", evLocust: "메뚜기 떼가 다가와요! 대비하기", evNone: "방어 시설을 먼저 지어요", evDemo: "방어 이벤트 (데모)",
-    dTitleStorm: "모래폭풍 접근", dTitleLocust: "메뚜기 떼 접근", dPrep: "칸을 눌러 방어를 바꿔요. 준비되면 시작!", dStart: "시작!", dFight: "물 방울을 모아 칸을 눌러 보강해요",
-    dHintStorm: "모래폭풍: 돌담이 강하고 방풍림은 약해요", dHintLocust: "메뚜기 떼: 방풍림이 강하고 돌담은 약해요",
-    comfort: "마을 평안", time: "남은 시간", dWin: "승리했어요", dLose: "잠깐 쉬어 가요", dWinBody: "모두 함께 마을을 지켜 냈어요.", dLoseBody: "괜찮아요. 잃은 것은 없어요. 다시 도전해요.", dRetry: "다시 도전해요", dHome: "마을로",
-    dGoldFirst: "특별 선물: 황금 야자수가 마을에 생겼어요!", dGoldRepeat: "고정 보상: 대추 +5, 물 +5, Daud Coin +5",
-    kandaq: "칸다크(참호) 특별 챕터 · 준비 중", kTitle: "칸다크 특별 챕터", kBody: "역사 속 칸다크(참호) 이야기를 퀴즈와 함께 풀어 갈 특별 챕터를 준비하고 있어요. 학자 검토를 마친 뒤 공개할 예정이에요.",
-    language: "언어", sfx: "효과음 (기본 꺼짐)", on: "켜짐", off: "꺼짐", demoMode: "데모 모드", resetSave: "저장 초기화", reset: "초기화",
-    setNote: "데모 모드: 추가 퀴즈 라운드(보상 ×3)와 방어 이벤트 시작 버튼이 열려요. 이 프로토타입은 기기 안에만 저장돼요. 문항과 설명은 학자 검토 전의 초안이에요.",
-    fixedNote: "보상은 정답·연속 기록으로만 받아요. 무작위 보상은 없어요.", day: "일", daysTo: (n, d) => d + "일 연속까지 " + n + "일",
-    confirmReset: "저장을 모두 지울까요?", toastNoFunds: "재료가 부족해요", toastDone: "오늘 퀴즈는 끝났어요. 내일 만나요!", plusEach: "정답마다",
-    lbBricks: "벽돌", lbDates: "대추야자", lbWater: "물", lbCoin: "Daud Coin"
-  },
-  en: {
-    title: "Oasis Village Quiz", quiz: "Daily Quiz", quizDone: "Done today ✓", quizExtra: "Extra round (demo)", build: "Build",
-    q: "Question", review: "Review", reviewSub: "Try the missed ones again",
-    rewardPrev: "Reward for a correct answer", perCorrect: "each", next: "Next", finish: "See results", correct: "Correct!", wrong: "Not quite", wrongSub: "It will come back later. Read the note.",
-    sumTitle: "Daily quiz complete!", sumTitleExtra: "Extra round complete!", sumScoreL: "Correct", toVillage: "To the village", again: "Once more (demo)",
-    streakUp: "Streak", streakBonus: "Streak bonus", roundBonus: "Round bonus", reviewLeft: "To review", none: "none",
-    masjid: "Masjid", decor: "Decorate", defense: "Defense", close: "Close", buildBtn: "Build", buy: "Buy", done: "Done", locked: "Locked",
-    stageName: ["Foundation", "Walls", "Arched entrance", "Roof & dome", "Minaret", "Courtyard & fountain", "Complete · lanterns"],
-    stageOf: (n) => "Stage " + n + " / 7", nextStage: "Next stage", allBuilt: "The masjid is complete! Decorate your village.",
-    needMasjid: (n) => "Needs masjid stage " + n, lackRes: "Not enough materials",
-    stageDone: (n) => "Stage " + n + " complete!", decorDone: (n) => n + " placed!", defDone: (n) => n + " built!",
-    decorNames: { house: "Small house", palm_a: "Date palm", palm_b: "Tall palm", olive: "Olive tree", well: "Well", lantern: "Lantern (1)", lantern2: "Lantern (2)", stall: "Dates stall", garden: "Vegetable garden", flowers: "Flower bed", bench: "Bench", goldpalm: "Golden palm" },
-    defNames: { wall: "Stone wall", windbreak: "Palm windbreak", gate: "Village gate" },
-    defDesc: { wall: "Strong vs sandstorms", windbreak: "Strong vs locusts", gate: "Sturdy (average vs both)" },
-    slots: "Defense slots", slotsFull: "All defense slots used (5/5)",
-    evStorm: "A sandstorm is approaching! Prepare", evLocust: "A locust swarm is approaching! Prepare", evNone: "Build some defenses first", evDemo: "Defense event (demo)",
-    dTitleStorm: "Sandstorm approaching", dTitleLocust: "Locust swarm approaching", dPrep: "Tap a slot to change the defense. Press Start when ready!", dStart: "Start!", dFight: "Tap a defense to reinforce it with water",
-    dHintStorm: "Sandstorm: walls are strong, windbreaks are weak", dHintLocust: "Locusts: windbreaks are strong, walls are weak",
-    comfort: "Village calm", time: "Time left", dWin: "Victory!", dLose: "Let's take a short rest", dWinBody: "Together you protected the village.", dLoseBody: "That's okay — nothing was lost. Try again!", dRetry: "Try again", dHome: "To the village",
-    dGoldFirst: "Special gift: a Golden Palm now stands in the village!", dGoldRepeat: "Fixed reward: dates +5, water +5, Daud Coin +5",
-    kandaq: "Khandaq (Trench) special chapter · coming soon", kTitle: "Khandaq special chapter", kBody: "We are preparing a special chapter about the historical Trench (Khandaq), told through quizzes. It will open after scholarly review.",
-    language: "Language", sfx: "Sound effects (off by default)", on: "On", off: "Off", demoMode: "Demo mode", resetSave: "Reset save", reset: "Reset",
-    setNote: "Demo mode opens extra quiz rounds (rewards ×3) and a defense-event start button. This prototype saves on this device only. Questions and notes are drafts pending scholar review.",
-    fixedNote: "Rewards come only from correct answers and streaks. Nothing is random.", day: "d", daysTo: (n, d) => n + " days to a " + d + "-day streak",
-    confirmReset: "Erase all progress?", toastNoFunds: "Not enough materials", toastDone: "Today's quiz is done. See you tomorrow!", plusEach: "each correct",
-    lbBricks: "Bricks", lbDates: "Dates", lbWater: "Water", lbCoin: "Daud Coin"
-  }
-};
-/* SCHOLAR REVIEW: all quiz questions/notes below are drafts. Ids starting with "r" were reused from the earlier
-   quiz app (Qur'an/hadith source questions); ids starting with "n" are new basic questions. Everything needs review. */
-T.ko.title = "마스지드 마을"; T.en.title = "Masjid Village";
-const MXL = {"bn":{"title":"মসজিদের গ্রাম","quiz":"আজকের কুইজ","quizDone":"আজ শেষ ✓","build":"গড়ুন","q":"প্রশ্ন","review":"পুনরালোচনা","reviewSub":"ভুলগুলো আবার চেষ্টা করুন","rewardPrev":"সঠিক উত্তরের পুরস্কার","perCorrect":"প্রতিটি","next":"পরেরটি","finish":"ফলাফল দেখুন","correct":"সঠিক!","wrong":"হয়নি","wrongSub":"এটি পরে আবার আসবে। ব্যাখ্যাটি পড়ুন।","sumTitle":"আজকের কুইজ শেষ!","sumScoreL":"সঠিক","toVillage":"গ্রামে ফিরুন","streakUp":"ধারাবাহিকতা","streakBonus":"ধারাবাহিকতার বোনাস","roundBonus":"রাউন্ড শেষের বোনাস","reviewLeft":"পুনরালোচনা বাকি","none":"নেই","masjid":"মসজিদ","decor":"সাজান","close":"বন্ধ","buildBtn":"গড়ুন","buy":"নিন","done":"সম্পন্ন","locked":"বন্ধ","stageName":["ভিত্তি","দেয়াল","খিলান দরজা","ছাদ ও গম্বুজ","মিনার","আঙিনা ও ফোয়ারা","সম্পূর্ণ · লণ্ঠন"],"nextStage":"পরের ধাপ","allBuilt":"মসজিদ সম্পূর্ণ হয়েছে! এবার গ্রাম সাজান।","lackRes":"উপকরণ যথেষ্ট নয়","decorNames":{"house":"ছোট ঘর","palm_a":"খেজুর গাছ","palm_b":"লম্বা খেজুর গাছ","olive":"জলপাই গাছ","well":"কুয়া","lantern":"লণ্ঠন (১)","lantern2":"লণ্ঠন (২)","stall":"খেজুরের দোকান","garden":"সবজি বাগান","flowers":"ফুলের বাগান","bench":"বেঞ্চ","goldpalm":"সোনালি খেজুর গাছ"},"kandaq":"খন্দক (পরিখা) বিশেষ অধ্যায় · শীঘ্রই আসছে","kTitle":"খন্দক বিশেষ অধ্যায়","kBody":"ইতিহাসের খন্দক (পরিখা) ঘটনাকে কুইজের মাধ্যমে জানার একটি বিশেষ অধ্যায় তৈরি হচ্ছে। আলেমদের পর্যালোচনার পরে খোলা হবে।","fixedNote":"পুরস্কার শুধু সঠিক উত্তর ও ধারাবাহিকতা থেকে। কিছুই এলোমেলো নয়।","day":"দিন","toastNoFunds":"উপকরণ যথেষ্ট নয়","toastDone":"আজকের কুইজ শেষ। আগামীকাল দেখা হবে!","plusEach":"প্রতি সঠিক উত্তরে","lbBricks":"ইট","lbDates":"খেজুর","lbWater":"পানি","lbCoin":"Daud Coin"},"id":{"title":"Desa Masjid","quiz":"Kuis harian","quizDone":"Selesai hari ini ✓","build":"Bangun","q":"Soal","review":"Ulang","reviewSub":"Coba lagi soal yang salah","rewardPrev":"Hadiah jawaban benar","perCorrect":"tiap soal","next":"Berikutnya","finish":"Lihat hasil","correct":"Benar!","wrong":"Belum tepat","wrongSub":"Soal ini akan muncul lagi. Baca penjelasannya.","sumTitle":"Kuis harian selesai!","sumScoreL":"Benar","toVillage":"Ke desa","streakUp":"Beruntun","streakBonus":"Bonus beruntun","roundBonus":"Bonus selesai ronde","reviewLeft":"Perlu diulang","none":"tidak ada","masjid":"Masjid","decor":"Hias","close":"Tutup","buildBtn":"Bangun","buy":"Ambil","done":"Selesai","locked":"Terkunci","stageName":["Fondasi","Dinding","Pintu lengkung","Atap & kubah","Menara","Halaman & air mancur","Selesai · lentera"],"nextStage":"Tahap berikutnya","allBuilt":"Masjid sudah selesai! Hiasi desamu.","lackRes":"Bahan belum cukup","decorNames":{"house":"Rumah kecil","palm_a":"Pohon kurma","palm_b":"Pohon kurma tinggi","olive":"Pohon zaitun","well":"Sumur","lantern":"Lentera (1)","lantern2":"Lentera (2)","stall":"Kios kurma","garden":"Kebun sayur","flowers":"Taman bunga","bench":"Bangku","goldpalm":"Kurma emas"},"kandaq":"Bab khusus Khandaq (Parit) · segera hadir","kTitle":"Bab khusus Khandaq","kBody":"Kami sedang menyiapkan bab khusus tentang peristiwa Khandaq (Parit) dalam sejarah, lewat kuis. Bab ini dibuka setelah ditinjau ulama.","fixedNote":"Hadiah hanya dari jawaban benar dan hari beruntun. Tidak ada yang acak.","day":"hari","toastNoFunds":"Bahan belum cukup","toastDone":"Kuis hari ini sudah selesai. Sampai besok!","plusEach":"tiap jawaban benar","lbBricks":"Bata","lbDates":"Kurma","lbWater":"Air","lbCoin":"Daud Coin"},"ur":{"title":"مسجد والا گاؤں","quiz":"آج کا کوئز","quizDone":"آج مکمل ✓","build":"تعمیر","q":"سوال","review":"دہرائی","reviewSub":"غلط سوال دوبارہ حل کریں","rewardPrev":"درست جواب کا انعام","perCorrect":"ہر ایک","next":"اگلا","finish":"نتیجہ دیکھیں","correct":"درست!","wrong":"ٹھیک نہیں","wrongSub":"یہ بعد میں دوبارہ آئے گا۔ وضاحت پڑھ لیں۔","sumTitle":"آج کا کوئز مکمل!","sumScoreL":"درست","toVillage":"گاؤں کی طرف","streakUp":"تسلسل","streakBonus":"تسلسل کا بونس","roundBonus":"راؤنڈ مکمل کرنے کا بونس","reviewLeft":"دہرانے کے لیے","none":"کوئی نہیں","masjid":"مسجد","decor":"سجاوٹ","close":"بند کریں","buildBtn":"تعمیر","buy":"لیں","done":"مکمل","locked":"بند","stageName":["بنیاد","دیواریں","محرابی دروازہ","چھت اور گنبد","مینار","صحن اور فوارہ","مکمل · لالٹینیں"],"nextStage":"اگلا مرحلہ","allBuilt":"مسجد مکمل ہو گئی! اب گاؤں سجائیں۔","lackRes":"سامان کافی نہیں","decorNames":{"house":"چھوٹا گھر","palm_a":"کھجور کا درخت","palm_b":"اونچا کھجور کا درخت","olive":"زیتون کا درخت","well":"کنواں","lantern":"لالٹین (1)","lantern2":"لالٹین (2)","stall":"کھجور کی دکان","garden":"سبزی کا باغ","flowers":"پھولوں کی کیاری","bench":"بینچ","goldpalm":"سنہری کھجور"},"kandaq":"خندق کا خاص باب · جلد آ رہا ہے","kTitle":"خندق کا خاص باب","kBody":"تاریخ میں خندق کے واقعے کو کوئز کے ذریعے سمجھنے کا ایک خاص باب تیار ہو رہا ہے۔ علما کے جائزے کے بعد کھولا جائے گا۔","fixedNote":"انعام صرف درست جوابات اور تسلسل سے ملتا ہے۔ کچھ بھی اتفاقی نہیں۔","day":"دن","toastNoFunds":"سامان کافی نہیں","toastDone":"آج کا کوئز ختم ہو گیا۔ کل ملیں گے!","plusEach":"ہر درست جواب پر","lbBricks":"اینٹیں","lbDates":"کھجوریں","lbWater":"پانی","lbCoin":"Daud Coin"},"ar":{"title":"قرية المسجد","quiz":"اختبار اليوم","quizDone":"اكتمل اليوم ✓","build":"ابنِ","q":"سؤال","review":"مراجعة","reviewSub":"أعد محاولة الأسئلة التي أخطأت فيها","rewardPrev":"مكافأة الإجابة الصحيحة","perCorrect":"لكل سؤال","next":"التالي","finish":"عرض النتيجة","correct":"إجابة صحيحة!","wrong":"ليست صحيحة","wrongSub":"سيعود هذا السؤال لاحقًا. اقرأ الشرح.","sumTitle":"انتهى اختبار اليوم!","sumScoreL":"صحيحة","toVillage":"إلى القرية","streakUp":"التتابع","streakBonus":"مكافأة التتابع","roundBonus":"مكافأة إنهاء الجولة","reviewLeft":"للمراجعة","none":"لا شيء","masjid":"المسجد","decor":"تزيين","close":"إغلاق","buildBtn":"ابنِ","buy":"خذ","done":"تم","locked":"مقفل","stageName":["الأساس","الجدران","المدخل المقوّس","السقف والقبة","المئذنة","الساحة والنافورة","اكتمل · الفوانيس"],"nextStage":"المرحلة التالية","allBuilt":"اكتمل المسجد! زيّن قريتك الآن.","lackRes":"المواد غير كافية","decorNames":{"house":"بيت صغير","palm_a":"نخلة","palm_b":"نخلة طويلة","olive":"شجرة زيتون","well":"بئر","lantern":"فانوس (1)","lantern2":"فانوس (2)","stall":"دكان تمر","garden":"حديقة خضار","flowers":"حوض زهور","bench":"مقعد","goldpalm":"النخلة الذهبية"},"kandaq":"فصل الخندق الخاص · قريبًا","kTitle":"فصل الخندق الخاص","kBody":"نُعدّ فصلًا خاصًا عن غزوة الخندق في التاريخ من خلال الاختبارات. سيُفتح بعد مراجعة أهل العلم.","fixedNote":"المكافآت من الإجابات الصحيحة والتتابع فقط. لا شيء عشوائي.","day":"يوم","toastNoFunds":"المواد غير كافية","toastDone":"انتهى اختبار اليوم. نلقاك غدًا!","plusEach":"لكل إجابة صحيحة","lbBricks":"طوب","lbDates":"تمر","lbWater":"ماء","lbCoin":"Daud Coin"}};
-["bn", "id", "ur", "ar"].forEach((lg) => { T[lg] = Object.assign({}, T.en, MXL[lg]); T[lg].decorNames = Object.assign({}, T.en.decorNames, MXL[lg].decorNames); });
-
-  T.bn.stageOf = (n) => "ধাপ " + n + " / ৭"; T.bn.needMasjid = (n) => "মসজিদের " + n + " নম্বর ধাপ লাগবে"; T.bn.stageDone = (n) => n + " নম্বর ধাপ সম্পূর্ণ!"; T.bn.decorDone = (n) => n + " বসানো হয়েছে!"; T.bn.daysTo = (n, d) => d + " দিনের ধারাবাহিকতায় আর " + n + " দিন";
-  T.id.stageOf = (n) => "Tahap " + n + " / 7"; T.id.needMasjid = (n) => "Perlu masjid tahap " + n; T.id.stageDone = (n) => "Tahap " + n + " selesai!"; T.id.decorDone = (n) => n + " sudah dipasang!"; T.id.daysTo = (n, d) => n + " hari lagi menuju " + d + " hari beruntun";
-  T.ur.stageOf = (n) => "مرحلہ " + n + " / 7"; T.ur.needMasjid = (n) => "مسجد کا مرحلہ " + n + " درکار"; T.ur.stageDone = (n) => "مرحلہ " + n + " مکمل!"; T.ur.decorDone = (n) => n + " رکھ دیا!"; T.ur.daysTo = (n, d) => d + " دن کے تسلسل میں " + n + " دن باقی";
-  T.ar.stageOf = (n) => "المرحلة " + n + " / 7"; T.ar.needMasjid = (n) => "تحتاج المرحلة " + n + " من المسجد"; T.ar.stageDone = (n) => "اكتملت المرحلة " + n + "!"; T.ar.decorDone = (n) => "تم وضع " + n + "!"; T.ar.daysTo = (n, d) => "بقي " + n + " يوم لتتابع " + d + " يوم";
-
-/* questions: the app's own checked lesson quiz items, already in the current language (written by the app hub) */
-const FLANG = window.FSG ? FSG.lang : "ko";
-const POOL_Q = (window.FSG ? FSG.pool() : []).filter((q) => q.o && q.o.length >= 2).map((q) => ({ id: q.id, q: { [FLANG]: q.q }, c: { [FLANG]: q.o }, a: q.a, n: { [FLANG]: (q.e || "") + (q.src ? " · " + q.src : "") }, src: "app" }));
-
-/* SCHOLAR REVIEW — flagged questions needing explicit scholarly sign-off before any public release:
-   r2,r4,r5,r7,r8,r10,r11,r12: Qur'an/hadith wording, translation and citation numbers (reused from quiz-app).
-   n3: shahada wording. n4: fasting exemptions phrasing. n7/n15/n16: transliteration & usage notes.
-   n14: Hajj month. n19: Hijri calendar/Ramadan drift explanation. n6: etymology note. (All others are basic but still drafts.) */
-const SCHOLAR_REVIEW = ["r2","r4","r5","r7","r8","r10","r11","r12","n3","n4","n6","n7","n14","n15","n16","n19"];
-
-/* ---------- game data ---------- */
-const REWARD = { bricks: 3, dates: 2, water: 1 };           // fixed per correct answer
-const ROUND_BONUS = { coin: 1 };                              // fixed for finishing the daily set
-const STREAK_BONUS = { 3: { coin: 3, bricks: 5 }, 7: { coin: 7, bricks: 10 }, 14: { coin: 14, bricks: 20 }, 30: { coin: 30, bricks: 40 } };
-const DEMO_MULT = 3;
-const STAGES = [{ bricks: 8 }, { bricks: 12, water: 2 }, { bricks: 16, water: 3 }, { bricks: 20, water: 4 }, { bricks: 24, water: 5 }, { bricks: 28, water: 6 }, { bricks: 32, water: 8 }];
-const MAS_X = 97, MAS_Y = 202;      // masjid plot (logical px, bottom-centre anchor)
-const DECOR = [
-  { id: "house", img: "decor_house", x: 28, y: 134, cost: { bricks: 12 }, req: 2 },
-  { id: "palm_a", img: "decor_palm_a", x: 14, y: 192, cost: { dates: 6 }, req: 1 },
-  { id: "palm_b", img: "decor_palm_b", x: 168, y: 210, cost: { dates: 6 }, req: 1 },
-  { id: "olive", img: "decor_olive", x: 148, y: 246, cost: { dates: 8, water: 2 }, req: 2 },
-  { id: "well", img: "decor_well", x: 112, y: 268, cost: { bricks: 8, water: 2 }, req: 2 },
-  { id: "lantern", img: "decor_lantern", x: 34, y: 228, cost: { coin: 2 }, req: 3 },
-  { id: "lantern2", img: "decor_lantern", x: 156, y: 192, cost: { coin: 2 }, req: 3 },
-  { id: "stall", img: "decor_stall", x: 40, y: 268, cost: { dates: 10, bricks: 6 }, req: 3 },
-  { id: "garden", img: "decor_garden", x: 84, y: 244, cost: { water: 6, dates: 4 }, req: 4 },
-  { id: "flowers", img: "decor_flowers", x: 150, y: 150, cost: { water: 4 }, req: 4 },
-  { id: "bench", img: "decor_bench", x: 66, y: 266, cost: { bricks: 6, coin: 2 }, req: 5 }
-];
-const GOLD = { id: "goldpalm", img: "def_goldpalm", x: 164, y: 168 };
-const DEFS = {
-  wall: { img: "def_wall", cost: { bricks: 8 }, hp: 70, mul: { storm: 0.8, locust: 1.4 }, max: 3 },
-  windbreak: { img: "def_windbreak", cost: { dates: 6, water: 3 }, hp: 45, mul: { storm: 1.6, locust: 0.6 }, max: 3 },
-  gate: { img: "def_gate", cost: { bricks: 10, coin: 2 }, hp: 110, mul: { storm: 1, locust: 1 }, max: 2 }
-};
-const LANES = 5, LANE_X = [26, 58, 90, 122, 154], DEF_Y = 148, VILLAGE_Y = 214, DEF_ROW_Y = 66;
-const ICON = { bricks: "icon_brick", dates: "icon_dates", water: "icon_water", coin: "icon_coin" };
-const ASSET_NAMES = ["bg"].concat([1,2,3,4,5,6,7].map((i) => "masjid_" + i),
-  ["house","palm_a","palm_b","olive","well","lantern","stall","garden","flowers","bench"].map((n) => "decor_" + n),
-  ["brick","dates","water","coin","flame","star","lock","check"].map((n) => "icon_" + n),
-  [0,1,2,3].map((i) => "vill_" + i), ["wall","windbreak","gate","repair","sandstorm","locust","goldpalm"].map((n) => "def_" + n));
-
-/* ---------- helpers & state ---------- */
-const $ = (id) => document.getElementById(id);
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-const mulberry = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const SAVE_KEY = "fs-masjid-v1";
-const FRESH = () => ({ lang: "ko", res: { bricks: 0, dates: 0, water: 0, coin: 0 }, stage: 0, decor: {}, defs: { wall: 0, windbreak: 0, gate: 0 }, lanes: [null, null, null, null, null],
-  streak: 0, lastDay: "", doneDay: "", review: [], totalCorrect: 0, rounds: 0, lastDef: "", defWins: 0, sfx: false, demo: false });
-let S = FRESH();
-try { const o = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); if (o) S = Object.assign(FRESH(), o, { res: Object.assign(FRESH().res, o.res), defs: Object.assign(FRESH().defs, o.defs) }); } catch (e) {}
-S.lang = FLANG; S.demo = false; S.sfx = window.FSG ? FSG.sfxOn() : false;
-function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} if (window.FSG) FSG.upd((gg) => { gg.masjid = { stage: S.stage, decor: Object.keys(S.decor).length }; }); }
-let DAYOFF = 0;
-function dayStr(off) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + (off == null ? DAYOFF : off)); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-const today = () => dayStr();
-function dayNum(str) { const [y, m, d] = str.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
-const L = () => T[S.lang];
-function tx(o) { return o[S.lang] || o.en || o.ko; }
-
-/* ---------- assets ---------- */
-const IMG = {};
-function loadAssets() {
-  return Promise.all(ASSET_NAMES.map((n) => new Promise((res) => { const im = new Image(); im.onload = () => { IMG[n] = im; res(); }; im.onerror = () => res(); im.src = "assets/" + n + ".png"; })));
-}
-
-/* ---------- audio: soft sfx only, off by default, no music ---------- */
-let AC = null;
-function tone(f1, f2, dur, vol, type, delay) {
-  if (!S.sfx) return;
-  try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const t0 = AC.currentTime + (delay || 0), o = AC.createOscillator(), g = AC.createGain();
-    o.type = type || "square"; o.frequency.setValueAtTime(f1, t0); o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t0 + dur);
-    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + dur + 0.02);
-  } catch (e) {}
-}
-const SFX = {
-  click: () => tone(520, 380, 0.05, 0.03), ok: () => { tone(520, 700, 0.09, 0.05); tone(780, 1040, 0.12, 0.05, "square", 0.08); },
-  no: () => tone(260, 200, 0.14, 0.04, "triangle"), coin: () => tone(900, 1300, 0.08, 0.04, "square"),
-  thud: () => tone(120, 50, 0.16, 0.08, "triangle"), build: () => { tone(140, 60, 0.2, 0.08, "triangle"); tone(600, 900, 0.2, 0.04, "square", 0.25); tone(800, 1200, 0.25, 0.04, "square", 0.4); },
-  win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, f * 1.01, 0.16, 0.05, "square", i * 0.12)); }
-};
-
-/* ---------- pixel digits (3x5) for floating numbers ---------- */
-const DIG = { 0: "111101101101111", 1: "010110010010111", 2: "111001111100111", 3: "111001111001111", 4: "101101111001001", 5: "111100111001111", 6: "111100111101111", 7: "111001010010010", 8: "111101111101111", 9: "111101111001111", "+": "000010111010000" };
-function drawNum(str, x, y, col) {
-  ctx.fillStyle = "#1f130a"; let cx = x;
-  const draw = (c) => { const g = DIG[c]; for (let i = 0; i < 15; i++) if (g[i] === "1") ctx.fillRect(cx + (i % 3), y + Math.floor(i / 3), 1, 1); cx += 4; };
-  // outline pass
-  const w = str.length * 4 - 1;
-  ctx.fillStyle = "#1f130a";
-  for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { cx = x + ox; for (const c of str) { const g = DIG[c]; for (let i = 0; i < 15; i++) if (g[i] === "1") ctx.fillRect(cx + (i % 3), y + oy + Math.floor(i / 3), 1, 1); cx += 4; } }
-  ctx.fillStyle = col || "#fff3d6"; cx = x; for (const c of str) { const g = DIG[c]; for (let i = 0; i < 15; i++) if (g[i] === "1") ctx.fillRect(cx + (i % 3), y + Math.floor(i / 3), 1, 1); cx += 4; }
-  return w;
-}
-
-/* ---------- canvas world ---------- */
-const cv = $("cv"), ctx = cv.getContext("2d");
-ctx.imageSmoothingEnabled = false;
-let scene = "village";      // village | defense
-let parts = [], floats = [], shakeT = 0, flashT = 0;
-let buildAnim = null;       // masjid build animation
-const dropAnim = {};        // decor id -> {t}
-let villagers = [];
-let clock = 0;
-function P(o) { parts.push(Object.assign({ vx: 0, vy: 0, g: 0, life: 0.6, max: 0.6, size: 1, col: "#fff", k: "px" }, o, { max: o.life || 0.6 })); }
-function dust(x, y, n, spread) { for (let i = 0; i < n; i++) P({ x: x + (Math.random() - 0.5) * (spread || 16), y, vx: (Math.random() - 0.5) * 24, vy: -6 - Math.random() * 14, g: 10, life: 0.5 + Math.random() * 0.4, size: 2 + (Math.random() < 0.4 ? 1 : 0), col: Math.random() < 0.5 ? "#e6cf9e" : "#c9a572", fade: true }); }
-function sparkle(x, y, n, rad) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = 10 + Math.random() * (rad || 30); P({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 10, g: 20, life: 0.6 + Math.random() * 0.6, k: "star", col: Math.random() < 0.5 ? "#ffe08a" : "#fff7cf", size: 1 + (Math.random() < 0.3 ? 1 : 0) }); } }
-function iconBurst(kind, x, y, n) { for (let i = 0; i < n; i++) P({ k: "icon", img: ICON[kind], x, y, vx: (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 30, g: 90, life: 0.9 + Math.random() * 0.3 }); }
-function addFloat(kind, amount, x, y) { floats.push({ kind, amount, x, y, t: 0, dur: 1.3 }); }
-
-function stageTint() {
-  const st = S.stage;
-  if (st >= 7) return { mul: "rgb(255,176,128)", top: [150, 70, 120, 0.55], glow: 1 };
-  if (st === 6) return { mul: "rgb(255,214,170)", top: [230, 150, 90, 0.25], glow: 0.35 };
-  if (st === 5) return { mul: "rgb(255,236,205)", top: null, glow: 0 };
-  return { mul: null, top: null, glow: 0 };
-}
-function sprite(name, x, y, opts) {
-  const im = IMG[name]; if (!im) return;
-  opts = opts || {};
-  const w = im.width, h = im.height;
-  const dx = Math.round(x - w / 2), dy = Math.round(y - h);
-  if (opts.flip) { ctx.save(); ctx.translate(Math.round(x), 0); ctx.scale(-1, 1); ctx.drawImage(im, -Math.round(w / 2), dy); ctx.restore(); }
-  else ctx.drawImage(im, dx, dy + (opts.dy || 0));
-}
-function shadow(x, y, w) { ctx.fillStyle = "rgba(60,36,12,.28)"; ctx.fillRect(Math.round(x - w / 2), Math.round(y - 1), w, 2); ctx.fillRect(Math.round(x - w / 2 + 2), Math.round(y + 1), w - 4, 1); }
-
-/* villagers wander between waypoints */
-const WP = [[40, 250], [60, 228], [74, 212], [100, 214], [126, 226], [138, 244], [116, 256], [88, 252], [58, 258]];
-function syncVillagers() {
-  const n = clamp(1 + Math.floor(S.stage / 2) + (Object.keys(S.decor).length > 4 ? 1 : 0), 1, 4);
-  while (villagers.length < n) { const i = villagers.length, w = WP[(i * 3) % WP.length]; villagers.push({ x: w[0], y: w[1], to: (i * 3 + 1) % WP.length, spd: 7 + i * 1.5, img: "vill_" + i, flip: false, hop: 0, wait: 0 }); }
-  villagers.length = Math.min(villagers.length, n);
-}
-function updateVillagers(dt) {
-  for (const v of villagers) {
-    v.hop = Math.max(0, v.hop - dt * 2.5);
-    if (v.wait > 0) { v.wait -= dt; continue; }
-    const t = WP[v.to], dx = t[0] - v.x, dy = t[1] - v.y, d = Math.hypot(dx, dy);
-    if (d < 1.5) { v.to = (v.to + 1 + (Math.random() < 0.3 ? 1 : 0)) % WP.length; v.wait = Math.random() * 1.5; continue; }
-    v.x += dx / d * v.spd * dt; v.y += dy / d * v.spd * dt; v.flip = dx > 0;
-  }
-}
-function villagersHop() { villagers.forEach((v, i) => { v.hop = 1; v.wait = 0.2 + i * 0.05; }); }
-
-function drawVillage() {
-  const sx = shakeT > 0 ? Math.round((Math.random() - 0.5) * 3) : 0, sy = shakeT > 0 ? Math.round((Math.random() - 0.5) * 3) : 0;
-  ctx.save(); ctx.translate(sx, sy);
-  if (IMG.bg) ctx.drawImage(IMG.bg, 0, 0);
-  const list = [];
-  // masjid
-  const masStage = buildAnim ? buildAnim.from : S.stage;
-  list.push({ y: MAS_Y, draw: () => drawMasjid(masStage) });
-  for (const d of DECOR) if (S.decor[d.id]) list.push({ y: d.y, draw: () => drawDecor(d) });
-  if (S.decor.goldpalm) list.push({ y: GOLD.y, draw: () => drawDecor(GOLD, true) });
-  S.lanes.forEach((t, i) => { if (t) list.push({ y: DEF_ROW_Y, draw: () => { shadow(LANE_X[i], DEF_ROW_Y, 22); sprite(DEFS[t].img, LANE_X[i], DEF_ROW_Y); } }); });
-  villagers.forEach((v) => list.push({ y: v.y, draw: () => { shadow(v.x, v.y, 8); sprite(v.img, v.x, v.y - Math.round(Math.abs(Math.sin(clock * 6 + v.x)) * 1.2) - Math.round(Math.sin(Math.min(1, v.hop) * Math.PI) * 6), { flip: v.flip }); } }));
-  list.sort((a, b) => a.y - b.y).forEach((o) => o.draw());
-  ctx.restore();
-  drawTint();
-  drawParts(sx, sy);
-  if (flashT > 0) { ctx.fillStyle = "rgba(255,250,220," + Math.min(0.7, flashT * 1.6) + ")"; ctx.fillRect(0, 0, 180, 320); }
-}
-function drawMasjid(stage) {
-  if (stage > 0) { shadowEllipse(MAS_X, MAS_Y - 2, stage < 4 ? 62 : 80); }
-  const a = buildAnim;
-  if (a && a.to > a.from) {
-    if (a.from > 0) sprite("masjid_" + a.from, MAS_X, MAS_Y);
-    const im = IMG["masjid_" + a.to]; if (!im) return;
-    const p = clamp((a.t - a.revealStart) / a.revealDur, 0, 1);
-    const e = p < 1 ? p : 1;
-    const rows = Math.floor(im.height * e / 2) * 2;
-    if (rows > 0) {
-      const bounce = a.t > a.revealStart + a.revealDur ? Math.round(Math.max(0, Math.sin((a.t - a.revealStart - a.revealDur) * 18)) * 2 * Math.max(0, 1 - (a.t - a.revealStart - a.revealDur) * 3)) : 0;
-      ctx.drawImage(im, 0, im.height - rows, im.width, rows, Math.round(MAS_X - im.width / 2), Math.round(MAS_Y - rows - bounce), im.width, rows);
-    }
-  } else if (stage > 0) sprite("masjid_" + stage, MAS_X, MAS_Y);
-}
-function shadowEllipse(x, y, w) { ctx.fillStyle = "rgba(60,36,12,.25)"; ctx.fillRect(Math.round(x - w / 2), y - 2, w, 4); ctx.fillRect(Math.round(x - w / 2 + 4), y - 4, w - 8, 8); }
-function drawDecor(d, special) {
-  const da = dropAnim[d.id];
-  let dy = 0;
-  if (da) { const t = da.t; if (t < 0.45) dy = -Math.round((1 - t / 0.45) * (1 - t / 0.45) * 70); else { const b = (t - 0.45) / 0.35; dy = b < 1 ? -Math.round(Math.abs(Math.sin(b * 6)) * 5 * (1 - b)) : 0; } }
-  shadow(d.x, d.y, Math.max(10, Math.min(24, (IMG[d.img] ? IMG[d.img].width : 20) - 6)));
-  sprite(d.img, d.x, d.y, { dy });
-  if (special) { if (Math.sin(clock * 5 + d.x) > 0.8) P({ x: d.x + (Math.random() - 0.5) * 30, y: d.y - 10 - Math.random() * 36, life: 0.5, k: "star", col: "#fff7cf", size: 1 }); }
-}
-function drawTint() {
-  const t = stageTint();
-  if (t.mul) { ctx.save(); ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = t.mul; ctx.fillRect(0, 0, 180, 320); ctx.restore(); }
-  if (t.top) { const g = ctx.createLinearGradient(0, 0, 0, 120); g.addColorStop(0, "rgba(" + t.top[0] + "," + t.top[1] + "," + t.top[2] + "," + t.top[3] + ")"); g.addColorStop(1, "rgba(255,160,90,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, 180, 120); }
-  if (t.glow > 0) {
-    ctx.save(); ctx.globalCompositeOperation = "lighter";
-    const lamps = []; if (S.decor.lantern) lamps.push([DECOR[5].x + 1, DECOR[5].y - 22]); if (S.decor.lantern2) lamps.push([DECOR[6].x + 1, DECOR[6].y - 22]); if (S.stage >= 7) { lamps.push([MAS_X - 40, MAS_Y - 14], [MAS_X + 40, MAS_Y - 14], [MAS_X, MAS_Y - 28]); }
-    lamps.forEach(([x, y]) => { const f = 0.8 + 0.2 * Math.sin(clock * 7 + x); for (let r = 9; r > 0; r -= 3) { ctx.fillStyle = "rgba(255,190,80," + (0.07 * f * t.glow) + ")"; ctx.fillRect(Math.round(x - r), Math.round(y - r / 2), r * 2, r); } });
-    ctx.restore();
-  }
-}
-function drawParts(sx, sy) {
-  ctx.save(); ctx.translate(sx || 0, sy || 0);
-  for (const p of parts) {
-    const a = clamp(p.life / p.max, 0, 1);
-    if (p.k === "icon") { const im = IMG[p.img]; if (im) { ctx.globalAlpha = Math.min(1, a * 2); ctx.drawImage(im, Math.round(p.x - im.width / 2), Math.round(p.y - im.height / 2)); ctx.globalAlpha = 1; } }
-    else if (p.k === "star") { ctx.globalAlpha = Math.min(1, a * 1.6); ctx.fillStyle = p.col; const x = Math.round(p.x), y = Math.round(p.y); ctx.fillRect(x, y - 1, 1, 3); ctx.fillRect(x - 1, y, 3, 1); ctx.globalAlpha = 1; }
-    else { ctx.globalAlpha = p.fade ? Math.min(1, a * 1.5) : 1; ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size); ctx.globalAlpha = 1; }
-  }
-  for (const f of floats) {
-    const a = f.t / f.dur, y = f.y - a * 18; ctx.globalAlpha = a > 0.7 ? (1 - a) / 0.3 : 1;
-    const im = IMG[ICON[f.kind]]; const txt = "+" + f.amount; const w = txt.length * 4 + (im ? im.width + 2 : 0); let x0 = Math.round(f.x - w / 2);
-    if (im) { ctx.drawImage(im, x0, Math.round(y - im.height / 2)); x0 += im.width + 2; }
-    drawNum(txt, x0, Math.round(y - 2), "#fff3d6"); ctx.globalAlpha = 1;
-  }
-  ctx.restore();
-}
-function stepParts(dt) {
-  for (const p of parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; }
-  parts = parts.filter((p) => p.life > 0);
-  for (const f of floats) f.t += dt; floats = floats.filter((f) => f.t < f.dur);
-  shakeT = Math.max(0, shakeT - dt); flashT = Math.max(0, flashT - dt);
-}
-
-/* ---------- masjid build animation ---------- */
-function startBuildAnim(from, to) {
-  buildAnim = { from, to, t: 0, revealStart: 0.7, revealDur: 1.3, dur: 3.0, fell: false, nextDust: 0, done: false };
-  closeSheet(); SFX.thud();
-}
-function updateBuildAnim(dt) {
-  const a = buildAnim; if (!a) return;
-  a.t += dt;
-  if (!a.fell) { a.fell = true; for (let i = 0; i < 14; i++) P({ k: "icon", img: "icon_brick", x: MAS_X - 36 + Math.random() * 72, y: -10 - Math.random() * 60, vx: 0, vy: 70 + Math.random() * 40, g: 80, life: 0.7 + Math.random() * 0.2 }); }
-  if (a.t > 0.55 && a.t < 0.7 && !a.landed) { a.landed = true; dust(MAS_X, MAS_Y - 6, 14, 70); shakeT = 0.25; SFX.thud(); }
-  if (a.t > a.revealStart && a.t < a.revealStart + a.revealDur) { a.nextDust -= dt; if (a.nextDust <= 0) { a.nextDust = 0.12; dust(MAS_X + (Math.random() - 0.5) * 60, MAS_Y - 4, 3, 30); P({ x: MAS_X + (Math.random() - 0.5) * 50, y: MAS_Y - (a.t - a.revealStart) / a.revealDur * 70, k: "star", col: "#ffe08a", life: 0.6, vy: -8 }); } }
-  if (a.t > a.revealStart + a.revealDur && !a.finish) {
-    a.finish = true; flashT = 0.22; shakeT = 0.3; sparkle(MAS_X, MAS_Y - 40, 36, 60); dust(MAS_X, MAS_Y - 4, 12, 90); SFX.build(); villagersHop();
-    banner(L().stageDone(a.to), L().stageName[a.to - 1]);
-    if (a.to === 7) setTimeout(() => { sparkle(MAS_X, MAS_Y - 70, 30, 70); }, 500);
-  }
-  if (a.t >= a.dur) { buildAnim = null; syncVillagers(); refreshAll(); }
-}
-
-/* ---------- HUD / text refresh ---------- */
-function setNum(id, v) { const el = $(id); if (el.textContent !== String(v)) { el.textContent = v; const c = el.parentElement; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); } }
-function daysToNextBonus() { const ms = [3, 7, 14, 30]; for (const m of ms) if (S.streak < m) return [m - S.streak, m]; return null; }
-function doneToday() { return S.doneDay === today(); }
-function eventDue() { return false && S.stage >= 1 && S.lanes.some(Boolean) && (!S.lastDef || dayNum(today()) - dayNum(S.lastDef) >= 3); }
-function eventType() { return S.defWins % 2 === 0 ? "storm" : "locust"; }
-function refreshAll() {
-  const l = L(); document.documentElement.lang = S.lang;
-  setNum("rBricks", S.res.bricks); setNum("rDates", S.res.dates); setNum("rWater", S.res.water); setNum("rCoin", S.res.coin);
-  $("rStreak").textContent = S.streak; const nb = daysToNextBonus(); $("rStreakL").textContent = nb ? "· " + l.daysTo(nb[0], nb[1]) : "";
-  $("demoChip").hidden = !S.demo;
-  const qb = $("btnQuiz");
-  if (doneToday() && !S.demo) { qb.innerHTML = l.quizDone; qb.classList.add("dis"); } else if (doneToday() && S.demo) { qb.innerHTML = l.quizExtra; qb.classList.remove("dis"); }
-  else { qb.innerHTML = l.quiz + "<small>5Q</small>"; qb.classList.remove("dis"); }
-  $("btnBuild").textContent = l.build;
-  $("kTxt").textContent = l.kandaq;
-  const ev = $("evBtn"); const due = eventDue() && scene === "village";
-  ev.hidden = !due; if (due) { $("evTxt").textContent = eventType() === "storm" ? l.evStorm : l.evLocust; $("evBtn").querySelector("img").src = "assets/" + (eventType() === "storm" ? "def_sandstorm" : "def_locust") + ".png"; }
-  $("btnDemoEv").hidden = false; $("demoEvTxt").textContent = (S.sfx ? "🔊 " : "🔇 ") + (window.FSG ? FSG.t("sfx") : "SFX");
-  $("setSfx").textContent = S.sfx ? l.on : l.off; $("setDemo").textContent = S.demo ? l.on : l.off; $("setReset").textContent = l.reset; $("setClose").textContent = l.close;
-  document.querySelectorAll("[data-i]").forEach((e) => { e.textContent = l[e.dataset.i]; });
-  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === S.lang)));
-  $("bClose").textContent = l.close; $("infoClose").textContent = l.close;
-  const tabs = { masjid: l.masjid, decor: l.decor, defense: l.defense }; document.querySelectorAll(".tab").forEach((t) => { t.textContent = tabs[t.dataset.tab]; });
-  if (!$("shBuild").hidden) renderBuild();
-}
-function banner(title, sub) {
-  const b = $("banner"); b.hidden = true; void b.offsetWidth; $("bannerBox").innerHTML = title + (sub ? "<small>" + sub + "</small>" : ""); b.hidden = false;
-  clearTimeout(banner.t); banner.t = setTimeout(() => { b.hidden = true; }, 2500);
-}
-function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 1800); }
-
-/* ---------- costs ---------- */
-function costHTML(cost) {
-  return '<div class="cost">' + Object.keys(cost).map((k) => '<span class="' + (S.res[k] < cost[k] ? "lack" : "") + '"><img class="px" src="assets/' + ICON[k] + '.png" alt="">' + cost[k] + "</span>").join("") + "</div>";
-}
-const canPay = (cost) => Object.keys(cost).every((k) => S.res[k] >= cost[k]);
-function pay(cost) { Object.keys(cost).forEach((k) => { S.res[k] -= cost[k]; }); }
-function gain(kind, n, wx, wy) { S.res[kind] += n; if (wx != null) { addFloat(kind, n, wx, wy); } }
-
-/* ---------- quiz ---------- */
-let Q = null;
-function qById(id) { return POOL_Q.find((q) => q.id === id); }
-const RING = (() => { const r = mulberry(20261214), a = POOL_Q.map((q) => q.id); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; })();
-function buildSet() {
-  const set = []; S.review.slice(0, 2).forEach((id) => { if (qById(id) && !set.includes(id)) set.push(id); });
-  const base = (dayNum(today()) * 5 + S.rounds * 5) % RING.length;
-  for (let i = 0; set.length < 5 && i < RING.length; i++) { const id = RING[(base + i) % RING.length]; if (!set.includes(id)) set.push(id); }
-  return set;
-}
-function order4(q) { const r = mulberry(hash(q.id + today() + S.rounds)), o = tx(q.c).map((_, i) => i); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; }
-function startQuiz() {
-  if (!POOL_Q.length) { toast(window.FSG ? FSG.t("noQ") : "No questions"); return; }
-  const extra = doneToday();
-  if (extra && !S.demo) { toast(L().toastDone); return; }
-  Q = { ids: buildSet(), i: 0, phase: "main", wrongs: [], res: [], got: { bricks: 0, dates: 0, water: 0, coin: 0 }, extra, locked: false, correct: 0, mult: S.demo && extra ? DEMO_MULT : 1, order: null, tried: 0 };
-  $("ovQuiz").hidden = false; showQ(); SFX.click();
-}
-function curQ() { return qById(Q.ids[Q.i]); }
-function showQ() {
-  const l = L(), q = curQ(); Q.locked = false; Q.order = order4(q);
-  $("qDots").innerHTML = Q.ids.map((_, i) => '<i class="' + (Q.res[i] === 1 ? "on" : Q.res[i] === 0 ? "bad" : "") + (i === Q.i ? " cur" : "") + '"></i>').join("");
-  $("qPhase").textContent = Q.phase === "review" ? l.review : l.q + " " + (Q.i + 1) + "/" + Q.ids.length;
-  $("qText").textContent = tx(q.q);
-  const ch = tx(q.c);
-  $("qChoices").innerHTML = ""; Q.order.forEach((orig, k) => { const b = document.createElement("button"); b.type = "button"; b.className = "choice"; b.textContent = ch[orig]; b.dataset.k = k; b.addEventListener("click", () => answer(k)); $("qChoices").appendChild(b); });
-  $("qFb").hidden = true; $("qNext").hidden = true;
-  const m = Q.mult;
-  $("qReward").innerHTML = '<div class="t"><span>' + l.rewardPrev + '</span><span>' + (m > 1 ? "×" + m + " (DEMO)" : "") + "</span></div>" +
-    '<div class="r">' + ["bricks", "dates", "water"].map((k) => '<span><img class="px" src="assets/' + ICON[k] + '.png" alt="">+' + REWARD[k] * m + "</span>").join("") + "</div>";
-}
-function answer(k) {
-  if (!Q || Q.locked) return; Q.locked = true;
-  const l = L(), q = curQ(), ok = Q.order[k] === q.a, btns = $("qChoices").children;
-  const correctK = Q.order.indexOf(q.a);
-  Array.from(btns).forEach((b, i) => { if (i === correctK) b.classList.add("ok"); else if (i === k) b.classList.add("no"); else b.classList.add("dim"); });
-  Q.res[Q.i] = ok ? 1 : 0;
-  Q.tried++;
-  if (ok) {
-    Q.correct++; S.totalCorrect++;
-    S.review = S.review.filter((id) => id !== q.id);
-    const m = Q.mult; Object.keys(REWARD).forEach((kind) => { const n = REWARD[kind] * m; S.res[kind] += n; Q.got[kind] += n; });
-    SFX.ok();
-    $("qFb").hidden = false; $("qFb").innerHTML = '<div class="fb">' + l.correct + "</div>" + tx(q.n);
-  } else {
-    if (Q.phase === "main") Q.wrongs.push(q.id);
-    if (!S.review.includes(q.id)) S.review.push(q.id);
-    SFX.no();
-    $("qFb").hidden = false; $("qFb").innerHTML = '<div class="fb">' + l.wrong + "</div>" + tx(q.n) + '<div style="margin-top:.4em;opacity:.75;font-size:.9em">' + l.wrongSub + "</div>";
-  }
-  save(); refreshAll();
-  $("qDots").children[Q.i].className = (ok ? "on" : "bad") + " cur";
-  const last = Q.i === Q.ids.length - 1 && !(Q.phase === "main" && Q.wrongs.length);
-  $("qNext").textContent = last ? l.finish : l.next; $("qNext").hidden = false;
-}
-function nextQ() {
-  if (!Q) return; SFX.click();
-  if (Q.i < Q.ids.length - 1) { Q.i++; showQ(); return; }
-  if (Q.phase === "main" && Q.wrongs.length) { Q.phase = "review"; Q.ids = Q.wrongs.slice(); Q.res = []; Q.i = 0; showQ(); return; }
-  finishQuiz();
-}
-function finishQuiz() {
-  const l = L(), extra = Q.extra; let lines = [];
-  S.rounds++;
-  const total = 5;
-  if (!extra) {
-    S.doneDay = today();
-    const prev = S.lastDay; const yest = dayStr(DAYOFF - 1);
-    S.streak = prev === yest ? S.streak + 1 : 1; S.lastDay = today();
-    Object.keys(ROUND_BONUS).forEach((k) => { S.res[k] += ROUND_BONUS[k]; Q.got[k] += ROUND_BONUS[k]; });
-    lines.push([l.roundBonus, "+" + ROUND_BONUS.coin + " " + l.lbCoin]);
-    const sb = STREAK_BONUS[S.streak];
-    if (sb) { Object.keys(sb).forEach((k) => { S.res[k] += sb[k]; Q.got[k] += sb[k]; }); lines.push([l.streakBonus + " (" + S.streak + l.day + ")", Object.keys(sb).map((k) => "+" + sb[k] + " " + l["lb" + k[0].toUpperCase() + k.slice(1)]).join(" ")]); }
-    lines.push([l.streakUp, S.streak + l.day]);
-  }
-  lines.push([l.reviewLeft, S.review.length ? String(S.review.length) : l.none]);
-  save();
-  $("ovQuiz").hidden = true; $("ovSum").hidden = false;
-  $("sumTitle").textContent = extra ? l.sumTitleExtra : l.sumTitle; $("sumScoreL").textContent = l.sumScoreL; $("sumScore").textContent = Q.correct + " / " + total;
-  $("sumGrid").innerHTML = ["bricks", "dates", "water", "coin"].map((k) => '<div><img class="px" src="assets/' + ICON[k] + '.png" alt="">+' + Q.got[k] + "</div>").join("");
-  $("sumLines").innerHTML = lines.map((r) => '<div class="srow"><span>' + r[0] + "</span><span>" + r[1] + "</span></div>").join("") + '<p style="font-size:1.05em;opacity:.75;margin-top:.7em;line-height:1.45">' + l.fixedNote + "</p>";
-  $("sumDone").textContent = l.toVillage; $("sumAgain").textContent = l.again; $("sumAgain").hidden = !S.demo;
-  SFX.win(); Q.finished = true; refreshAll();
-}
-function closeSummary() {
-  $("ovSum").hidden = true;
-  // reward moment on the village screen
-  if (Q && Q.got) { const got = Q.got; let i = 0; ["bricks", "dates", "water", "coin"].forEach((k) => { if (got[k] > 0) { const x = 40 + i * 33; setTimeout(() => { addFloat(k, got[k], x, 110); iconBurst(k, x, 110, 4); SFX.coin(); }, i * 160); i++; } }); villagersHop(); sparkle(90, 110, 18, 50); }
-  Q = null; refreshAll();
-}
-
-/* ---------- build menu ---------- */
-let curTab = "masjid";
-function openSheet() { $("shBuild").hidden = false; $("bottom").hidden = true; renderBuild(); SFX.click(); }
-function closeSheet() { $("shBuild").hidden = true; if (scene === "village") $("bottom").hidden = false; }
-function slotsUsed() { return S.lanes.filter(Boolean).length; }
-function renderBuild() {
-  const l = L(), list = $("bList"); list.innerHTML = "";
-  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.dataset.tab === curTab));
-  if (curTab === "masjid") {
-    const el = document.createElement("div"); el.className = "item paper";
-    const st = S.stage;
-    if (st >= 7) { el.innerHTML = '<div class="ic"><img class="px" src="assets/masjid_7.png" alt=""></div><div class="tx"><b>' + l.stageOf(7) + "</b><span>" + l.allBuilt + "</span></div>"; list.appendChild(el); }
-    else {
-      const cost = STAGES[st], ok = canPay(cost);
-      el.innerHTML = '<div class="ic"><img class="px" src="assets/masjid_' + (st + 1) + '.png" alt=""></div><div class="tx"><b>' + l.nextStage + " · " + l.stageName[st] + "</b><span>" + l.stageOf(st + 1) + "</span>" + costHTML(cost) + "</div>";
-      const b = document.createElement("button"); b.type = "button"; b.className = "pbtn" + (ok ? "" : " dis"); b.id = "btnBuildStage"; b.textContent = l.buildBtn; b.addEventListener("click", () => buildStage());
-      el.appendChild(b); list.appendChild(el);
-    }
-    const bar = document.createElement("div"); bar.className = "stagebar"; bar.innerHTML = [1,2,3,4,5,6,7].map((i) => '<i class="' + (i <= st ? "on" : "") + '"></i>').join(""); list.appendChild(bar);
-  } else if (curTab === "decor") {
-    DECOR.forEach((d) => {
-      const el = document.createElement("div"); el.className = "item paper"; const owned = !!S.decor[d.id], lock = S.stage < d.req && !S.demo, ok = canPay(d.cost) && !lock;
-      el.innerHTML = '<div class="ic"><img class="px" src="assets/' + d.img + '.png" alt=""></div><div class="tx"><b>' + l.decorNames[d.id] + "</b><span>" + (lock ? l.needMasjid(d.req) : "") + "</span>" + (owned ? "" : costHTML(d.cost)) + "</div>";
-      const b = document.createElement("button"); b.type = "button"; b.dataset.id = d.id; b.className = "pbtn" + (owned ? " dis" : ok ? "" : " dis"); b.textContent = owned ? l.done : lock ? l.locked : l.buy;
-      if (!owned) b.addEventListener("click", () => buyDecor(d.id)); el.appendChild(b); list.appendChild(el);
-    });
-    if (S.decor.goldpalm) { const el = document.createElement("div"); el.className = "item paper"; el.innerHTML = '<div class="ic"><img class="px" src="assets/def_goldpalm.png" alt=""></div><div class="tx"><b>' + l.decorNames.goldpalm + "</b><span>★</span></div>"; list.appendChild(el); }
-  } else {
-    const info = document.createElement("div"); info.className = "hint pnl"; info.textContent = l.slots + " " + slotsUsed() + "/5"; list.appendChild(info);
-    Object.keys(DEFS).forEach((id) => {
-      const d = DEFS[id], el = document.createElement("div"); el.className = "item paper"; const lock = S.stage < 2 && !S.demo, full = slotsUsed() >= LANES, maxed = S.defs[id] >= d.max, ok = canPay(d.cost) && !lock && !full && !maxed;
-      el.innerHTML = '<div class="ic"><img class="px" src="assets/' + d.img + '.png" alt=""></div><div class="tx"><b>' + l.defNames[id] + " ×" + S.defs[id] + "/" + d.max + "</b><span>" + (lock ? l.needMasjid(2) : l.defDesc[id]) + "</span>" + costHTML(d.cost) + "</div>";
-      const b = document.createElement("button"); b.type = "button"; b.dataset.id = id; b.className = "pbtn" + (ok ? "" : " dis"); b.textContent = lock ? l.locked : maxed ? l.done : l.buy;
-      b.addEventListener("click", () => buyDef(id)); el.appendChild(b); list.appendChild(el);
-    });
-  }
-}
-function buildStage() {
-  if (S.stage >= 7) return; const cost = STAGES[S.stage];
-  if (!canPay(cost)) { toast(L().toastNoFunds); SFX.no(); return; }
-  pay(cost); const from = S.stage; S.stage++; save(); refreshAll(); startBuildAnim(from, S.stage);
-}
-function buyDecor(id) {
-  const d = DECOR.find((x) => x.id === id); if (S.decor[id]) return;
-  if (S.stage < d.req && !S.demo) { toast(L().needMasjid(d.req)); return; }
-  if (!canPay(d.cost)) { toast(L().toastNoFunds); SFX.no(); return; }
-  pay(d.cost); S.decor[id] = true; save(); dropAnim[id] = { t: 0 }; refreshAll(); renderBuild(); closeSheet();
-  SFX.thud(); setTimeout(() => { dust(d.x, d.y, 8, 20); sparkle(d.x, d.y - 14, 10, 24); shakeT = 0.12; SFX.build(); }, 450);
-  banner(L().decorDone(L().decorNames[id])); syncVillagers();
-}
-function buyDef(id) {
-  const d = DEFS[id], l = L();
-  if (slotsUsed() >= LANES) { toast(l.slotsFull); return; }
-  if (S.defs[id] >= d.max) return;
-  if (S.stage < 2 && !S.demo) { toast(l.needMasjid(2)); return; }
-  if (!canPay(d.cost)) { toast(l.toastNoFunds); SFX.no(); return; }
-  pay(d.cost); S.defs[id]++; const i = S.lanes.indexOf(null); S.lanes[i] = id; save(); refreshAll(); renderBuild(); closeSheet();
-  SFX.thud(); dropAnim["def" + i] = { t: 0 }; setTimeout(() => { dust(LANE_X[i], DEF_ROW_Y, 8, 24); sparkle(LANE_X[i], DEF_ROW_Y - 14, 8, 24); SFX.build(); }, 300);
-  banner(l.defDone(l.defNames[id]));
-}
-
-/* ---------- defense event ---------- */
-let D = null;
-function startDefenseScene(type) {
-  scene = "defense"; $("bottom").hidden = true; $("hud").hidden = true; $("evBtn").hidden = true; $("shBuild").hidden = true;
-  const r = mulberry(hash(today() + "def" + S.defWins));
-  D = { type, phase: "prep", t: 0, total: 75, comfort: 100, charges: 5, chargeT: 0, threats: [], hp: S.lanes.map((t) => t ? DEFS[t].hp : 0), maxhp: S.lanes.map((t) => t ? DEFS[t].hp : 0), spawnT: 1.5, r, leaks: 0, done: false, hitFlash: [0, 0, 0, 0, 0], taps: 0 };
-  $("dhud").hidden = false; $("dbottom").hidden = false; updateDHud();
-  const l = L(); $("dHint").textContent = (type === "storm" ? l.dHintStorm : l.dHintLocust) + " · " + l.dPrep; $("dStart").textContent = l.dStart; $("dStart").hidden = false;
-}
-function cycleLane(i) {
-  if (!D || D.phase !== "prep") return;
-  const order = [null, "wall", "windbreak", "gate"]; let cur = order.indexOf(S.lanes[i]);
-  for (let k = 1; k <= 4; k++) {
-    const nx = order[(cur + k) % 4];
-    if (nx === null) { S.lanes[i] = null; break; }
-    const used = S.lanes.filter((t, j) => t === nx && j !== i).length;
-    if (S.defs[nx] > used) { S.lanes[i] = nx; break; }
-  }
-  const t = S.lanes[i]; D.hp[i] = t ? DEFS[t].hp : 0; D.maxhp[i] = D.hp[i]; save(); SFX.click(); dust(LANE_X[i], DEF_Y, 3, 14);
-}
-function beginFight() { if (!D || D.phase !== "prep") return; D.phase = "fight"; D.t = 0; $("dStart").hidden = true; $("dHint").textContent = L().dFight; SFX.click(); }
-function spawnThreat() {
-  const lane = Math.floor(D.r() * LANES);
-  D.threats.push({ lane, y: 14, x: LANE_X[lane], type: D.type, ph: D.r() * 6, dead: false, power: 24 });
-}
-function tapLane(i) {
-  if (!D || D.phase !== "fight") return;
-  const t = S.lanes[i]; if (!t) return;
-  const broken = D.hp[i] <= 0, need = broken ? 2 : 1;
-  if (D.charges < need) { shakeT = 0.05; return; }
-  D.charges -= need; D.hp[i] = Math.min(D.maxhp[i], broken ? 30 : D.hp[i] + 18); D.taps++;
-  sparkle(LANE_X[i], DEF_Y - 14, 6, 18); P({ k: "icon", img: "icon_water", x: LANE_X[i], y: DEF_Y - 20, vy: -26, life: 0.6 }); SFX.coin();
-}
-function updateDefense(dt) {
-  if (!D) return;
-  for (let i = 0; i < LANES; i++) D.hitFlash[i] = Math.max(0, D.hitFlash[i] - dt);
-  if (D.phase !== "fight") return;
-  D.t += dt; D.chargeT += dt; if (D.chargeT >= 5) { D.chargeT = 0; D.charges = Math.min(5, D.charges + 1); }
-  D.spawnT -= dt;
-  const prog = D.t / D.total, gap = 2.4 - 1.1 * prog;
-  if (D.spawnT <= 0 && D.t < D.total - 6) { spawnThreat(); D.spawnT = gap * (0.8 + D.r() * 0.4); }
-  for (const th of D.threats) {
-    if (th.dead) continue;
-    th.y += (th.type === "storm" ? 28 : 40) * dt; th.ph += dt * 4;
-    th.x = LANE_X[th.lane] + (th.type === "locust" ? Math.sin(th.ph) * 7 : Math.sin(th.ph * 0.5) * 2);
-    if (th.type === "storm" && Math.random() < 0.3) P({ x: th.x + (Math.random() - 0.5) * 24, y: th.y + (Math.random() - 0.5) * 10, vx: 10, vy: 3, life: 0.5, col: "#d8b97a", fade: true });
-    const df = S.lanes[th.lane];
-    if (!th.hit && th.y >= DEF_Y - 4) {
-      th.hit = true;
-      if (df && D.hp[th.lane] > 0) {
-        const dmg = th.power * DEFS[df].mul[th.type]; D.hp[th.lane] = Math.max(0, D.hp[th.lane] - dmg); D.hitFlash[th.lane] = 0.25; th.dead = true;
-        dust(th.x, DEF_Y - 6, 8, 20); shakeT = 0.08; SFX.thud();
-        if (D.hp[th.lane] <= 0) { dust(th.x, DEF_Y, 12, 26); }
-      }
-    }
-    if (!th.dead && th.y >= VILLAGE_Y) { th.dead = true; D.comfort = Math.max(0, D.comfort - 8); D.leaks++; dust(th.x, VILLAGE_Y, 6, 20); flashT = 0.08; }
-  }
-  D.threats = D.threats.filter((t) => !t.dead);
-  if (D.t >= D.total && D.threats.length === 0 && !D.done) endDefense(D.comfort > 0);
-  else if (D.t >= D.total + 8 && !D.done) endDefense(D.comfort > 0);
-  updateDHud();
-}
-function updateDHud() {
-  if (!D) return; const l = L();
-  $("comfB").style.width = D.comfort + "%"; $("comfT").textContent = l.comfort + " " + Math.ceil(D.comfort);
-  $("timeB").style.width = clamp(D.t / D.total, 0, 1) * 100 + "%"; $("timeT").textContent = l.time + " " + Math.max(0, Math.ceil(D.total - D.t)) + "s";
-  const ch = $("charges"); if (ch.children.length !== 5) ch.innerHTML = "<img class='px' src='assets/icon_water.png' alt=''>".repeat(5);
-  Array.from(ch.children).forEach((im, i) => im.classList.toggle("on", i < D.charges));
-}
-function endDefense(won) {
-  D.done = true; D.phase = "end"; const l = L();
-  S.lastDef = today(); let body = won ? l.dWinBody : l.dLoseBody, extra = "";
-  if (won) {
-    if (!S.decor.goldpalm) { S.decor.goldpalm = true; dropAnim.goldpalm = { t: 0 }; extra = l.dGoldFirst; }
-    else { S.res.dates += 5; S.res.water += 5; S.res.coin += 5; extra = l.dGoldRepeat; }
-    S.defWins++; SFX.win();
-  } else SFX.no();
-  save();
-  setTimeout(() => {
-    $("dhud").hidden = true; $("dbottom").hidden = true; $("ovDef").hidden = false;
-    $("dTitle").textContent = won ? l.dWin : l.dLose; $("dBody").innerHTML = body + (extra ? '<br><b style="color:#7a4f00">' + extra + "</b>" : "");
-    $("dGrid").innerHTML = won ? '<div style="grid-column:span 4"><img class="px" src="assets/def_goldpalm.png" alt="" style="width:3em;height:3.4em"></div>' : "";
-    $("dAgain").textContent = l.dRetry; $("dHome").textContent = l.dHome; $("dAgain").hidden = won;
-    refreshAll();
-  }, 900);
-}
-function leaveDefense() { scene = "village"; D = null; $("ovDef").hidden = true; $("dhud").hidden = true; $("dbottom").hidden = true; $("hud").hidden = false; $("bottom").hidden = false; parts = []; refreshAll(); if (S.decor.goldpalm && dropAnim.goldpalm) { setTimeout(() => { dust(GOLD.x, GOLD.y, 10, 24); sparkle(GOLD.x, GOLD.y - 20, 16, 30); SFX.build(); }, 450); } }
-function drawDefense() {
-  const sx = shakeT > 0 ? Math.round((Math.random() - 0.5) * 3) : 0, sy = shakeT > 0 ? Math.round((Math.random() - 0.5) * 3) : 0;
-  ctx.save(); ctx.translate(sx, sy);
-  if (IMG.bg) ctx.drawImage(IMG.bg, 0, 0);
-  // dim for incoming threat
-  const storm = D && D.type === "storm";
-  ctx.fillStyle = storm ? "rgba(150,110,50,.22)" : "rgba(60,70,30,.12)"; ctx.fillRect(0, 0, 180, 320);
-  // village at the bottom
-  if (S.stage > 0) sprite("masjid_" + Math.min(S.stage, 7), 97, 306);
-  ctx.fillStyle = "rgba(255,255,255,.12)"; for (let x = 0; x < 180; x += 6) ctx.fillRect(x, VILLAGE_Y, 3, 1);
-  // lanes
-  for (let i = 0; i < LANES; i++) {
-    ctx.fillStyle = "rgba(90,50,20,.10)"; ctx.fillRect(LANE_X[i] - 14, 20, 28, DEF_Y - 20);
-    const t = S.lanes[i], x = LANE_X[i];
-    if (t) {
-      shadow(x, DEF_Y, 24); const hp = D ? D.hp[i] : DEFS[t].hp, mx = D ? D.maxhp[i] : DEFS[t].hp;
-      const broken = hp <= 0; ctx.globalAlpha = broken ? 0.45 : 1; const da = D && D.hitFlash[i] > 0 ? -1 : 0; sprite(DEFS[t].img, x, DEF_Y + da); ctx.globalAlpha = 1;
-      if (D && D.hitFlash[i] > 0) { ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(x - 12, DEF_Y - 20, 24, 20); }
-      // hp bar
-      const w = 22, f = clamp(hp / mx, 0, 1); ctx.fillStyle = "#1f130a"; ctx.fillRect(x - w / 2 - 1, DEF_Y + 3, w + 2, 4); ctx.fillStyle = f > 0.5 ? "#6fd08b" : f > 0.25 ? "#f6c64a" : "#e0623a"; ctx.fillRect(x - w / 2, DEF_Y + 4, Math.round(w * f), 2);
-      if (D && D.phase === "fight" && D.charges > 0) { ctx.fillStyle = "rgba(255,243,214,.0)"; }
-    } else {
-      ctx.fillStyle = "rgba(255,243,214,.5)"; for (let k = 0; k < 24; k += 4) { ctx.fillRect(x - 12 + k, DEF_Y - 14, 2, 1); ctx.fillRect(x - 12 + k, DEF_Y, 2, 1); } for (let k = 0; k < 14; k += 4) { ctx.fillRect(x - 12, DEF_Y - 14 + k, 1, 2); ctx.fillRect(x + 11, DEF_Y - 14 + k, 1, 2); }
-      if (D && D.phase === "prep") { ctx.fillRect(x - 1, DEF_Y - 9, 3, 1); ctx.fillRect(x, DEF_Y - 10, 1, 3); }
-    }
-  }
-  // threats
-  if (D) for (const th of D.threats) {
-    const img = th.type === "storm" ? "def_sandstorm" : "def_locust"; const bob = Math.round(Math.sin(th.ph * 2) * 1.5);
-    sprite(img, th.x, th.y + bob);
-  }
-  ctx.restore();
-  drawParts(sx, sy);
-  if (flashT > 0) { ctx.fillStyle = "rgba(255,250,220," + Math.min(0.5, flashT * 2) + ")"; ctx.fillRect(0, 0, 180, 320); }
-}
-
-/* ---------- main loop ---------- */
-let last = performance.now(), MANUAL = false;
-function update(dt) {
-  clock += dt; stepParts(dt); updateVillagers(dt);
-  for (const k in dropAnim) { dropAnim[k].t += dt; if (dropAnim[k].t > 1.2) delete dropAnim[k]; }
-  updateBuildAnim(dt); updateDefense(dt);
-}
-function render() { if (scene === "defense") drawDefense(); else drawVillage(); }
-function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!MANUAL && !document.hidden) update(dt); render(); requestAnimationFrame(loop); }
-
-/* ---------- input ---------- */
-function toLogical(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * 180 / r.width, y: (e.clientY - r.top) * 320 / r.height }; }
-cv.addEventListener("pointerdown", (e) => {
-  const p = toLogical(e);
-  if (scene === "defense" && D) { for (let i = 0; i < LANES; i++) if (Math.abs(p.x - LANE_X[i]) <= 16 && p.y > DEF_Y - 40 && p.y < DEF_Y + 14) { D.phase === "prep" ? cycleLane(i) : tapLane(i); return; } }
-  else if (scene === "village") { let hit = false; villagers.forEach((v) => { if (Math.abs(p.x - v.x) < 9 && p.y > v.y - 26 && p.y < v.y + 3) { v.hop = 1; hit = true; } }); if (hit) SFX.click(); }
-});
-
-/* ---------- wiring ---------- */
-$("btnQuiz").addEventListener("click", startQuiz);
-$("qNext").addEventListener("click", nextQ);
-$("sumDone").addEventListener("click", closeSummary);
-$("sumAgain").addEventListener("click", () => { closeSummary(); startQuiz(); });
-$("btnBuild").addEventListener("click", openSheet);
-$("bClose").addEventListener("click", closeSheet);
-document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => { curTab = t.dataset.tab; renderBuild(); SFX.click(); }));
-$("gear").addEventListener("click", () => { if (window.FSG) FSG.exit(); });
-$("setClose").addEventListener("click", () => { $("ovSet").hidden = true; });
-$("setSfx").addEventListener("click", () => { S.sfx = !S.sfx; save(); refreshAll(); SFX.click(); });
-$("setDemo").addEventListener("click", () => { S.demo = !S.demo; save(); refreshAll(); });
-$("setReset").addEventListener("click", () => { if (confirm(L().confirmReset)) { S = FRESH(); save(); villagers = []; syncVillagers(); refreshAll(); $("ovSet").hidden = true; } });
-document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => { S.lang = b.dataset.lang; save(); refreshAll(); }));
-$("btnKandaq").addEventListener("click", () => { $("infoT").textContent = L().kTitle; $("infoB").textContent = L().kBody; $("ovInfo").hidden = false; });
-$("infoClose").addEventListener("click", () => { $("ovInfo").hidden = true; });
-$("evBtn").addEventListener("click", () => startDefenseScene(eventType()));
-$("btnDemoEv").addEventListener("click", () => { S.sfx = !S.sfx; if (window.FSG) FSG.setSfx(S.sfx); save(); refreshAll(); SFX.click(); });
-$("dStart").addEventListener("click", beginFight);
-$("dAgain").addEventListener("click", () => { $("ovDef").hidden = true; startDefenseScene(D ? D.type : eventType()); });
-$("dHome").addEventListener("click", leaveDefense);
-
-function resize() {
-  const vw = window.innerWidth, vh = window.innerHeight; let fw = Math.min(vw, 460), fh = fw * 16 / 9;
-  if (fh > vh) { fh = vh; fw = fh * 9 / 16; }
-  const f = $("frame"); f.style.width = fw + "px"; f.style.height = fh + "px"; f.style.setProperty("--u", fw / 360 + "px");
-}
-window.addEventListener("resize", resize);
-
-/* ---------- test hooks ---------- */
-window.PQG = {
-  get S() { return S; }, get Q() { return Q; }, get D() { return D; }, STAGES, DECOR, DEFS, POOL_Q, IMG,
-  set manual(v) { MANUAL = v; }, get manual() { return MANUAL; },
-  advance(sec) { const n = Math.round(sec * 60); for (let i = 0; i < n; i++) update(1 / 60); render(); },
-  setDay(n) { DAYOFF = n; refreshAll(); }, correctK() { return Q ? Q.order.indexOf(curQ().a) : -1; },
-  answer, nextQ, startQuiz, closeSummary, buildStage, buyDecor, buyDef, startDefenseScene, beginFight, cycleLane, tapLane, endDefense, leaveDefense, refreshAll, syncVillagers,
-  ready: null, get assetsReady() { return Object.keys(IMG).length; }, get buildAnim() { return buildAnim; }
-};
-
-resize();
-PQG.ready = loadAssets().then(() => { syncVillagers(); refreshAll(); requestAnimationFrame(loop); });
-})();
-</script>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
 </body>
 </html>
