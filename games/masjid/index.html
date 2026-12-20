@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../shared/fsg.css">
 <style>
   :root{
-    --bg:#0e1f26;--panel:rgba(16,32,38,.90);--panel2:#152c33;--line:rgba(244,212,126,.34);
+    --bg:#0e1f26;--panel:rgba(15,31,38,.90);--panel2:#152c33;--line:rgba(246,204,88,.40);
     --gold:#f6cc58;--gold2:#c9942c;--turq:#26bfa8;--cream:#fff6e0;--sand:#e8d4aa;--ink:#1b150c;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -24,100 +24,141 @@
   .top-hud>*{pointer-events:auto}
   .bar-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
   .pill-btn{appearance:none;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px);color:var(--cream);font:inherit;font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;min-height:32px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
-  .pill-btn:active{transform:scale(.96)}
+  .pill-btn:active{transform:scale(.95)}
   .res-strip{display:flex;align-items:center;gap:5px;flex:1;justify-content:center;flex-wrap:nowrap;overflow:hidden}
-  .res-chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:12px;font-weight:900;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .res-chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:12px;font-weight:900;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.28);transition:transform .14s}
+  .res-chip.pop{transform:scale(1.16);border-color:#ffe57a}
   .res-chip b{color:var(--gold);font-variant-numeric:tabular-nums}
   .res-chip.pros b{color:#7cf2dc}
   .sub-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
   .tod-group{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}
-  .tod-btn{appearance:none;border:0;background:transparent;color:rgba(255,246,224,.72);font:inherit;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;cursor:pointer}
+  .tod-btn{appearance:none;border:0;background:transparent;color:rgba(255,246,224,.74);font:inherit;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;cursor:pointer}
   .tod-btn[aria-pressed="true"]{background:linear-gradient(180deg,#f6cc58,#c9942c);color:#1a1304}
-  .zoom-group{display:inline-flex;gap:4px}
-  .zbtn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--cream);font:inherit;font-size:13px;font-weight:900;width:30px;height:30px;border-radius:999px;cursor:pointer}
+  .era-pill{background:linear-gradient(180deg,rgba(24,50,48,.92),rgba(14,32,34,.92));border:1px solid var(--gold);color:#ffeaa0;font-size:11px;font-weight:900;padding:5px 10px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);max-width:56%;overflow:hidden;text-overflow:ellipsis}
+  .era-banner{position:absolute;top:128px;left:50%;transform:translateX(-50%);z-index:24;background:linear-gradient(90deg,#1a4a40,#2d7a64,#1a4a40);border:2px solid #ffe47a;color:#fff8dc;font-size:13.5px;font-weight:900;padding:10px 18px;border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.55);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;animation:bossPop .38s ease-out}
+  .era-banner[hidden]{display:none}
+  .zoom-rail{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:11;display:flex;flex-direction:column;gap:6px;background:rgba(14,28,34,.78);border:1px solid var(--line);border-radius:999px;padding:5px;backdrop-filter:blur(8px);box-shadow:0 8px 22px rgba(0,0,0,.38)}
+  .zbtn{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:var(--cream);font:inherit;font-size:15px;font-weight:900;width:34px;height:34px;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .zbtn:active{transform:scale(.92);background:rgba(246,204,88,.28)}
+
+  /* Guided First-Time Hook Banner */
+  .guide-banner{align-self:center;background:linear-gradient(90deg,rgba(24,58,52,.95),rgba(32,74,64,.95));border:1.5px solid #ffd95c;color:#fff6d6;font-size:12px;font-weight:900;padding:6px 13px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.38);max-width:96%;text-align:center;animation:guidePulse 2.2s ease-in-out infinite}
+  .guide-banner[hidden]{display:none}
+  @keyframes guidePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
 
   /* Placement / Toast Banner */
-  .mode-banner{align-self:center;background:rgba(16,42,38,.94);border:1.5px solid #6bf0c8;color:#d6ffef;font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .mode-banner{align-self:center;background:rgba(16,42,38,.95);border:1.5px solid #6bf0c8;color:#d6ffef;font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
   .mode-banner[hidden]{display:none}
-  .mode-banner button{appearance:none;border:0;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;cursor:pointer}
-  .toast{position:absolute;top:106px;left:50%;transform:translateX(-50%);z-index:25;background:rgba(18,34,40,.95);border:1px solid var(--gold);color:var(--cream);font-size:12px;font-weight:800;padding:7px 14px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .2s}
+  .mode-banner button{appearance:none;border:0;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;cursor:pointer}
+  .toast{position:absolute;top:112px;left:50%;transform:translateX(-50%);z-index:25;background:rgba(18,34,40,.96);border:1.5px solid var(--gold);color:var(--cream);font-size:12px;font-weight:800;padding:7px 14px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
   .toast[hidden]{display:none}
 
-  /* Selected Building Context Card */
-  .sel-bar{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:8;background:var(--panel);backdrop-filter:blur(10px);border:1.5px solid var(--line);border-radius:18px;padding:10px 12px;box-shadow:0 10px 28px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:8px}
-  .sel-bar[hidden]{display:none}
-  .sel-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .sel-title{font-size:14px;font-weight:900;color:var(--gold)}
-  .sel-meta{font-size:11.5px;color:var(--sand);font-weight:700}
-  .sel-acts{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:6px}
-  .act-btn{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.09);color:var(--cream);font:inherit;font-size:12px;font-weight:800;padding:8px 6px;border-radius:11px;cursor:pointer;text-align:center}
-  .act-btn.gold{background:linear-gradient(180deg,#fae08c,#cf982e);color:#1a1304;border-color:#ffe9a3}
-  .act-btn.danger{background:rgba(210,72,62,.22);border-color:rgba(255,120,110,.38);color:#ffd0cc}
-  .act-btn:disabled{opacity:.45;cursor:not-allowed}
+  /* Boss Slide-In Alert Banner */
+  .boss-banner{position:absolute;top:128px;left:50%;transform:translateX(-50%);z-index:22;background:linear-gradient(90deg,#7a1612,#c9411e,#7a1612);border:2px solid #ffd46b;color:#fff7d6;font-size:14px;font-weight:900;padding:9px 18px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.6);white-space:nowrap;letter-spacing:.3px;pointer-events:none;animation:bossPop .35s ease-out}
+  .boss-banner[hidden]{display:none}
+  @keyframes bossPop{from{transform:translateX(-50%) scale(.75);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 
-  /* Bottom Village Navigation Dock */
-  .dock{position:absolute;left:0;right:0;bottom:0;z-index:7;padding:8px 10px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(180deg,rgba(14,31,38,0),rgba(10,22,28,.95) 32%);display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr;gap:6px}
+  /* Harvest All Floating Pill */
+  .harvest-all{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom) + 80px);z-index:9;appearance:none;border:2px solid #fff2a6;background:linear-gradient(180deg,#ffd859,#d4921c);color:#201402;font:inherit;font-size:12.5px;font-weight:900;padding:8px 14px;border-radius:999px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.42);display:inline-flex;align-items:center;gap:5px;animation:guidePulse 1.8s ease-in-out infinite}
+  .harvest-all[hidden]{display:none}
+  .harvest-all:active{transform:scale(.94)}
+
+  /* Floating Action Pill directly above/below tapped building */
+  .float-ring{position:absolute;z-index:12;width:236px;background:rgba(14,30,36,.95);border:1.5px solid var(--gold);border-radius:16px;padding:8px 9px;box-shadow:0 12px 28px rgba(0,0,0,.55);backdrop-filter:blur(10px);transform:translate(-50%,-100%);transition:left .12s,top .12s}
+  .float-ring.below{transform:translate(-50%,0)}
+  .float-ring[hidden]{display:none}
+  .fr-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+  .fr-title{font-size:12.5px;font-weight:900;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fr-meta{font-size:10.5px;color:#9de8dc;font-weight:700}
+  .fr-close{appearance:none;border:0;background:rgba(255,255,255,.12);color:var(--cream);width:22px;height:22px;border-radius:999px;font-size:11px;font-weight:900;cursor:pointer;flex-shrink:0}
+  .fr-acts{display:grid;grid-template-columns:1.35fr 1fr .85fr;gap:5px}
+  .fr-btn{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:var(--cream);font:inherit;font-size:11px;font-weight:900;padding:7px 4px;border-radius:10px;cursor:pointer;white-space:nowrap}
+  .fr-btn.gold{background:linear-gradient(180deg,#f6cc58,#c9942c);color:#1a1304;border-color:#ffe58a}
+  .fr-btn.danger{background:rgba(235,90,90,.22);border-color:rgba(255,130,130,.45);color:#ffd2d2}
+  .fr-btn:disabled{opacity:.42;cursor:not-allowed}
+
+  /* 1-Tap Quick-Build Bottom Tray when tapping ANY empty tile */
+  .quick-build{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 74px);z-index:11;background:rgba(14,30,36,.95);border:1.5px solid var(--gold);border-radius:18px;padding:8px 10px 10px;box-shadow:0 14px 32px rgba(0,0,0,.55);backdrop-filter:blur(10px)}
+  .quick-build[hidden]{display:none}
+  .qb-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .qb-hd b{font-size:12.5px;color:var(--gold)}
+  .qb-strip{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .qb-strip::-webkit-scrollbar{display:none}
+  .qb-item{flex:0 0 74px;appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);border-radius:12px;padding:6px 4px;color:var(--cream);font:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+  .qb-item:active{transform:scale(.94)}
+  .qb-item:disabled{opacity:.38;cursor:not-allowed}
+  .qb-item img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+  .qb-item .qb-ico{font-size:26px;height:42px;display:flex;align-items:center;justify-content:center}
+  .qb-item span{font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:68px}
+  .qb-item small{font-size:10px;font-weight:900;color:var(--gold)}
+
+  /* Bottom Village Dock */
+  .dock{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:8;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
   .dock[hidden]{display:none}
-  .nav-btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--cream);font:inherit;font-size:11px;font-weight:800;padding:8px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.32)}
-  .nav-btn i{font-style:normal;font-size:17px;line-height:1}
-  .nav-btn:active{transform:scale(.96)}
-  .nav-btn.battle{background:linear-gradient(180deg,#fae08c,#cf9428);color:#1a1304;border-color:#fff0b0;box-shadow:0 4px 0 #7a520e,0 8px 20px rgba(0,0,0,.4)}
+  .nav-btn{appearance:none;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px);color:var(--cream);font:inherit;font-size:11px;font-weight:900;padding:8px 4px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  .nav-btn i{font-style:normal;font-size:18px;line-height:1}
+  .nav-btn.battle{background:linear-gradient(180deg,#f6cc58,#c98d24);color:#1d1302;border-color:#ffe89a}
+  .nav-btn:active{transform:scale(.95)}
 
-  /* Live Clash-Style Battle HUD */
-  .battle-top{position:absolute;top:0;left:0;right:0;z-index:9;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+  /* Live Battle Top HUD */
+  .battle-top{position:absolute;top:0;left:0;right:0;z-index:10;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;flex-direction:column;gap:6px}
   .battle-top[hidden]{display:none}
-  .battle-top>*{pointer-events:auto}
-  .b-card{background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:7px 10px;display:flex;flex-direction:column;gap:5px}
+  .b-card{background:rgba(12,24,30,.92);border:1px solid var(--line);border-radius:16px;padding:8px 10px;display:flex;flex-direction:column;gap:5px;backdrop-filter:blur(8px)}
   .b-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:800}
-  .hp-track{flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;border:1px solid rgba(255,255,255,.18)}
-  .hp-track>i{display:block;height:100%;background:linear-gradient(90deg,#2fd48c,#8bf7c0);transition:width .12s}
-  .hp-track.boss>i{background:linear-gradient(90deg,#ff6a2b,#ffba42)}
+  .hp-track{flex:1;height:10px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.18)}
+  .hp-track i{display:block;height:100%;background:linear-gradient(90deg,#2ad49c,#7ef7c9);transition:width .16s}
+  .hp-track.boss i{background:linear-gradient(90deg,#ff6a33,#ffbf47)}
 
-  .battle-dock{position:absolute;left:0;right:0;bottom:0;z-index:9;padding:8px 8px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(180deg,rgba(10,22,28,0),rgba(9,19,24,.96) 24%);display:flex;flex-direction:column;gap:6px}
+  /* Clash Royale-Style Battle Bottom Dock */
+  .battle-dock{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:10;background:rgba(10,22,28,.94);border:1.5px solid var(--line);border-radius:20px;padding:8px 9px 9px;backdrop-filter:blur(10px);box-shadow:0 12px 30px rgba(0,0,0,.5)}
   .battle-dock[hidden]{display:none}
-  .elixir-row{display:flex;align-items:center;gap:8px;padding:0 4px}
-  .elixir-badge{font-size:13px;font-weight:900;color:#7cf5ff;min-width:54px;font-variant-numeric:tabular-nums}
-  .elixir-bar{flex:1;height:11px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;border:1px solid rgba(124,245,255,.4)}
-  .elixir-bar>i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#1da4e8,#78f5ff);transition:width .08s linear;box-shadow:0 0 10px rgba(120,245,255,.65)}
+  .b-hint{font-size:10.5px;font-weight:800;color:#9df5df;text-align:center;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .elixir-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .elixir-badge{font-size:12px;font-weight:900;color:#7cf2ff;white-space:nowrap;min-width:56px}
+  .elixir-bar{flex:1;height:11px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden;border:1px solid rgba(124,242,255,.35)}
+  .elixir-bar i{display:block;height:100%;background:linear-gradient(90deg,#1fa6e8,#74f7ff);transition:width .1s}
   .card-tray{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
-  .deploy-card{appearance:none;border:1.5px solid rgba(244,212,126,.45);background:linear-gradient(180deg,#1b3942,#11262c);color:var(--cream);border-radius:12px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative;transition:transform .08s,opacity .15s}
-  .deploy-card:active{transform:scale(.93)}
-  .deploy-card:disabled{opacity:.42;cursor:not-allowed}
-  .deploy-card.skill{border-color:rgba(124,245,255,.55);background:linear-gradient(180deg,#1b3452,#112036)}
-  .deploy-card .ic{font-size:18px;line-height:1}
-  .deploy-card .nm{font-size:9.5px;font-weight:800;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .deploy-card .cost{font-size:10px;font-weight:900;color:#7cf5ff;background:rgba(0,0,0,.45);padding:1px 5px;border-radius:999px}
+  .u-card{appearance:none;border:1.5px solid rgba(255,255,255,.22);background:linear-gradient(180deg,#1c3b46,#122730);border-radius:12px;padding:6px 2px 5px;color:var(--cream);font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative;transition:transform .12s,border-color .12s,box-shadow .12s}
+  .u-card.ready{border-color:rgba(124,242,255,.65)}
+  .u-card.selected{transform:translateY(-8px) scale(1.05);border-color:#ffe57a;background:linear-gradient(180deg,#2a5e58,#173936);box-shadow:0 8px 18px rgba(255,216,84,.42)}
+  .u-card.skill{background:linear-gradient(180deg,#3d2f18,#261c0c);border-color:rgba(246,204,88,.55)}
+  .u-card:disabled{opacity:.38;cursor:not-allowed;transform:none}
+  .u-card .ico{font-size:20px;line-height:1.1;height:32px;display:flex;align-items:center;justify-content:center}
+  .u-card .u-port{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));margin:-2px 0 1px}
+  .u-card .nm{font-size:9.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .u-card .cs{font-size:10px;font-weight:900;color:#7cf2ff}
 
-  /* Sheets / Modals */
-  .sheet-ov{position:fixed;inset:0;z-index:20;background:rgba(6,14,18,.72);backdrop-filter:blur(5px);display:flex;align-items:flex-end;justify-content:center;padding:8px}
+  /* Bottom Sheet Modal (Build / Soldiers / Missions / Stage Select) */
+  .sheet-ov{position:fixed;inset:0;z-index:20;background:rgba(6,14,18,.68);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center}
   .sheet-ov[hidden]{display:none}
-  .sheet{width:100%;max-width:468px;max-height:82dvh;overflow-y:auto;background:linear-gradient(180deg,#173139,#102329);border:1.5px solid var(--line);border-radius:22px;padding:14px 13px 16px;box-shadow:0 18px 44px rgba(0,0,0,.6)}
-  .sheet-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .sheet{width:100%;max-width:480px;max-height:78dvh;background:#12272f;border-top:2px solid var(--gold);border-radius:22px 22px 0 0;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+  .sheet-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .sheet-hd h2{font-size:16px;font-weight:900;color:var(--gold)}
-  .s-close{appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:var(--cream);font:inherit;font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;cursor:pointer}
-  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
-  .tab-btn{appearance:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--sand);font:inherit;font-size:12px;font-weight:800;padding:7px 4px;border-radius:10px;cursor:pointer}
-  .tab-btn[aria-pressed="true"]{background:linear-gradient(180deg,#f6cc58,#c9942c);color:#1a1304;border-color:#ffe9a3}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .item-card{background:rgba(255,255,255,.05);border:1px solid rgba(244,212,126,.22);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:5px}
-  .item-top{display:flex;align-items:center;gap:7px}
-  .item-ic{width:32px;height:32px;border-radius:10px;background:rgba(246,204,88,.14);border:1px solid rgba(246,204,88,.32);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
-  .item-nm{font-size:12.5px;font-weight:900;color:var(--cream);line-height:1.2}
-  .item-sub{font-size:10.5px;color:#8ee8d8;font-weight:700}
-  .item-desc{font-size:10.5px;color:rgba(255,246,224,.75);line-height:1.35;min-height:28px}
-  .item-btn{appearance:none;border:0;width:100%;padding:7px 6px;border-radius:9px;font:inherit;font-size:11.5px;font-weight:900;cursor:pointer;background:linear-gradient(180deg,#f6cc58,#c9942c);color:#1a1304}
-  .item-btn.sec{background:rgba(38,191,168,.22);color:#9bf7e8;border:1px solid rgba(38,191,168,.45)}
-  .item-btn:disabled{opacity:.42;cursor:not-allowed}
+  .s-close{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--cream);font:inherit;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;cursor:pointer}
+  .cat-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .cat-btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--cream);font:inherit;font-size:12px;font-weight:800;padding:7px 4px;border-radius:11px;cursor:pointer}
+  .cat-btn[aria-selected="true"]{background:linear-gradient(180deg,#f6cc58,#c9942c);color:#1a1304;border-color:#ffe58a}
+  .card-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .item-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
+  .item-top{display:flex;align-items:center;gap:8px}
+  .item-thumb{width:46px;height:46px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+  .item-thumb.unit{width:56px;height:56px;background:radial-gradient(circle,rgba(246,204,88,.22),rgba(38,191,168,.06) 70%,transparent);border-radius:12px;padding:2px}
+  .item-ico{font-size:26px;line-height:1;width:46px;text-align:center;flex-shrink:0}
+  .item-name{font-size:13px;font-weight:900;color:var(--cream)}
+  .item-sub{font-size:10.5px;color:#9de8dc;font-weight:700}
+  .item-desc{font-size:11px;color:rgba(255,246,224,.78);line-height:1.35}
+  .item-cta{margin-top:auto;appearance:none;border:0;background:linear-gradient(180deg,#f6cc58,#c9942c);color:#1a1304;font:inherit;font-size:12px;font-weight:900;padding:8px;border-radius:10px;cursor:pointer;width:100%}
+  .item-cta.sec{background:rgba(38,191,168,.24);color:#9bf7e8;border:1px solid rgba(124,242,220,.4)}
+  .item-cta:disabled{opacity:.4;cursor:not-allowed}
 
-  /* Stage selector & Mission rows */
-  .stage-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
-  .stg-btn{appearance:none;border:1.5px solid rgba(244,212,126,.28);background:rgba(255,255,255,.06);color:var(--cream);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
-  .stg-btn.sel{border-color:var(--gold);background:rgba(246,204,88,.18)}
+  .stage-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}
+  .stg-btn{appearance:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--cream);font:inherit;border-radius:12px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+  .stg-btn.sel{border-color:var(--gold);background:rgba(246,204,88,.2)}
   .stg-btn.boss{border-color:#ff9442}
   .stg-btn:disabled{opacity:.35;cursor:not-allowed}
   .stg-num{font-size:13px;font-weight:900}
   .stg-stars{font-size:10px;color:var(--gold);letter-spacing:1px}
-  .stage-info{background:rgba(0,0,0,.26);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:5px}
+  .stage-info{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:5px}
   .m-row{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
   .m-row b{font-size:12.5px;color:var(--cream);display:block}
   .m-row small{font-size:11px;color:#8ee8d8}
@@ -128,8 +169,8 @@
   .modal-ov{position:fixed;inset:0;z-index:26;background:rgba(6,14,18,.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
   .modal-ov[hidden]{display:none}
   .modal-card{width:100%;max-width:360px;background:linear-gradient(180deg,#1a363f,#10232a);border:1.5px solid var(--gold);border-radius:22px;padding:18px 16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6)}
-  .modal-stars{font-size:28px;color:var(--gold);letter-spacing:4px;margin-bottom:4px}
-  .modal-card h2{font-size:20px;font-weight:900;color:var(--gold);margin-bottom:6px}
+  .modal-stars{font-size:36px;color:var(--gold);letter-spacing:6px;margin-bottom:6px;text-shadow:0 0 18px rgba(246,204,88,.65);animation:bossPop .45s ease-out}
+  .modal-card h2{font-size:21px;font-weight:900;color:var(--gold);margin-bottom:6px}
   .modal-card p{font-size:12.5px;color:var(--sand);line-height:1.45;margin-bottom:12px}
   .modal-reward{background:rgba(246,204,88,.14);border:1px solid var(--line);border-radius:12px;padding:9px;font-size:14px;font-weight:900;color:#ffe680;margin-bottom:12px}
   .modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -144,7 +185,7 @@
     <div class="bar-row">
       <button class="pill-btn" id="bExit" type="button"></button>
       <div class="res-strip">
-        <span class="res-chip">🪙 <b id="vGold">0</b></span>
+        <span class="res-chip" id="goldChip">🪙 <b id="vGold">0</b></span>
         <span class="res-chip pros">✨ <b id="vPros">0</b></span>
         <span class="res-chip">⚔️ <b id="vStg">1</b></span>
       </div>
@@ -156,12 +197,10 @@
         <button class="tod-btn" type="button" data-tod="dusk" aria-pressed="false"></button>
         <button class="tod-btn" type="button" data-tod="night" aria-pressed="false"></button>
       </div>
-      <div class="zoom-group">
-        <button class="zbtn" id="bZOut" type="button">−</button>
-        <button class="zbtn" id="bZReset" type="button">⌖</button>
-        <button class="zbtn" id="bZIn" type="button">+</button>
-      </div>
+      <span class="era-pill" id="eraPill"></span>
+
     </div>
+    <div class="guide-banner" id="guideBanner" hidden></div>
     <div class="mode-banner" id="modeBanner" hidden>
       <span id="modeTxt"></span>
       <button id="bModeCancel" type="button">✕</button>
@@ -191,22 +230,43 @@
     </div>
   </div>
 
+  <!-- Right-Side Camera Zoom Rail (+, −, ⤢ Fit-All) — works in Village & Battle -->
+  <div class="zoom-rail" id="zoomRail">
+    <button class="zbtn" id="bZIn" type="button" aria-label="Zoom In">+</button>
+    <button class="zbtn" id="bZOut" type="button" aria-label="Zoom Out">−</button>
+    <button class="zbtn" id="bZReset" type="button" aria-label="Fit All">⤢</button>
+  </div>
+
+  <div class="boss-banner" id="bossBanner" hidden></div>
+  <div class="era-banner" id="eraBanner" hidden></div>
   <div class="toast" id="toast" hidden></div>
 
-  <!-- Selected Building Context Bar -->
-  <div class="sel-bar" id="selBar" hidden>
-    <div class="sel-hd">
-      <div>
-        <div class="sel-title" id="selTitle"></div>
-        <div class="sel-meta" id="selMeta"></div>
+  <!-- Floating Harvest All Button -->
+  <button class="harvest-all" id="harvestAllBtn" type="button" hidden></button>
+
+  <!-- Floating Action Pill directly next to tapped building -->
+  <div class="float-ring" id="floatRing" hidden>
+    <div class="fr-hd">
+      <div style="min-width:0">
+        <div class="fr-title" id="frTitle"></div>
+        <div class="fr-meta" id="frMeta"></div>
       </div>
-      <button class="s-close" id="bSelClose" type="button">✕</button>
+      <button class="fr-close" id="bFrClose" type="button">✕</button>
     </div>
-    <div class="sel-acts">
-      <button class="act-btn gold" id="bSelUp" type="button"></button>
-      <button class="act-btn" id="bSelMove" type="button"></button>
-      <button class="act-btn danger" id="bSelSell" type="button"></button>
+    <div class="fr-acts">
+      <button class="fr-btn gold" id="bFrUp" type="button"></button>
+      <button class="fr-btn" id="bFrMove" type="button"></button>
+      <button class="fr-btn danger" id="bFrSell" type="button"></button>
     </div>
+  </div>
+
+  <!-- 1-Tap Quick-Build Tray for Empty Tiles -->
+  <div class="quick-build" id="quickBuild" hidden>
+    <div class="qb-hd">
+      <b id="qbTitle"></b>
+      <button class="fr-close" id="bQbClose" type="button">✕</button>
+    </div>
+    <div class="qb-strip" id="qbStrip"></div>
   </div>
 
   <!-- Village Bottom Dock -->
@@ -217,8 +277,9 @@
     <button class="nav-btn battle" id="bOpenBattle" type="button"><i>⚔️</i><span id="lBattle"></span></button>
   </div>
 
-  <!-- Clash-Style Battle Bottom Dock -->
+  <!-- Clash Royale-Style Battle Bottom Dock -->
   <div class="battle-dock" id="battleDock" hidden>
+    <div class="b-hint" id="bHint"></div>
     <div class="elixir-row">
       <span class="elixir-badge" id="bElixirTxt">💧 5/10</span>
       <div class="elixir-bar"><i id="bElixirBar" style="width:50%"></i></div>
