@@ -1,32 +1,170 @@
-/* 지크르 100걸음 (100 Steps of Dhikr) — v7 viral 9:16 voice + tap challenge.
-   Rules: faceless white stickman only, no prophets/companions, no Kaaba, no Arabic baked into images
-   (live DOM Arabic font only), no music (optional SFX off by default), no "rest state", no randomness/payments. */
+/* 지크르 100걸음 (100 Steps of Dhikr) — v8 Viral Edition (Dramatic Abyss -> Paradise + 6 Fixed-Unlock Faceless Skins).
+   Rules: faceless stylized silhouettes only, no prophets/companions, no Kaaba, no Arabic baked into raster PNGs,
+   no music (optional Web Audio SFX off by default), encouraging rest state only, no gambling/gacha (100% fixed milestones). */
 (function () {
   "use strict";
   var F = window.FSG, t = F.t, $ = function (id) { return document.getElementById(id); };
   var cv = $("cv"), ctx = cv.getContext("2d");
   var GOAL = 100;
-  var THEMES = ["ice", "lava", "rope"];
+  var THEMES = ["lava", "ice", "rope"];
+  var SKIN_I18N = {
+    ko: {
+      btn: "✨ 스킨", title: "여행자 스킨", sub: "확정 조건을 달성하면 영구 해금돼요 (뽑기 없음 · 미리보기 가능)",
+      close: "닫기", equipped: "장착됨", equip: "장착하기", preview: "미리보기", previewing: "미리보기 중",
+      prevBanner: "미리보기 중 · 조건 달성 시 영구 해금",
+      skins: {
+        light: { name: "빛의 여행자", tag: "기본", req: "처음부터 사용 가능" },
+        lantern: { name: "사막의 등불", tag: "등불 오라", req: "100걸음 1회 완주 또는 레슨 3개 완료" },
+        starlight: { name: "별빛 순례자", tag: "은하수 궤적", req: "100걸음 3회 완주 또는 7일 연속 학습" },
+        emerald: { name: "에메랄드 수호자", tag: "초록 잎사귀", req: "누적 지크르 500걸음 달성" },
+        dawn: { name: "새벽빛 망토", tag: "여명 광륜", req: "누적 지크르 1,000걸음 달성" },
+        master: { name: "천 걸음의 달인", tag: "황금 광채", req: "100걸음 10회 완주 또는 누적 2,000걸음" }
+      }
+    },
+    en: {
+      btn: "✨ Skins", title: "Traveler Skins", sub: "Fixed milestone unlocks (no gacha · preview any skin)",
+      close: "Close", equipped: "Equipped", equip: "Equip", preview: "Preview", previewing: "Previewing",
+      prevBanner: "Previewing · Reach milestone to unlock forever",
+      skins: {
+        light: { name: "Light Traveler", tag: "Starter", req: "Unlocked from the start" },
+        lantern: { name: "Desert Lantern", tag: "Lantern Aura", req: "1 clear (100 steps) or 3 lessons" },
+        starlight: { name: "Starlight Pilgrim", tag: "Star Trail", req: "3 clears or 7-day streak" },
+        emerald: { name: "Emerald Guardian", tag: "Leaf Aura", req: "500 total dhikr steps" },
+        dawn: { name: "Dawn Cloak", tag: "Sunbeam Rings", req: "1,000 total dhikr steps" },
+        master: { name: "Master of Steps", tag: "Radiant Gold", req: "10 clears or 2,000 total steps" }
+      }
+    },
+    id: {
+      btn: "✨ Skin", title: "Skin Pengelana", sub: "Buka permanen lewat target pasti (tanpa gacha)",
+      close: "Tutup", equipped: "Dipakai", equip: "Pakai", preview: "Pratinjau", previewing: "Pratinjau",
+      prevBanner: "Pratinjau · Capai target untuk buka permanen",
+      skins: {
+        light: { name: "Pengelana Cahaya", tag: "Awal", req: "Terbuka sejak awal" },
+        lantern: { name: "Lentera Gurun", tag: "Aura Lentera", req: "1× selesai 100 langkah atau 3 pelajaran" },
+        starlight: { name: "Musafir Bintang", tag: "Jejak Bintang", req: "3× selesai atau 7 hari beruntun" },
+        emerald: { name: "Penjaga Zamrud", tag: "Aura Daun", req: "Total 500 langkah dzikir" },
+        dawn: { name: "Jubah Fajar", tag: "Cincin Fajar", req: "Total 1.000 langkah dzikir" },
+        master: { name: "Ahli Seribu Langkah", tag: "Cahaya Emas", req: "10× selesai atau 2.000 langkah" }
+      }
+    },
+    bn: {
+      btn: "✨ স্কিন", title: "পথিকের স্কিন", sub: "নির্দিষ্ট লক্ষ্য পূরণে স্থায়ী আনলক (কোনো গ্যাচা নয়)",
+      close: "বন্ধ", equipped: "ব্যবহৃত", equip: "ব্যবহার করুন", preview: "প্রিভিউ", previewing: "প্রিভিউ চলছে",
+      prevBanner: "প্রিভিউ · স্থায়ী আনলকের জন্য লক্ষ্য পূরণ করুন",
+      skins: {
+        light: { name: "আলোর পথিক", tag: "শুরু", req: "শুরু থেকেই আনলক" },
+        lantern: { name: "মরুর প্রদীপ", tag: "প্রদীপ আভা", req: "১ বার ১০০ কদম বা ৩টি পাঠ" },
+        starlight: { name: "তারার মুসাফির", tag: "তারার রেখা", req: "৩ বার বা ৭ দিনের ধারা" },
+        emerald: { name: "পান্না প্রহরী", tag: "পাতার আভা", req: "মোট ৫০০ জিকির কদম" },
+        dawn: { name: "ভোরের চাদর", tag: "সূর্যবলয়", req: "মোট ১,০০০ জিকির কদম" },
+        master: { name: "সহস্র কদমের সাধক", tag: "স্বর্ণালি আভা", req: "১০ বার বা ২,০০০ কদম" }
+      }
+    },
+    ur: {
+      btn: "✨ لباس", title: "مسافر کے لباس", sub: "طے شدہ ہدف پر مستقل ان لاک (کوئی قرعہ اندازی نہیں)",
+      close: "بند", equipped: "منتخب", equip: "منتخب کریں", preview: "جھلک", previewing: "جھلک جاری",
+      prevBanner: "جھلک · مستقل ان لاک کے لیے ہدف پورا کریں",
+      skins: {
+        light: { name: "نور کا مسافر", tag: "ابتدائی", req: "شروع سے دستیاب" },
+        lantern: { name: "صحرا کا چراغ", tag: "چراغ کی روشنی", req: "1 مرتبہ 100 قدم یا 3 اسباق" },
+        starlight: { name: "ستاروں کا مسافر", tag: "ستاروں کا نشان", req: "3 مرتبہ یا 7 دن کا سلسلہ" },
+        emerald: { name: "زمرد محافظ", tag: "سبز پتیاں", req: "کل 500 ذکر قدم" },
+        dawn: { name: "فجر کی چادر", tag: "شفق کا ہالہ", req: "کل 1,000 ذکر قدم" },
+        master: { name: "ہزار قدم کا ماہر", tag: "سنہری نور", req: "10 مرتبہ یا 2,000 قدم" }
+      }
+    },
+    ar: {
+      btn: "✨ المظهر", title: "مظاهر السائر", sub: "فتح دائم بأهداف واضحة (دون سحب عشوائي)",
+      close: "إغلاق", equipped: "مُختار", equip: "اختيار", preview: "معاينة", previewing: "قيد المعاينة",
+      prevBanner: "معاينة · حقّق الهدف للفتح الدائم",
+      skins: {
+        light: { name: "سائر النور", tag: "أساسي", req: "متاح منذ البداية" },
+        lantern: { name: "قنديل الصحراء", tag: "هالة القنديل", req: "إتمام ١٠٠ خطوة مرة أو ٣ دروس" },
+        starlight: { name: "عابر النجوم", tag: "أثر النجوم", req: "٣ مرات أو ٧ أيام متتالية" },
+        emerald: { name: "حارس الزمرد", tag: "أوراق خضراء", req: "٥٠٠ خطوة ذكر إجمالاً" },
+        dawn: { name: "عباءة الفجر", tag: "حلقات الشروق", req: "١٬٠٠٠ خطوة ذكر إجمالاً" },
+        master: { name: "سيد الألف خطوة", tag: "ضياء ذهبي", req: "١٠ مرات أو ٢٬٠٠٠ خطوة" }
+      }
+    }
+  };
+  var SI = SKIN_I18N[F.lang] || SKIN_I18N.en;
+
+  var SKINS = [
+    { id: "light", cloak: "#f7fbff", trim: "#ffe680", hood: "#ffffff", aura: "255,248,215", trail: "#ffe680", accent: "#ffffff", sw: "linear-gradient(135deg,#fff,#ffe48a)" },
+    { id: "lantern", cloak: "#d9a441", trim: "#fff1b8", hood: "#f5d078", aura: "255,196,86", trail: "#ffb84d", accent: "#ffdf78", sw: "linear-gradient(135deg,#ff9a3c,#ffe07d)" },
+    { id: "starlight", cloak: "#2a3575", trim: "#c5e4ff", hood: "#4353a8", aura: "160,210,255", trail: "#9fd4ff", accent: "#eef7ff", sw: "linear-gradient(135deg,#1d2660,#9ad0ff)" },
+    { id: "emerald", cloak: "#146e5a", trim: "#8bf5c8", hood: "#1f9c7e", aura: "110,245,195", trail: "#6df0bc", accent: "#d0ffec", sw: "linear-gradient(135deg,#0f5c4a,#7af5c4)" },
+    { id: "dawn", cloak: "#c85b6d", trim: "#ffd6a0", hood: "#e8847c", aura: "255,176,145", trail: "#ffb08a", accent: "#ffe9c8", sw: "linear-gradient(135deg,#b84560,#ffd39e)" },
+    { id: "master", cloak: "#fff5d6", trim: "#f5c242", hood: "#ffffff", aura: "255,232,140", trail: "#fff099", accent: "#88fff0", sw: "linear-gradient(135deg,#ffd65c,#fff8dc,#88f5e0)" }
+  ];
+
+  function readAppRoot() {
+    try { return JSON.parse(localStorage.getItem("fs-state-v1") || "{}") || {}; } catch (e) { return {}; }
+  }
+  function getProgressStats() {
+    var root = readAppRoot();
+    var g = F.games();
+    var dk = g.dhikr || {};
+    var lessons = 0;
+    if (Array.isArray(root.doneLessons)) lessons = root.doneLessons.length;
+    else if (root.done && typeof root.done === "object") lessons = Object.keys(root.done).length;
+    else if (root.lessons && typeof root.lessons === "object") lessons = Object.keys(root.lessons).length;
+    var streak = Number(root.streak || (root.progress && root.progress.streak) || 0);
+    return {
+      clears: Number(dk.done || 0),
+      totalSteps: Number(dk.totalSteps || (dk.done || 0) * 100),
+      lessons: lessons,
+      streak: streak
+    };
+  }
+  function skinStatus(id) {
+    var st = getProgressStats();
+    if (id === "light") return { ok: true, pct: 100 };
+    if (id === "lantern") return { ok: st.clears >= 1 || st.lessons >= 3, pct: Math.min(100, Math.max(st.clears * 100, Math.round(st.lessons / 3 * 100))) };
+    if (id === "starlight") return { ok: st.clears >= 3 || st.streak >= 7, pct: Math.min(100, Math.max(Math.round(st.clears / 3 * 100), Math.round(st.streak / 7 * 100))) };
+    if (id === "emerald") return { ok: st.totalSteps >= 500, pct: Math.min(100, Math.round(st.totalSteps / 500 * 100)) };
+    if (id === "dawn") return { ok: st.totalSteps >= 1000, pct: Math.min(100, Math.round(st.totalSteps / 1000 * 100)) };
+    if (id === "master") return { ok: st.clears >= 10 || st.totalSteps >= 2000, pct: Math.min(100, Math.max(Math.round(st.clears / 10 * 100), Math.round(st.totalSteps / 2000 * 100))) };
+    return { ok: false, pct: 0 };
+  }
+  function getSkinDef(id) {
+    for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === id) return SKINS[i];
+    return SKINS[0];
+  }
+
   var saved = (F.games().dhikr) || {};
+  var initSkin = saved.skin && skinStatus(saved.skin).ok ? saved.skin : "light";
   var state = {
-    theme: THEMES.indexOf(saved.theme) >= 0 ? saved.theme : "ice",
-    phrase: typeof saved.phrase === "number" && saved.phrase >= 0 && saved.phrase < 4 ? saved.phrase : 0,
+    theme: THEMES.indexOf(saved.theme) >= 0 ? saved.theme : "lava",
+    phrase: typeof saved.phrase === "number" && saved.phrase >= 0 && saved.phrase <= 5 ? saved.phrase : 0,
+    skin: initSkin,
+    previewSkin: null,
     step: 0,
     camZ: 0,
-    hopT: 1, // 0..1 during hop
+    hopT: 1,
     hopFrom: 0,
     hopTo: 0,
     squash: 0,
+    shake: 0,
     t0: null,
     elapsed: 0,
     done: false,
-    time: 0
+    time: 0,
+    pendingSteps: 0
   };
-  var parts = [], rings = [], butterflies = [], snow = [];
-  for (var i = 0; i < 42; i++) snow.push({ x: Math.random(), y: Math.random(), s: 0.5 + Math.random() * 1.8, vx: (Math.random() - 0.5) * 0.04, vy: 0.04 + Math.random() * 0.08, ph: Math.random() * 6.28 });
+
+  function activeSkin() { return getSkinDef(state.previewSkin || state.skin); }
+
+  var parts = [], rings = [], trail = [], butterflies = [], snow = [], lavaBubbles = [];
+  for (var i = 0; i < 64; i++) {
+    snow.push({ x: Math.random(), y: Math.random(), s: 0.8 + Math.random() * 2.4, vx: (Math.random() - 0.5) * 0.055, vy: 0.05 + Math.random() * 0.13, ph: Math.random() * 6.28, hot: Math.random() });
+  }
+  for (var lb = 0; lb < 18; lb++) {
+    lavaBubbles.push({ x: Math.random(), y: 0.48 + Math.random() * 0.5, r: 4 + Math.random() * 14, ph: Math.random() * 6.28, spd: 0.7 + Math.random() * 1.4 });
+  }
   var extraButterflies = [];
-  for (var eb = 0; eb < 10; eb++) extraButterflies.push({ x: Math.random(), y: 0.3 + Math.random() * 0.5, ph: Math.random() * 6.28, spd: 0.025 + Math.random() * 0.05, col: eb % 3 === 0 ? "#ffffff" : eb % 2 ? "#ffd36b" : "#ffb3d1" });
-  for (var b = 0; b < 10; b++) butterflies.push({ x: Math.random(), y: 0.25 + Math.random() * 0.45, ph: Math.random() * 6.28, spd: 0.03 + Math.random() * 0.05, col: b % 2 ? "#ffe57f" : "#ff9ec4" });
+  for (var eb = 0; eb < 12; eb++) extraButterflies.push({ x: Math.random(), y: 0.25 + Math.random() * 0.5, ph: Math.random() * 6.28, spd: 0.025 + Math.random() * 0.05, col: eb % 3 === 0 ? "#ffffff" : eb % 2 ? "#ffd36b" : "#ffb3d1" });
+  for (var b = 0; b < 12; b++) butterflies.push({ x: Math.random(), y: 0.22 + Math.random() * 0.45, ph: Math.random() * 6.28, spd: 0.03 + Math.random() * 0.05, col: b % 2 ? "#ffe57f" : "#ff9ec4" });
 
   /* ---------- color & math helpers ---------- */
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -56,10 +194,33 @@
   }
   addEventListener("resize", fit); fit();
 
+  var phaseGlow = 0;
+  function renderUI_phraseOnly() { renderUI(); }
   /* ---------- UI setup ---------- */
-  function phrases() { return t("dkPhrases"); }
-  function curPhrase() { return phrases()[state.phrase] || phrases()[0]; }
-  /* Reels-clean HUD: selectors are visible at step 0; collapse automatically once the run starts (step >= 1). */
+  /* v8 polish: 5th dhikr (Tahlil, Arabic + ko pronunciation + meanings copied verbatim from data/v8.js Tasbih)
+     and the 33·33·34 Sunnah combo mode (phrase index 5). Kept game-local so shared/strings.js stays untouched. */
+  var TAHLIL = {
+    ko: { ar: "لَا إِلَٰهَ إِلَّا اللَّهُ", tr: "La ilaha illallah (라 일라하 일랄라)", mean: "알라 외에는 경배받을 분이 없습니다.", btn: "라 일라하 일랄라 +1" },
+    en: { ar: "لَا إِلَٰهَ إِلَّا اللَّهُ", tr: "La ilaha illallah", mean: "There is no god but Allah.", btn: "La ilaha illallah +1" },
+    bn: { ar: "لَا إِلَٰهَ إِلَّا اللَّهُ", tr: "লা ইলাহা ইল্লাল্লাহ", mean: "আল্লাহ ছাড়া কোনো উপাস্য নেই।", btn: "লা ইলাহা ইল্লাল্লাহ +১" },
+    id: { ar: "لَا إِلَٰهَ إِلَّا اللَّهُ", tr: "La ilaha illallah", mean: "Tiada tuhan selain Allah.", btn: "La ilaha illallah +1" },
+    ur: { ar: "لَا إِلَٰهَ إِلَّا اللَّهُ", tr: "لا الہ الا اللہ", mean: "اللہ کے سوا کوئی معبود نہیں۔", btn: "لا الہ الا اللہ +1" },
+    ar: { ar: "لَا إِلَٰهَ إِلَّا اللَّهُ", tr: "لا إله إلا الله", mean: "لا معبود بحق إلا الله.", btn: "لا إله إلا الله +١" }
+  };
+  var COMBO_LABEL = { ko: "33·33·34 콤보", en: "33·33·34 Combo", bn: "৩৩·৩৩·৩৪ কম্বো", id: "Kombo 33·33·34", ur: "33·33·34 کمبو", ar: "تتابع ٣٣·٣٣·٣٤" };
+  var COMBO_IDX = 5, MAX_PHRASE = 5;
+  function phrases() { return t("dkPhrases").concat([TAHLIL[F.lang] || TAHLIL.en]); }
+  function isCombo() { return state.phrase === COMBO_IDX; }
+  /* combo: steps 1–33 SubhanAllah (idx 1), 34–66 Alhamdulillah (idx 2), 67–100 Allahu Akbar (idx 3) */
+  function comboPhase() { return state.step <= 33 ? 0 : state.step <= 66 ? 1 : 2; }
+  function comboInfo() {
+    var ph = comboPhase(), base = t("dkPhrases")[ph + 1];
+    var within = ph === 0 ? state.step : ph === 1 ? state.step - 33 : state.step - 66;
+    var total = ph === 2 ? 34 : 33;
+    return { ph: ph, base: base, within: within, total: total,
+      label: (ph + 1) + "/3 " + base.tr.split(" (")[0] + " (" + within + "/" + total + ")" };
+  }
+  function curPhrase() { if (isCombo()) return comboInfo().base; return phrases()[state.phrase] || phrases()[0]; }
   var hudOpen = true;
   function syncSelHud() {
     var show = state.step === 0 || hudOpen;
@@ -67,12 +228,20 @@
     $("bSetup").hidden = state.step === 0;
     $("bSetup").textContent = "🎚 " + t("dkSetup");
     $("bSetup").setAttribute("aria-expanded", String(show));
+    $("bSkin").hidden = state.step > 0 && !hudOpen;
+    $("bSkin").textContent = SI.btn;
+    $("previewPill").hidden = !state.previewSkin;
+    if (state.previewSkin) $("previewPill").textContent = SI.prevBanner;
   }
   function renderUI() {
     syncSelHud();
     $("bExit").textContent = "‹ " + t("exit");
     $("bSfx").textContent = (F.sfxOn() ? "🔊 " : "🔇 ") + t("sfx");
-    $("hookTxt").textContent = t("dkHook");
+    if (isCombo()) {
+      var ci = comboInfo();
+      $("hookTxt").textContent = "📿 " + (COMBO_LABEL[F.lang] || COMBO_LABEL.en) + " · " + ci.label;
+      $("hookTxt").classList.add("combo");
+    } else { $("hookTxt").textContent = t("dkHook"); $("hookTxt").classList.remove("combo"); }
     var p = curPhrase();
     $("arTxt").textContent = p.ar;
     $("trTxt").textContent = p.tr;
@@ -82,8 +251,10 @@
     $("pFill").style.width = pct + "%";
     $("cntTxt").textContent = state.step + " / " + GOAL;
 
+    // Preserve exact order of dkThemesShort mapped to theme IDs: ice=0, lava=1, rope=2 in strings.js
+    var themeOrder = ["ice", "lava", "rope"];
     var ts = t("dkThemesShort");
-    $("themePills").innerHTML = THEMES.map(function (id, idx) {
+    $("themePills").innerHTML = themeOrder.map(function (id, idx) {
       return '<button class="pill" type="button" data-th="' + id + '" aria-pressed="' + (state.theme === id) + '">' + F.esc(ts[idx]) + "</button>";
     }).join("");
     $("themePills").querySelectorAll("button").forEach(function (btn) {
@@ -92,12 +263,56 @@
 
     $("phrasePills").innerHTML = phrases().map(function (ph, idx) {
       return '<button class="pill" type="button" data-ph="' + idx + '" aria-pressed="' + (state.phrase === idx) + '">' + F.esc(ph.tr.split(" (")[0]) + "</button>";
-    }).join("");
+    }).join("") + '<button class="pill combo-pill" type="button" data-ph="5" aria-pressed="' + isCombo() + '">📿 ' + F.esc(COMBO_LABEL[F.lang] || COMBO_LABEL.en) + "</button>";
     $("phrasePills").querySelectorAll("button").forEach(function (btn) {
       btn.onclick = function () { setPhrase(+btn.getAttribute("data-ph")); };
     });
     syncMicUI();
   }
+
+  /* ---------- Skins Sheet ---------- */
+  function renderSkins() {
+    $("skinTitle").textContent = SI.title;
+    $("skinSub").textContent = SI.sub;
+    $("bSkinClose").textContent = SI.close;
+    $("skinGrid").innerHTML = SKINS.map(function (sk) {
+      var st = skinStatus(sk.id);
+      var info = SI.skins[sk.id] || { name: sk.id, tag: "", req: "" };
+      var isEq = state.skin === sk.id && !state.previewSkin;
+      var isPr = state.previewSkin === sk.id;
+      var cls = "skin-card" + (isEq ? " equipped" : isPr ? " previewing" : "");
+      var btnCls = st.ok ? (isEq ? "skin-btn act" : "skin-btn") : (isPr ? "skin-btn prev" : "skin-btn");
+      var btnTxt = st.ok ? (isEq ? "✓ " + SI.equipped : SI.equip) : (isPr ? "👁 " + SI.previewing : "👁 " + SI.preview);
+      return '<div class="' + cls + '">' +
+        '<div class="skin-top">' +
+          '<div class="skin-swatch" style="background:' + sk.sw + '"></div>' +
+          '<div><div class="skin-name">' + F.esc(info.name) + '</div><div class="skin-tag">' + F.esc(info.tag) + '</div></div>' +
+        '</div>' +
+        '<div class="skin-req">' + F.esc(info.req) + '</div>' +
+        '<div class="skin-bar"><i style="width:' + st.pct + '%"></i></div>' +
+        '<button class="' + btnCls + '" type="button" data-sk="' + sk.id + '">' + F.esc(btnTxt) + '</button>' +
+      '</div>';
+    }).join("");
+    $("skinGrid").querySelectorAll("button").forEach(function (btn) {
+      btn.onclick = function () { selectSkin(btn.getAttribute("data-sk")); };
+    });
+  }
+  function selectSkin(id) {
+    var st = skinStatus(id);
+    if (st.ok) {
+      state.skin = id;
+      state.previewSkin = null;
+      F.upd(function (g) { g.dhikr = g.dhikr || {}; g.dhikr.skin = id; });
+    } else {
+      state.previewSkin = (state.previewSkin === id) ? null : id;
+    }
+    F.sfx("tap");
+    renderSkins();
+    syncSelHud();
+  }
+  $("bSkin").onclick = function () { renderSkins(); $("skinOv").hidden = false; };
+  $("bSkinClose").onclick = function () { $("skinOv").hidden = true; };
+  $("skinOv").addEventListener("click", function (e) { if (e.target === $("skinOv")) $("skinOv").hidden = true; });
 
   function setTheme(id) {
     if (THEMES.indexOf(id) < 0) return;
@@ -106,46 +321,72 @@
     renderUI();
   }
   function setPhrase(idx) {
-    state.phrase = clamp(idx, 0, 3);
+    state.phrase = clamp(idx, 0, MAX_PHRASE);
     F.upd(function (g) { g.dhikr = g.dhikr || {}; g.dhikr.phrase = state.phrase; });
     renderUI();
   }
   function resetRun() {
     hudOpen = true;
     state.step = 0; state.camZ = 0; state.hopT = 1; state.hopFrom = 0; state.hopTo = 0;
-    state.squash = 0; state.t0 = null; state.elapsed = 0; state.done = false;
-    parts = []; rings = [];
+    state.squash = 0; state.shake = 0; state.t0 = null; state.elapsed = 0; state.done = false;
+    parts = []; rings = []; trail = [];
     $("ovDone").hidden = true;
     renderUI();
+  }
+
+  function flushSteps() {
+    if (state.pendingSteps <= 0) return;
+    var add = state.pendingSteps;
+    state.pendingSteps = 0;
+    F.upd(function (g) {
+      g.dhikr = g.dhikr || { done: 0, bestSec: null, totalSteps: 0 };
+      g.dhikr.totalSteps = Number(g.dhikr.totalSteps || 0) + add;
+    });
   }
 
   /* ---------- stepping forward ---------- */
   function stepForward(source) {
     if (state.done) return;
+    if (state.step === 0 && state.previewSkin) {
+      // keep preview visible if user wants, or revert to unlocked skin on step 1
+      state.previewSkin = null;
+    }
     if (!state.t0) state.t0 = performance.now();
     state.hopFrom = state.step;
     state.step = Math.min(GOAL, state.step + 1);
     state.hopTo = state.step;
     state.hopT = 0;
+    state.shake = state.theme === "lava" && state.step < 68 ? 3.5 : 1.5;
     state.elapsed = (performance.now() - state.t0) / 1000;
+    state.pendingSteps++;
+    if (state.pendingSteps >= 5 || state.step >= GOAL) flushSteps();
 
     var btn = $("tapBtn"); btn.classList.add("pop"); setTimeout(function () { btn.classList.remove("pop"); }, 90);
     F.sfx(state.step === GOAL ? "clear" : "step");
 
-    // burst particles at landing spot
     var u = state.step / GOAL;
-    var pCol = state.theme === "ice" ? (u < 0.5 ? "#8be9ff" : "#ffe680") :
-               state.theme === "lava" ? (u < 0.5 ? "#ff944d" : "#70f0e8") :
-               (u < 0.5 ? "#e8f2ff" : "#ffd875");
+    var sk = activeSkin();
+    var pCol = u > 0.68 ? "#ffe680" : sk.trail;
     rings.push({ z: state.step, r: 0, life: 1, col: pCol });
-    for (var i = 0; i < (state.step % 10 === 0 ? 18 : 8); i++) {
-      var a = Math.random() * 6.28, spd = 30 + Math.random() * 75;
-      parts.push({ x: W * 0.5 + (Math.random() - 0.5) * 24, y: H * 0.67, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 45, life: 0.7 + Math.random() * 0.5, max: 1.2, sz: 2 + Math.random() * 3, col: i % 3 === 0 ? "#ffffff" : pCol });
+    var burstN = state.step % 10 === 0 ? 22 : 10;
+    for (var i = 0; i < burstN; i++) {
+      var a = Math.random() * 6.28, spd = 35 + Math.random() * 88;
+      parts.push({ x: W * 0.5 + (Math.random() - 0.5) * 28, y: H * 0.66, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 52, life: 0.7 + Math.random() * 0.55, max: 1.25, sz: 2 + Math.random() * 3.4, col: i % 3 === 0 ? "#ffffff" : i % 2 ? pCol : sk.accent });
     }
     $("pFill").style.width = state.step + "%";
     $("cntTxt").textContent = state.step + " / " + GOAL;
     if (state.step === 1) hudOpen = false;
     syncSelHud();
+
+    if (isCombo() && (state.step === 33 || state.step === 66)) {
+      phaseGlow = 1;
+      for (var pg = 0; pg < 40; pg++) {
+        var pa = Math.random() * 6.28, ps = 60 + Math.random() * 150;
+        parts.push({ x: W * 0.5, y: H * 0.6, vx: Math.cos(pa) * ps, vy: Math.sin(pa) * ps - 80, life: 1.2 + Math.random() * 0.6, max: 1.8, sz: 3 + Math.random() * 4, col: ["#ffe680", "#ffffff", "#7ef2c8"][pg % 3] });
+      }
+      rings.push({ z: state.step, r: 0, life: 1.4, col: "#ffe680" });
+    }
+    if (state.step > 1 || isCombo()) renderUI_phraseOnly();
 
     if (state.step >= GOAL) {
       state.done = true;
@@ -154,26 +395,27 @@
   }
 
   function completeRun() {
+    flushSteps();
     var sec = Math.max(1, Math.round(state.elapsed || 1));
     var totalDone = 1;
     F.upd(function (g) {
-      g.dhikr = g.dhikr || { done: 0, bestSec: null };
+      g.dhikr = g.dhikr || { done: 0, bestSec: null, totalSteps: 0 };
       g.dhikr.done = (g.dhikr.done || 0) + 1;
       if (!g.dhikr.bestSec || sec < g.dhikr.bestSec) g.dhikr.bestSec = sec;
       totalDone = g.dhikr.done;
     });
-    // celebration burst
-    for (var i = 0; i < 48; i++) {
-      var a = Math.random() * 6.28, spd = 60 + Math.random() * 140;
-      parts.push({ x: W * 0.5, y: H * 0.45, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 60, life: 1.4 + Math.random() * 0.8, max: 2.2, sz: 3 + Math.random() * 4, col: ["#ffe680", "#ffffff", "#7ef2c8", "#ff9ec4"][i % 4] });
+    for (var i = 0; i < 64; i++) {
+      var a = Math.random() * 6.28, spd = 70 + Math.random() * 170;
+      parts.push({ x: W * 0.5, y: H * 0.44, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 70, life: 1.4 + Math.random() * 0.9, max: 2.3, sz: 3 + Math.random() * 4.5, col: ["#ffe680", "#ffffff", "#7ef2c8", "#ff9ec4"][i % 4] });
     }
     setTimeout(function () {
-      var p = curPhrase(), thName = t("dkThemes")[THEMES.indexOf(state.theme)];
+      var themeOrder = ["ice", "lava", "rope"];
+      var p = curPhrase(), thName = t("dkThemes")[themeOrder.indexOf(state.theme)] || state.theme;
       $("dKick").textContent = t("dkTitle");
       $("dTitle").textContent = t("dkDoneTitle");
       $("dSub").textContent = t("dkDoneSub");
       $("dAr").textContent = p.ar;
-      $("dTr").textContent = p.tr + " · " + p.mean;
+      $("dTr").textContent = isCombo() ? ("📿 " + (COMBO_LABEL[F.lang] || COMBO_LABEL.en) + " · " + [1, 2, 3].map(function (i) { return t("dkPhrases")[i].tr.split(" (")[0]; }).join(" · ")) : p.tr + " · " + p.mean;
       $("dTimeL").textContent = t("dkTime");
       $("dTimeV").textContent = fmtTime(sec);
       $("dTotL").textContent = t("dkTotal");
@@ -189,42 +431,36 @@
   }
 
   var BRAND_NAME = "첫걸음 이슬람 · First Steps", BRAND_URL = "jaehan9192.github.io/first-steps-islam", lastPng = null;
-  /* ---------- share text + PNG card (NO Arabic baked into raster PNG) ---------- */
   function shareText() {
-    var p = curPhrase(), thName = t("dkThemes")[THEMES.indexOf(state.theme)];
+    var themeOrder = ["ice", "lava", "rope"];
+    var p = curPhrase(), thName = t("dkThemes")[themeOrder.indexOf(state.theme)] || state.theme;
     return t("dkShareTpl").replace("{phrase}", p.tr).replace("{time}", fmtTime(state.elapsed)).replace("{theme}", thName);
   }
   $("bCopy").onclick = function () {
     var txt = shareText();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).catch(function () {});
-    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(function () {});
     $("bCopy").textContent = t("dkCopied");
     setTimeout(function () { $("bCopy").textContent = t("dkCopy"); }, 1600);
   };
   $("bSave").onclick = function () {
     var c = document.createElement("canvas"); c.width = 720; c.height = 1280;
     var x = c.getContext("2d");
-    // paradise gradient card (no Arabic text inside image)
     var g = x.createLinearGradient(0, 0, 0, 1280);
     g.addColorStop(0, "#1d6fa3"); g.addColorStop(0.5, "#67c7e8"); g.addColorStop(0.75, "#ffe9a8"); g.addColorStop(1, "#2f8f5b");
     x.fillStyle = g; x.fillRect(0, 0, 720, 1280);
-    // draw current canvas scene into card center
     x.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, 720, 1280);
-    // subtle bottom plate
     x.fillStyle = "rgba(7, 22, 34, 0.78)";
     x.fillRect(48, 860, 624, 372);
     x.strokeStyle = "#f0c85a"; x.lineWidth = 3; x.strokeRect(48, 860, 624, 372);
     x.fillStyle = "#ffe680"; x.font = "900 62px system-ui, sans-serif"; x.textAlign = "center";
     x.fillText("100 / 100", 360, 945);
     x.fillStyle = "#ffffff"; x.font = "800 32px system-ui, sans-serif";
-    var trSafe = curPhrase().tr.replace(/[\u0600-\u06FF]/g, "").trim() || "Dhikr 100 Steps";
+    var trSafe = curPhrase().tr.replace(/[؀-ۿ]/g, "").trim() || "Dhikr 100 Steps";
     x.fillText(trSafe, 360, 1005);
     x.fillStyle = "#d9f5e8"; x.font = "700 24px system-ui, sans-serif";
     x.fillText(fmtTime(state.elapsed) + "  ·  First Steps", 360, 1065);
     x.fillStyle = "#f5dc88"; x.font = "700 22px system-ui, sans-serif";
     x.fillText("100 Steps of Dhikr", 360, 1122);
-    // subtle branded footer (no Arabic text baked into the PNG)
     x.strokeStyle = "rgba(245, 220, 136, 0.35)"; x.lineWidth = 1.5;
     x.beginPath(); x.moveTo(150, 1150); x.lineTo(570, 1150); x.stroke();
     x.fillStyle = "rgba(255,255,255,0.88)"; x.font = "800 21px system-ui, sans-serif";
@@ -241,12 +477,12 @@
     F.upd(function (g) { g.dhikr = g.dhikr || {}; g.dhikr.theme = next; });
     resetRun();
   };
-  $("bDoneExit").onclick = function () { F.exit(); };
+  $("bDoneExit").onclick = function () { flushSteps(); F.exit(); };
 
-  /* ---------- Mic Voice Mode (Web Audio RMS onset spike + 280ms cooldown) ---------- */
+  /* ---------- Mic Voice Mode ---------- */
   var mic = { on: false, stream: null, ac: null, an: null, buf: null, sensIdx: 1, lastTrigger: 0, prevRms: 0, level: 0, calibrating: false, calStart: 0, calSamples: [], noise: 0, th: 0 };
   var SENS_TH = [0.095, 0.055, 0.028];
-  var SENS_MULT = [3.2, 2.3, 1.7]; // low / normal / high sensitivity
+  var SENS_MULT = [3.2, 2.3, 1.7];
   function syncMicUI() {
     $("bMic").textContent = (mic.on ? "🎤 " + t("dkMic") + " ON" : "🎤 " + t("dkMic"));
     $("bMic").setAttribute("aria-pressed", String(mic.on));
@@ -275,7 +511,6 @@
       src.connect(mic.an);
       mic.buf = new Float32Array(mic.an.fftSize);
       mic.on = true; mic.prevRms = 0;
-      // auto ambient-noise calibration (~500ms) before listening for dhikr onsets
       mic.calibrating = true; mic.calStart = performance.now(); mic.calSamples = []; mic.noise = 0;
       $("micNote").textContent = t("dkMicCal"); $("micNote").hidden = false;
       syncMicUI();
@@ -298,14 +533,13 @@
       mic.calSamples.push(rms);
       if (now - mic.calStart >= 500) {
         var arr = mic.calSamples.slice().sort(function (a, b) { return a - b; });
-        mic.noise = arr[Math.floor(arr.length * 0.8)] || 0; // robust noise floor (80th percentile)
+        mic.noise = arr[Math.floor(arr.length * 0.8)] || 0;
         mic.calibrating = false;
         $("micNote").textContent = t("dkMicOn");
       }
       mic.prevRms = rms;
       return;
     }
-    // threshold = ambient floor × sensitivity margin, never below a small absolute floor
     var th = Math.max(SENS_TH[mic.sensIdx] * 0.45, mic.noise * SENS_MULT[mic.sensIdx] + 0.004);
     mic.th = th;
     if (rms > th && rms > mic.prevRms * 1.25 && (now - mic.lastTrigger) > 280) {
@@ -321,54 +555,82 @@
   $("tapBtn").addEventListener("click", function () { if (performance.now() - lastTapAt > 120) stepForward("tap"); });
   cv.addEventListener("pointerdown", function (e) { e.preventDefault(); stepForward("canvas"); });
   addEventListener("keydown", function (e) { if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); stepForward("key"); } });
-  $("bExit").onclick = function () { stopMic(); F.exit(); };
+  $("bExit").onclick = function () { flushSteps(); stopMic(); F.exit(); };
   $("bSfx").onclick = function () { F.setSfx(!F.sfxOn()); renderUI(); F.sfx("step"); };
   $("bSetup").onclick = function () { hudOpen = !hudOpen; syncSelHud(); };
 
   /* ---------- 2.5D Perspective Rendering ---------- */
   function proj(wx, wy, dz) {
-    var horizonY = H * 0.42;
-    var focal = W * 0.85;
-    var z = Math.max(0.35, dz + 2.1);
+    var horizonY = H * 0.41;
+    var focal = W * 0.86;
+    var z = Math.max(0.35, dz + 2.05);
     var s = focal / z;
-    return { x: W * 0.5 + wx * s, y: horizonY + (1.55 - wy) * s * 0.42, s: s };
+    return { x: W * 0.5 + wx * s, y: horizonY + (1.58 - wy) * s * 0.42, s: s };
   }
 
-  function drawMosqueHorizon(cx, hy, sc, u) {
-    if (sc < 4) return;
+  function drawPalmTree(x, y, sc, sway, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.strokeStyle = "#5c3b22"; ctx.lineWidth = Math.max(2.5, sc * 0.14); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(sway * sc * 0.25, -sc * 0.55, sway * sc * 0.35, -sc); ctx.stroke();
+    var tx = sway * sc * 0.35, ty = -sc;
+    for (var f = 0; f < 6; f++) {
+      var ang = -Math.PI + (f / 5) * Math.PI * 1.45 - 0.2 + sway * 0.15;
+      var len = sc * (0.48 + (f % 2) * 0.12);
+      ctx.strokeStyle = f % 2 === 0 ? "#248f52" : "#3ec272";
+      ctx.lineWidth = Math.max(2, sc * 0.09);
+      ctx.beginPath(); ctx.moveTo(tx, ty);
+      ctx.quadraticCurveTo(tx + Math.cos(ang) * len * 0.6, ty + Math.sin(ang) * len * 0.4 - sc * 0.12, tx + Math.cos(ang) * len, ty + Math.sin(ang) * len + sc * 0.18);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawMosqueHorizon(cx, hy, sc, pT) {
+    if (sc < 5) return;
     ctx.save();
     ctx.translate(cx, hy);
-    var glowR = sc * (1.2 + u * 0.8);
+    var glowR = sc * (1.35 + pT * 1.15);
     var gr = ctx.createRadialGradient(0, -sc * 0.45, 2, 0, -sc * 0.45, glowR);
-    gr.addColorStop(0, "rgba(255, 238, 165, " + (0.35 + u * 0.45) + ")");
+    gr.addColorStop(0, "rgba(255, 240, 170, " + (0.22 + pT * 0.65) + ")");
+    gr.addColorStop(0.55, "rgba(255, 206, 110, " + (0.08 + pT * 0.28) + ")");
     gr.addColorStop(1, "rgba(255, 238, 165, 0)");
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, -sc * 0.45, glowR, 0, 6.29); ctx.fill();
 
-    // Base sanctuary body (original geometric illustration, no Kaaba, no text)
-    var bw = sc * 1.15, bh = sc * 0.52;
-    ctx.fillStyle = mixHex("#3c4b68", "#fff5de", u);
+    // Original sanctuary silhouette (NO Kaaba, NO text)
+    var bw = sc * 1.25, bh = sc * 0.54;
+    ctx.fillStyle = mixHex("#2a1618", "#fff6e0", pT);
     ctx.fillRect(-bw / 2, -bh, bw, bh);
-    // Pointed arch doorway
-    ctx.fillStyle = mixHex("#1c2840", "#c58f2b", u);
-    ctx.beginPath(); ctx.moveTo(-sc * 0.14, 0); ctx.lineTo(-sc * 0.14, -sc * 0.24);
-    ctx.quadraticCurveTo(0, -sc * 0.36, sc * 0.14, -sc * 0.24); ctx.lineTo(sc * 0.14, 0); ctx.closePath(); ctx.fill();
+    // Warm turquoise decorative band
+    ctx.fillStyle = mixHex("#452222", "#1e9b85", pT);
+    ctx.fillRect(-bw / 2, -bh, bw, sc * 0.06);
+    // Central pointed arch doorway
+    ctx.fillStyle = mixHex("#180a0b", "#c98d28", pT);
+    ctx.beginPath(); ctx.moveTo(-sc * 0.15, 0); ctx.lineTo(-sc * 0.15, -sc * 0.25);
+    ctx.quadraticCurveTo(0, -sc * 0.39, sc * 0.15, -sc * 0.25); ctx.lineTo(sc * 0.15, 0); ctx.closePath(); ctx.fill();
     // Side arches
-    [-0.36, 0.36].forEach(function (ox) {
-      ctx.beginPath(); ctx.arc(ox * sc, -sc * 0.14, sc * 0.08, Math.PI, 0); ctx.lineTo(ox * sc + sc * 0.08, 0); ctx.lineTo(ox * sc - sc * 0.08, 0); ctx.closePath(); ctx.fill();
+    [-0.38, 0.38].forEach(function (ox) {
+      ctx.beginPath(); ctx.arc(ox * sc, -sc * 0.15, sc * 0.085, Math.PI, 0);
+      ctx.lineTo(ox * sc + sc * 0.085, 0); ctx.lineTo(ox * sc - sc * 0.085, 0); ctx.closePath(); ctx.fill();
     });
-    // Golden central dome
-    ctx.fillStyle = mixHex("#5a6c8e", "#f3c64f", u);
-    ctx.beginPath(); ctx.arc(0, -bh, sc * 0.36, Math.PI, 0); ctx.closePath(); ctx.fill();
-    // Dome finial
-    ctx.strokeStyle = mixHex("#8ea4c8", "#fff0a8", u); ctx.lineWidth = Math.max(1.5, sc * 0.03);
-    ctx.beginPath(); ctx.moveTo(0, -bh - sc * 0.36); ctx.lineTo(0, -bh - sc * 0.48); ctx.stroke();
+    // Side domes
+    [-0.42, 0.42].forEach(function (dx) {
+      ctx.fillStyle = mixHex("#3d2224", "#27a88e", pT);
+      ctx.beginPath(); ctx.arc(dx * sc, -bh, sc * 0.17, Math.PI, 0); ctx.closePath(); ctx.fill();
+    });
+    // Grand golden central dome
+    ctx.fillStyle = mixHex("#5a2d24", "#f5c749", pT);
+    ctx.beginPath(); ctx.arc(0, -bh, sc * 0.38, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = mixHex("#ff8b52", "#fff6bd", pT); ctx.lineWidth = Math.max(1.5, sc * 0.032);
+    ctx.beginPath(); ctx.moveTo(0, -bh - sc * 0.38); ctx.lineTo(0, -bh - sc * 0.52); ctx.stroke();
     // Twin slender minarets
-    [-0.68, 0.68].forEach(function (mx) {
-      var mw = sc * 0.11, mh = sc * 0.96;
-      ctx.fillStyle = mixHex("#344460", "#fbf0d4", u);
+    [-0.72, 0.72].forEach(function (mx) {
+      var mw = sc * 0.11, mh = sc * 1.02;
+      ctx.fillStyle = mixHex("#2a1618", "#fdf2d6", pT);
       ctx.fillRect(mx * sc - mw / 2, -mh, mw, mh);
-      ctx.fillStyle = mixHex("#5a6c8e", "#f3c64f", u);
-      ctx.beginPath(); ctx.arc(mx * sc, -mh, mw * 0.6, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = mixHex("#5a2d24", "#f5c749", pT);
+      ctx.beginPath(); ctx.arc(mx * sc, -mh, mw * 0.65, Math.PI, 0); ctx.fill();
     });
     ctx.restore();
   }
@@ -376,355 +638,456 @@
   function drawSunbeams(hy, k, now) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    var ox = W * 0.5, oy = hy * 0.5;
-    for (var i = 0; i < 9; i++) {
-      var ang = Math.PI * 0.5 + (i - 4) * 0.2 + Math.sin(now * 0.0004 + i) * 0.03;
-      var spread = 0.045 + (i % 2) * 0.02;
-      var len = H * 1.1;
+    var ox = W * 0.5, oy = hy * 0.48;
+    for (var i = 0; i < 11; i++) {
+      var ang = Math.PI * 0.5 + (i - 5) * 0.18 + Math.sin(now * 0.0005 + i) * 0.035;
+      var spread = 0.042 + (i % 2) * 0.022;
+      var len = H * 1.15;
       var bg = ctx.createLinearGradient(ox, oy, ox + Math.cos(ang) * len, oy + Math.sin(ang) * len);
-      bg.addColorStop(0, "rgba(255, 226, 140, " + (0.30 * k) + ")");
-      bg.addColorStop(1, "rgba(255, 226, 140, 0)");
+      bg.addColorStop(0, "rgba(255, 232, 148, " + (0.34 * k) + ")");
+      bg.addColorStop(1, "rgba(255, 232, 148, 0)");
       ctx.fillStyle = bg;
       ctx.beginPath(); ctx.moveTo(ox, oy);
       ctx.lineTo(ox + Math.cos(ang - spread) * len, oy + Math.sin(ang - spread) * len);
       ctx.lineTo(ox + Math.cos(ang + spread) * len, oy + Math.sin(ang + spread) * len);
       ctx.closePath(); ctx.fill();
     }
-    // warm golden wash over the lower world
-    var wg = ctx.createLinearGradient(0, hy, 0, H);
-    wg.addColorStop(0, "rgba(255, 214, 120, " + (0.16 * k) + ")");
-    wg.addColorStop(1, "rgba(255, 190, 90, " + (0.05 * k) + ")");
-    ctx.fillStyle = wg; ctx.fillRect(0, hy, W, H - hy);
     ctx.restore();
   }
 
   function drawSkyAndVista(u, now) {
-    var hy = H * 0.42;
     var th = state.theme;
-    var topC, midC, botC;
-    if (th === "ice") {
-      topC = mixHex("#060b20", "#2f8fe0", u);
-      midC = mixHex("#10264a", "#8adfff", u);
-      botC = mixHex("#183b64", "#fff0be", u);
-    } else if (th === "lava") {
-      topC = mixHex("#160508", "#238ad8", smooth((u - 0.25) / 0.75));
-      midC = mixHex("#4d1314", "#7be0ff", smooth((u - 0.2) / 0.8));
-      botC = mixHex("#a82c12", "#e8ffd6", smooth((u - 0.3) / 0.7));
+    var hy = H * 0.41;
+    // Keep step 0..64 deeply dark & intense; dramatic transformation 65..100!
+    var pT = smooth((u - 0.60) / 0.40);
+    var earlyGlow = smooth((u - 0.42) / 0.35);
+    var climax = smooth((state.step - 78) / 22);
+
+    // 1. Sky gradient
+    var skyTop, skyMid, skyHor;
+    if (th === "lava") {
+      skyTop = mixHex("#080205", "#1b78b8", pT);
+      skyMid = mixHex("#2c0508", "#58c4e8", pT);
+      skyHor = mixHex("#8f1a0a", "#ffefb8", pT);
+    } else if (th === "ice") {
+      skyTop = mixHex("#030714", "#1b78b8", pT);
+      skyMid = mixHex("#0b1c3b", "#64c9eb", pT);
+      skyHor = mixHex("#1a3f6b", "#fff0be", pT);
     } else {
-      topC = mixHex("#080e1d", "#f08a43", u);
-      midC = mixHex("#1a253b", "#ffd27a", u);
-      botC = mixHex("#2f3c54", "#fff5d1", u);
+      skyTop = mixHex("#02030a", "#1c6cb0", pT);
+      skyMid = mixHex("#0b0f22", "#5ec0e5", pT);
+      skyHor = mixHex("#21294a", "#ffeeb8", pT);
     }
-    var sg = ctx.createLinearGradient(0, 0, 0, hy + 40);
-    sg.addColorStop(0, topC); sg.addColorStop(0.62, midC); sg.addColorStop(1, botC);
-    ctx.fillStyle = sg; ctx.fillRect(0, 0, W, hy + 40);
+    var sg = ctx.createLinearGradient(0, 0, 0, hy + 20);
+    sg.addColorStop(0, skyTop); sg.addColorStop(0.55, skyMid); sg.addColorStop(1, skyHor);
+    ctx.fillStyle = sg; ctx.fillRect(0, 0, W, hy + 24);
 
-    // Stars (fade out as world brightens)
-    if (u < 0.75) {
-      ctx.fillStyle = "rgba(255,255,255," + (0.85 * (1 - u / 0.75)) + ")";
-      for (var s = 0; s < 48; s++) {
-        var sx = ((s * 97 + 13) % 100) / 100 * W;
-        var sy = ((s * 53 + 7) % 100) / 100 * (hy * 0.85);
-        var tw = 0.7 + 0.5 * Math.sin(now * 0.003 + s);
-        ctx.fillRect(sx, sy, tw * 2, tw * 2);
-      }
+    // Volcanic pulsing horizon hellfire glow (lava, step 0..65)
+    if (th === "lava" && pT < 0.95) {
+      var pulse = 0.78 + Math.sin(now * 0.004) * 0.22;
+      var hg = ctx.createRadialGradient(W * 0.5, hy + 6, 8, W * 0.5, hy + 6, W * 0.85);
+      hg.addColorStop(0, "rgba(255, 110, 25, " + ((1 - pT) * 0.55 * pulse) + ")");
+      hg.addColorStop(0.5, "rgba(180, 24, 12, " + ((1 - pT) * 0.32 * pulse) + ")");
+      hg.addColorStop(1, "rgba(40, 4, 6, 0)");
+      ctx.fillStyle = hg; ctx.fillRect(0, hy - 180, W, 220);
     }
 
-    // Theme 1: Aurora ribbons at early steps
-    if (th === "ice" && u < 0.65) {
-      ctx.save(); ctx.globalAlpha = (1 - u / 0.65) * 0.55;
-      for (var a = 0; a < 2; a++) {
-        var ag = ctx.createLinearGradient(0, hy * 0.15, W, hy * 0.6);
-        ag.addColorStop(0, "rgba(40,255,190,0)"); ag.addColorStop(0.5, a ? "rgba(95,180,255,.7)" : "rgba(60,255,180,.75)"); ag.addColorStop(1, "rgba(40,255,190,0)");
-        ctx.fillStyle = ag;
-        ctx.beginPath(); ctx.moveTo(0, hy * 0.45);
-        for (var x = 0; x <= W; x += 24) {
-          var y = hy * (0.24 + a * 0.1) + Math.sin(x * 0.015 + now * 0.001 + a * 2) * 18;
-          ctx.lineTo(x, y);
+    // Ice aurora ribbons when dark
+    if (th === "ice" && pT < 0.8) {
+      ctx.save();
+      ctx.globalAlpha = (1 - pT) * 0.35;
+      for (var ar = 0; ar < 3; ar++) {
+        ctx.strokeStyle = ar === 1 ? "#68f0d4" : "#5ac8ff";
+        ctx.lineWidth = 14 - ar * 3;
+        ctx.beginPath();
+        for (var ax = 0; ax <= W; ax += 28) {
+          var ay = hy * 0.35 + ar * 26 + Math.sin(ax * 0.018 + now * 0.001 + ar) * 18;
+          if (ax === 0) ctx.moveTo(ax, ay); else ctx.lineTo(ax, ay);
         }
-        ctx.lineTo(W, hy * 0.55); ctx.lineTo(0, hy * 0.55); ctx.closePath(); ctx.fill();
+        ctx.stroke();
       }
       ctx.restore();
     }
 
-    // Rising sun as world brightens
-    if (u > 0.25) {
-      var su = smooth((u - 0.25) / 0.75);
-      var sunY = lerp(hy + 20, hy * 0.52, su);
-      var sunR = lerp(16, 38, su);
-      var rg = ctx.createRadialGradient(W * 0.5, sunY, 4, W * 0.5, sunY, sunR * 3.2);
-      rg.addColorStop(0, "rgba(255,248,200," + (0.9 * su) + ")");
-      rg.addColorStop(0.4, "rgba(255,220,130," + (0.35 * su) + ")");
-      rg.addColorStop(1, "rgba(255,220,130,0)");
-      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(W * 0.5, sunY, sunR * 3.2, 0, 6.29); ctx.fill();
-      ctx.fillStyle = "rgba(255,252,224," + su + ")"; ctx.beginPath(); ctx.arc(W * 0.5, sunY, sunR * 0.55, 0, 6.29); ctx.fill();
-    }
-
-    // Lower world ground / chasm fill
-    var g1, g2;
-    if (th === "ice") {
-      g1 = mixHex("#0b1a34", "#3fa35b", u); g2 = mixHex("#071024", "#246e3c", u);
-    } else if (th === "lava") {
-      var lu = smooth((u - 0.42) / 0.58);
-      g1 = mixHex("#8f1e0a", "#1ea8c9", lu); g2 = mixHex("#d94a14", "#1b7899", lu);
-    } else {
-      g1 = mixHex("#0c1322", "#3a8c4e", u); g2 = mixHex("#060a14", "#246134", u);
-    }
-    var gg = ctx.createLinearGradient(0, hy, 0, H);
-    gg.addColorStop(0, g1); gg.addColorStop(1, g2);
-    ctx.fillStyle = gg; ctx.fillRect(0, hy, W, H - hy);
-
-    // Lava glowing magma veins OR turquoise river shimmer (Theme 2)
-    if (th === "lava") {
-      var lu2 = smooth((u - 0.42) / 0.58);
-      ctx.strokeStyle = lu2 < 0.5 ? "rgba(255, 190, 60, " + (0.55 * (1 - lu2 * 2)) + ")" : "rgba(210, 255, 255, " + (0.45 * (lu2 - 0.5) * 2) + ")";
-      ctx.lineWidth = 3;
-      for (var v = 0; v < 5; v++) {
-        var vy = hy + 30 + v * 95 + ((now * 0.03 + v * 40) % 70);
-        ctx.beginPath(); ctx.moveTo(0, vy);
-        ctx.bezierCurveTo(W * 0.3, vy - 18, W * 0.7, vy + 18, W, vy - 6);
-        ctx.stroke();
-      }
-    }
-
-    // Side cliffs / lush hills
-    var hillC1 = th === "ice" ? mixHex("#1a3558", "#2d8a4b", u) : th === "lava" ? mixHex("#291012", "#2f8e4a", smooth((u - 0.35) / 0.65)) : mixHex("#131d2e", "#2d7c43", u);
-    var hillC2 = th === "ice" ? mixHex("#244c78", "#48b663", u) : th === "lava" ? mixHex("#3d1618", "#4bb864", smooth((u - 0.35) / 0.65)) : mixHex("#1b283e", "#52b862", u);
-    // Left cliff/hill
-    ctx.fillStyle = hillC1;
-    ctx.beginPath(); ctx.moveTo(0, hy + 20); ctx.lineTo(0, hy - 55);
-    ctx.quadraticCurveTo(W * 0.18, hy - 35 + u * 16, W * 0.35, hy + 4);
-    ctx.lineTo(W * 0.22, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
-    // Right cliff/hill
-    ctx.fillStyle = hillC2;
-    ctx.beginPath(); ctx.moveTo(W, hy + 20); ctx.lineTo(W, hy - 60);
-    ctx.quadraticCurveTo(W * 0.82, hy - 32 + u * 16, W * 0.65, hy + 4);
-    ctx.lineTo(W * 0.78, H); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
-
-    // Theme 2 waterfalls when morphed (u > 0.5)
-    if (th === "lava" && u > 0.45) {
-      var wu = smooth((u - 0.45) / 0.55);
-      ctx.fillStyle = "rgba(220, 250, 255, " + (0.78 * wu) + ")";
-      [0.14, 0.84].forEach(function (fx, idx) {
-        var wx = W * fx, ww = 16 + idx * 4;
-        ctx.fillRect(wx - ww / 2, hy - 14, ww, H * 0.38);
-        ctx.fillStyle = "rgba(255,255,255," + (0.5 * wu) + ")";
-        for (var k = 0; k < 5; k++) {
-          var fy = hy - 10 + ((now * 0.12 + k * 48) % (H * 0.36));
-          ctx.fillRect(wx - ww * 0.3, fy, ww * 0.6, 12);
-        }
-        ctx.fillStyle = "rgba(220, 250, 255, " + (0.78 * wu) + ")";
-      });
-    }
-
-    // Theme 3 misty fog bands early, blossoming trees late
-    if (th === "rope") {
-      if (u < 0.7) {
-        ctx.fillStyle = "rgba(185, 205, 230, " + (0.14 * (1 - u / 0.7)) + ")";
-        for (var fg = 0; fg < 4; fg++) {
-          var fx2 = ((now * 0.015 * (fg % 2 ? 1 : -1) + fg * 120) % (W + 160)) - 80;
-          ctx.beginPath(); ctx.ellipse(fx2, hy + 45 + fg * 55, 130, 22, 0, 0, 6.29); ctx.fill();
-        }
-      }
-      if (u > 0.45) {
-        var tu = smooth((u - 0.45) / 0.55);
-        [[0.12, hy + 28], [0.88, hy + 34], [0.08, hy + 130], [0.92, hy + 140]].forEach(function (tr) {
-          ctx.fillStyle = "rgba(95, 62, 40, " + tu + ")";
-          ctx.fillRect(W * tr[0] - 4, tr[1], 8, 36);
-          ctx.fillStyle = "rgba(255, 196, 218, " + tu + ")";
-          ctx.beginPath(); ctx.arc(W * tr[0], tr[1] - 6, 22, 0, 6.29); ctx.fill();
-          ctx.fillStyle = "rgba(255, 230, 240, " + (tu * 0.85) + ")";
-          ctx.beginPath(); ctx.arc(W * tr[0] - 8, tr[1] - 12, 12, 0, 6.29); ctx.fill();
-        });
-      }
-    }
-
-    // Horizon landmark: Golden-domed mosque (especially prominent in Ice theme and at 100/100)
-    var mScale = lerp(24, th === "ice" ? 115 : 88, smooth(u));
-    var climax = smooth((state.step - 80) / 20); // 0 at step 80 → 1 at step 100
-    if (climax > 0) drawSunbeams(hy, climax, now);
-    mScale *= 1 + climax * 0.14;
-    if (climax > 0) {
-      // grander golden halo behind the mosque in the final stretch
-      var hx = W * 0.5, hyy = hy - mScale * 0.3, hr = mScale * (1.6 + climax * 1.1);
-      var hg = ctx.createRadialGradient(hx, hyy, mScale * 0.3, hx, hyy, hr);
-      hg.addColorStop(0, "rgba(255, 236, 160, " + (0.55 * climax) + ")");
-      hg.addColorStop(0.5, "rgba(255, 206, 110, " + (0.22 * climax) + ")");
-      hg.addColorStop(1, "rgba(255, 206, 110, 0)");
-      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hyy, hr, 0, 6.29); ctx.fill();
-    }
-    drawMosqueHorizon(W * 0.5, hy + 8, mScale, u);
-
-    // Wildflowers along meadow edges when u > 0.45
-    if (u > 0.45) {
-      var flu = smooth((u - 0.45) / 0.55);
-      var flN = 28 + Math.round(climax * 34); // denser wildflowers in the 80→100 climax
-      for (var fl = 0; fl < flN; fl++) {
-        var side = fl % 2 === 0 ? 0.04 + ((fl * 17) % 18) / 100 : 0.78 + ((fl * 19) % 18) / 100;
-        var fy2 = hy + 35 + ((fl * 43) % Math.floor(H - hy - 60));
-        if (fl >= 28) { side = fl % 2 === 0 ? 0.02 + ((fl * 23) % 24) / 100 : 0.74 + ((fl * 29) % 24) / 100; }
-        ctx.fillStyle = ["#fff3a1", "#ff9ec4", "#ffffff", "#a8f5ff"][fl % 4];
-        ctx.globalAlpha = flu * 0.9;
-        ctx.beginPath(); ctx.arc(W * side, fy2, 2.5 + (fl % 3), 0, 6.29); ctx.fill();
+    // Stars when dark (ice & rope)
+    if (th !== "lava" && pT < 0.75) {
+      ctx.fillStyle = "#ffffff";
+      for (var st = 0; st < 36; st++) {
+        var sx = ((st * 97) % 100) / 100 * W;
+        var sy = ((st * 53) % 100) / 100 * (hy - 18);
+        var tw = 0.35 + 0.65 * Math.abs(Math.sin(now * 0.002 + st));
+        ctx.globalAlpha = (1 - pT / 0.75) * tw * 0.85;
+        ctx.beginPath(); ctx.arc(sx, sy, st % 4 === 0 ? 1.8 : 1.1, 0, 6.29); ctx.fill();
       }
       ctx.globalAlpha = 1;
     }
+
+    // 2. Parallax Jagged Abyss Cliffs / Mountains -> Lush Emerald Terraced Hills
+    var par = (state.camZ * 8) % 120;
+    // Far peaks
+    ctx.fillStyle = th === "lava" ? mixHex("#1a0507", "#2d7b5f", pT) : mixHex("#0e182e", "#2d7b5f", pT);
+    ctx.beginPath(); ctx.moveTo(0, hy + 10);
+    var farPts = [
+      [0, -45], [0.1, -92], [0.2, -55], [0.31, -118], [0.42, -32], [0.5, -18],
+      [0.58, -32], [0.69, -114], [0.8, -58], [0.9, -98], [1, -46]
+    ];
+    for (var fp = 0; fp < farPts.length; fp++) {
+      var hScale = lerp(1.0, 0.55, pT);
+      ctx.lineTo(farPts[fp][0] * W, hy + farPts[fp][1] * hScale);
+    }
+    ctx.lineTo(W, hy + 10); ctx.closePath(); ctx.fill();
+
+    // Near dramatic flanking volcanic/obsidian spires (left & right canyons framing the path)
+    if (pT < 0.96) {
+      ctx.save();
+      ctx.globalAlpha = 1 - pT * 0.95;
+      var spireCol = th === "lava" ? "#120305" : th === "ice" ? "#091529" : "#070914";
+      var rimCol = th === "lava" ? "#ff5b1c" : th === "ice" ? "#5ddcff" : "#5670b8";
+      // Left spire wall
+      ctx.fillStyle = spireCol;
+      ctx.beginPath(); ctx.moveTo(0, hy + 60); ctx.lineTo(0, hy - 140);
+      ctx.lineTo(W * 0.11, hy - 86); ctx.lineTo(W * 0.19, hy - 122);
+      ctx.lineTo(W * 0.27, hy - 35); ctx.lineTo(W * 0.16, hy + 95); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = rimCol; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(W * 0.11, hy - 86); ctx.lineTo(W * 0.19, hy - 122); ctx.lineTo(W * 0.27, hy - 35); ctx.stroke();
+      // Right spire wall
+      ctx.beginPath(); ctx.moveTo(W, hy + 60); ctx.lineTo(W, hy - 145);
+      ctx.lineTo(W * 0.89, hy - 82); ctx.lineTo(W * 0.81, hy - 126);
+      ctx.lineTo(W * 0.73, hy - 34); ctx.lineTo(W * 0.84, hy + 95); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(W * 0.89, hy - 82); ctx.lineTo(W * 0.81, hy - 126); ctx.lineTo(W * 0.73, hy - 34); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. Abyssal Floor / Magma River -> Emerald Paradise Oasis Stream & Meadows
+    var flTop, flMid, flBot;
+    if (th === "lava") {
+      flTop = mixHex("#b82208", "#3ad1b8", pT);
+      flMid = mixHex("#5c0d07", "#1e9b78", pT);
+      flBot = mixHex("#1f0405", "#196e4b", pT);
+    } else if (th === "ice") {
+      flTop = mixHex("#123966", "#3fd4b0", pT);
+      flMid = mixHex("#091e3a", "#269967", pT);
+      flBot = mixHex("#050f20", "#1a6944", pT);
+    } else {
+      flTop = mixHex("#131a34", "#3ed0b2", pT);
+      flMid = mixHex("#070b18", "#279968", pT);
+      flBot = mixHex("#03040a", "#196a46", pT);
+    }
+    var fg = ctx.createLinearGradient(0, hy, 0, H);
+    fg.addColorStop(0, flTop); fg.addColorStop(0.45, flMid); fg.addColorStop(1, flBot);
+    ctx.fillStyle = fg; ctx.fillRect(0, hy, W, H - hy);
+
+    // Lava theme: glowing molten magma veins, bubbling lava pools & heat shimmer (step 0..70)
+    if (th === "lava" && pT < 0.92) {
+      var la = 1 - pT;
+      ctx.save();
+      // Glowing molten river veins converging to horizon
+      for (var rv = -2; rv <= 2; rv++) {
+        var xBot = W * (0.5 + rv * 0.24) + Math.sin(now * 0.002 + rv) * 18;
+        var xTop = W * (0.5 + rv * 0.05);
+        var lg = ctx.createLinearGradient(xTop, hy, xBot, H);
+        lg.addColorStop(0, "rgba(255, 220, 90, " + (0.55 * la) + ")");
+        lg.addColorStop(0.5, "rgba(255, 90, 20, " + (0.42 * la) + ")");
+        lg.addColorStop(1, "rgba(255, 45, 10, " + (0.28 * la) + ")");
+        ctx.strokeStyle = lg;
+        ctx.lineWidth = rv === 0 ? 18 : 10;
+        ctx.beginPath(); ctx.moveTo(xTop, hy + 2);
+        ctx.quadraticCurveTo(lerp(xTop, xBot, 0.5) + Math.sin(now * 0.003 + rv * 2) * 26, lerp(hy, H, 0.5), xBot, H);
+        ctx.stroke();
+      }
+      // Bubbling magma ripples
+      lavaBubbles.forEach(function (b) {
+        var tCycle = ((now * 0.001 * b.spd + b.ph) % 1);
+        var bx = b.x * W;
+        var by = hy + (b.y - 0.45) * (H - hy) * 1.65;
+        var br = b.r * (0.4 + tCycle * 1.1);
+        ctx.strokeStyle = "rgba(255, 198, 70, " + ((1 - tCycle) * 0.65 * la) + ")";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(bx, by, br * 1.6, br * 0.55, 0, 0, 6.29); ctx.stroke();
+      });
+      // Heat shimmer horizontal distortion bands near horizon
+      for (var hs = 0; hs < 4; hs++) {
+        var hsy = hy + 14 + hs * 22 + Math.sin(now * 0.005 + hs) * 4;
+        ctx.fillStyle = "rgba(255, 150, 50, " + (0.07 * la) + ")";
+        ctx.fillRect(0, hsy, W, 6);
+      }
+      ctx.restore();
+    }
+
+    // Paradise lush emerald banks, sparkling crystal stream & swaying date palms (step 60..100)
+    if (pT > 0.05) {
+      ctx.save();
+      // Green meadows flanking the crystal stream
+      ctx.fillStyle = "rgba(38, 158, 92, " + (pT * 0.92) + ")";
+      ctx.beginPath(); ctx.moveTo(0, hy + 10); ctx.lineTo(W * 0.34, hy + 10); ctx.lineTo(W * 0.16, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(W, hy + 10); ctx.lineTo(W * 0.66, hy + 10); ctx.lineTo(W * 0.84, H); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+      // Water shimmer sparkles in center stream
+      ctx.fillStyle = "rgba(255, 255, 255, " + (pT * 0.55) + ")";
+      for (var ws = 0; ws < 14; ws++) {
+        var wsy = hy + 18 + ((ws * 39 + now * 0.025) % (H - hy - 30));
+        var wsw = 12 + (wsy - hy) * 0.09;
+        var wsx = W * 0.5 + Math.sin(ws * 2.1 + now * 0.002) * (wsw * 0.55);
+        ctx.fillRect(wsx - wsw * 0.3, wsy, wsw * 0.6, 2);
+      }
+      // Swaying oasis date palms along both banks
+      var sway = Math.sin(now * 0.0018) * 0.35;
+      [[0.12, hy + 46, 36], [0.88, hy + 50, 38], [0.06, hy + 145, 56], [0.94, hy + 150, 58], [0.16, hy + 230, 48], [0.84, hy + 235, 48]].forEach(function (pl, idx) {
+        drawPalmTree(W * pl[0], pl[1], pl[2] * (0.5 + pT * 0.5), sway * (idx % 2 ? -1 : 1), pT);
+      });
+      // Wildflowers blooming along meadow banks
+      var flN = 28 + Math.round(climax * 36);
+      for (var fl = 0; fl < flN; fl++) {
+        var side = fl % 2 === 0 ? 0.03 + ((fl * 17) % 19) / 100 : 0.78 + ((fl * 19) % 19) / 100;
+        var fy2 = hy + 28 + ((fl * 41) % Math.floor(H - hy - 48));
+        ctx.fillStyle = ["#fff3a1", "#ff9ec4", "#ffffff", "#a8f5ff"][fl % 4];
+        ctx.globalAlpha = pT * 0.92;
+        ctx.beginPath(); ctx.arc(W * side, fy2, 2.2 + (fl % 3), 0, 6.29); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Sunbeams & grand sunlit golden-domed mosque on the horizon
+    if (climax > 0) drawSunbeams(hy, climax, now);
+    var mScale = lerp(22, 118, Math.max(earlyGlow * 0.35, pT));
+    mScale *= 1 + climax * 0.16;
+    drawMosqueHorizon(W * 0.5, hy + 8, mScale, pT);
   }
 
-  function drawPath(u) {
+  function drawPath(u, now) {
     var th = state.theme;
+    var pT = smooth((u - 0.60) / 0.40);
     var first = Math.max(0, Math.floor(state.camZ) - 1);
     var last = Math.min(GOAL, first + 18);
 
     if (th === "rope") {
-      // Glowing white tightrope receding to horizon
       var pNear = proj(0, 0, -0.5), pFar = proj(0, 0, 18);
       ctx.save();
-      ctx.strokeStyle = mixHex("#d6eaff", "#fff5c2", u);
-      ctx.shadowColor = mixHex("#9bd4ff", "#ffe380", u); ctx.shadowBlur = 14;
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = mixHex("#b4d5ff", "#fff3b0", pT);
+      ctx.shadowColor = mixHex("#66a8ff", "#ffe380", pT); ctx.shadowBlur = 16;
+      ctx.lineWidth = 4.5;
       ctx.beginPath(); ctx.moveTo(pNear.x, pNear.y); ctx.lineTo(pFar.x, pFar.y); ctx.stroke();
       ctx.restore();
-      // Step-marker glowing beads along the rope
       for (var i = last; i >= first; i--) {
         var dz = i - state.camZ; if (dz < -0.6) continue;
         var pt = proj(0, 0, dz);
-        var rad = clamp(pt.s * 0.055, 2, 10);
-        ctx.fillStyle = i <= state.step ? "#ffe680" : "rgba(255,255,255,.78)";
+        var rad = clamp(pt.s * 0.058, 2, 11);
+        ctx.fillStyle = i <= state.step ? "#ffe680" : "rgba(255,255,255,.8)";
         ctx.beginPath(); ctx.arc(pt.x, pt.y, rad, 0, 6.29); ctx.fill();
       }
       return;
     }
 
-    // Floating platforms (Ice & Lava themes) drawn back-to-front
     for (var k = last; k >= first; k--) {
       var dz2 = k - state.camZ; if (dz2 < -0.6) continue;
       var sway = Math.sin(k * 0.55) * 0.22;
       var pt2 = proj(sway, 0, dz2);
-      var pw = clamp(pt2.s * 0.34, 14, 145);
-      var ph = clamp(pt2.s * 0.09, 4, 34);
+      var pw = clamp(pt2.s * 0.36, 14, 152);
+      var ph = clamp(pt2.s * 0.095, 4, 36);
       var doneStep = k <= state.step;
-      var topCol = th === "ice" ? mixHex("#7ae2ff", "#9df0a0", u) : mixHex("#452725", "#65e6d8", smooth((u - 0.4) / 0.6));
-      var rimCol = doneStep ? "#ffe680" : (th === "ice" ? mixHex("#c7f6ff", "#f5dc88", u) : mixHex("#ff6f2c", "#d8fff8", smooth((u - 0.4) / 0.6)));
-      var sideCol = th === "ice" ? mixHex("#204d78", "#2d7a47", u) : mixHex("#241112", "#1e6e7a", smooth((u - 0.4) / 0.6));
+
+      var topCol = th === "lava" ? mixHex("#291518", "#f7f1dd", pT) : mixHex("#67d6ff", "#e8f9e4", pT);
+      var rimCol = doneStep ? "#ffe680" : (th === "lava" ? mixHex("#ff681f", "#f0c85a", pT) : mixHex("#c7f6ff", "#f5dc88", pT));
+      var sideCol = th === "lava" ? mixHex("#14080a", "#1f8a6e", pT) : mixHex("#1b426b", "#2a8058", pT);
 
       ctx.save();
+      // Fiery underglow for lava stones before paradise
+      if (th === "lava" && pT < 0.7 && dz2 < 7) {
+        ctx.fillStyle = "rgba(255, 80, 15, " + ((1 - pT) * 0.28) + ")";
+        ctx.beginPath(); ctx.ellipse(pt2.x, pt2.y + ph * 0.55, pw * 0.62, ph * 0.65, 0, 0, 6.29); ctx.fill();
+      }
       ctx.fillStyle = sideCol;
-      ctx.beginPath(); ctx.ellipse(pt2.x, pt2.y + ph * 0.35, pw * 0.5, ph * 0.52, 0, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(pt2.x, pt2.y + ph * 0.36, pw * 0.5, ph * 0.54, 0, 0, 6.29); ctx.fill();
       ctx.fillStyle = topCol;
       ctx.beginPath(); ctx.ellipse(pt2.x, pt2.y, pw * 0.5, ph * 0.46, 0, 0, 6.29); ctx.fill();
-      ctx.strokeStyle = rimCol; ctx.lineWidth = Math.max(1.2, ph * 0.12);
+
+      // Cracked molten lava veins on basalt stones (lava theme when dark)
+      if (th === "lava" && pT < 0.65 && pw > 30) {
+        ctx.strokeStyle = "rgba(255, 118, 32, " + ((1 - pT) * (0.65 + 0.35 * Math.sin(now * 0.005 + k))) + ")";
+        ctx.lineWidth = Math.max(1, ph * 0.09);
+        ctx.beginPath();
+        ctx.moveTo(pt2.x - pw * 0.28, pt2.y - ph * 0.12);
+        ctx.lineTo(pt2.x - pw * 0.04, pt2.y + ph * 0.08);
+        ctx.lineTo(pt2.x + pw * 0.26, pt2.y - ph * 0.06);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = rimCol; ctx.lineWidth = Math.max(1.4, ph * 0.13);
       ctx.beginPath(); ctx.ellipse(pt2.x, pt2.y, pw * 0.48, ph * 0.42, 0, 0, 6.29); ctx.stroke();
       ctx.restore();
     }
   }
 
-  function drawStickman(u) {
-    // Interpolate stickman position along the hop
+  /* ---------- Faceless Stylized Cloaked Runner with 6 Distinct Skins ---------- */
+  function drawRunner(u, now) {
+    var sk = activeSkin();
     var ht = clamp(state.hopT, 0, 1);
     var curZ = lerp(state.hopFrom, state.hopTo, ht);
-    var arcY = Math.sin(ht * Math.PI) * 0.92;
+    var arcY = Math.sin(ht * Math.PI) * 0.96;
     var sway = state.theme === "rope" ? 0 : Math.sin(curZ * 0.55) * 0.22;
     var pt = proj(sway, arcY, curZ - state.camZ);
     var gPt = proj(sway, 0, curZ - state.camZ);
-    var sc = clamp(pt.s * 0.28, 22, 68);
+    var sc = clamp(pt.s * 0.30, 24, 72);
+
+    // Record jump trail when hopping
+    if (ht < 0.98) {
+      trail.push({ x: pt.x + (Math.random() - 0.5) * 8, y: pt.y - sc * 0.45, life: 0.45, max: 0.45, col: sk.trail, sz: 3 + Math.random() * 4, skin: sk.id });
+    }
 
     // Ground shadow
-    ctx.fillStyle = "rgba(0,0,0,0.28)";
-    ctx.beginPath(); ctx.ellipse(gPt.x, gPt.y, sc * (0.34 - arcY * 0.12), sc * 0.11, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,0.34)";
+    ctx.beginPath(); ctx.ellipse(gPt.x, gPt.y, sc * (0.36 - arcY * 0.12), sc * 0.12, 0, 0, 6.29); ctx.fill();
 
-    // Squash & stretch
     var sx = 1 + state.squash * 0.22 - (arcY > 0.1 ? 0.08 : 0);
     var sy = 1 - state.squash * 0.18 + (arcY > 0.1 ? 0.1 : 0);
+    var wind = Math.sin(now * 0.008) * 0.08 + (arcY > 0.05 ? 0.16 : 0);
 
     ctx.save();
     ctx.translate(pt.x, pt.y);
     ctx.scale(sx, sy);
 
-    // Soft glowing aura around the faceless white stickman
-    var aura = ctx.createRadialGradient(0, -sc * 0.55, 2, 0, -sc * 0.55, sc * 0.9);
-    aura.addColorStop(0, "rgba(255, 250, 215, " + (0.28 + u * 0.25) + ")");
-    aura.addColorStop(1, "rgba(255, 250, 215, 0)");
-    ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(0, -sc * 0.55, sc * 0.9, 0, 6.29); ctx.fill();
+    // Skin-specific aura glow
+    var auraR = sc * (sk.id === "master" ? 1.25 : 0.98);
+    var aura = ctx.createRadialGradient(0, -sc * 0.56, 2, 0, -sc * 0.56, auraR);
+    aura.addColorStop(0, "rgba(" + sk.aura + ", " + (0.42 + u * 0.25) + ")");
+    aura.addColorStop(1, "rgba(" + sk.aura + ", 0)");
+    ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(0, -sc * 0.56, auraR, 0, 6.29); ctx.fill();
+
+    // Skin special back effects (dawn sunbeam rings / master radiant wings)
+    if (sk.id === "dawn") {
+      ctx.strokeStyle = "rgba(255, 214, 150, 0.55)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, -sc * 0.62, sc * (0.48 + Math.sin(now * 0.006) * 0.06), 0, 6.29); ctx.stroke();
+    } else if (sk.id === "master") {
+      ctx.fillStyle = "rgba(255, 240, 160, 0.34)";
+      [-1, 1].forEach(function (dir) {
+        ctx.beginPath();
+        ctx.moveTo(0, -sc * 0.64);
+        ctx.quadraticCurveTo(dir * sc * 0.68, -sc * (0.98 + wind), dir * sc * 0.82, -sc * 0.42);
+        ctx.quadraticCurveTo(dir * sc * 0.38, -sc * 0.42, 0, -sc * 0.48);
+        ctx.closePath(); ctx.fill();
+      });
+    }
 
     var swing = Math.sin(ht * Math.PI) * 0.7;
-    ctx.strokeStyle = "#ffffff"; ctx.fillStyle = "#ffffff";
-    ctx.lineCap = "round"; ctx.lineJoin = "round";
-    ctx.shadowColor = "rgba(255, 244, 195, 0.85)"; ctx.shadowBlur = 10;
-
     // Legs
-    ctx.lineWidth = Math.max(3, sc * 0.1);
+    ctx.strokeStyle = sk.trim; ctx.lineCap = "round"; ctx.lineWidth = Math.max(3, sc * 0.09);
     ctx.beginPath();
-    ctx.moveTo(0, -sc * 0.36); ctx.lineTo(-sc * (0.16 + swing * 0.14), -sc * (0.04 + swing * 0.12));
-    ctx.moveTo(0, -sc * 0.36); ctx.lineTo(sc * (0.16 + swing * 0.14), -sc * (0.04 - swing * 0.04));
+    ctx.moveTo(-sc * 0.07, -sc * 0.28); ctx.lineTo(-sc * (0.14 + swing * 0.12), -sc * (0.04 + swing * 0.10));
+    ctx.moveTo(sc * 0.07, -sc * 0.28); ctx.lineTo(sc * (0.14 + swing * 0.12), -sc * (0.04 - swing * 0.03));
     ctx.stroke();
 
-    // Torso
-    ctx.lineWidth = Math.max(3.5, sc * 0.12);
-    ctx.beginPath(); ctx.moveTo(0, -sc * 0.36); ctx.lineTo(0, -sc * 0.74); ctx.stroke();
-
-    // Arms (raised joyfully on hop)
-    ctx.lineWidth = Math.max(2.6, sc * 0.085);
+    // Flowing cloak silhouette (clean stylized robe/cape, rim-lit in volcanic abyss)
+    ctx.fillStyle = sk.cloak;
+    ctx.shadowColor = state.theme === "lava" && u < 0.65 ? "rgba(255, 110, 35, 0.85)" : "rgba(" + sk.aura + ", 0.85)";
+    ctx.shadowBlur = 12;
     ctx.beginPath();
-    ctx.moveTo(0, -sc * 0.66); ctx.lineTo(-sc * 0.26, -sc * (0.48 + swing * 0.28));
-    ctx.moveTo(0, -sc * 0.66); ctx.lineTo(sc * 0.26, -sc * (0.48 + swing * 0.28));
+    ctx.moveTo(0, -sc * 0.78);
+    ctx.quadraticCurveTo(-sc * (0.34 + wind * 0.5), -sc * 0.46, -sc * (0.30 + wind * 0.7), -sc * 0.12);
+    ctx.quadraticCurveTo(0, -sc * 0.06, sc * (0.30 + wind * 0.4), -sc * 0.12);
+    ctx.quadraticCurveTo(sc * (0.34 + wind * 0.2), -sc * 0.46, 0, -sc * 0.78);
+    ctx.closePath(); ctx.fill();
+
+    // Cloak trim hem
+    ctx.strokeStyle = sk.trim; ctx.lineWidth = Math.max(2, sc * 0.055);
+    ctx.beginPath();
+    ctx.moveTo(-sc * (0.28 + wind * 0.65), -sc * 0.15);
+    ctx.quadraticCurveTo(0, -sc * 0.09, sc * (0.28 + wind * 0.35), -sc * 0.15);
     ctx.stroke();
 
-    // Faceless white head (pure white circle, NO facial features)
-    ctx.beginPath(); ctx.arc(0, -sc * 0.9, sc * 0.15, 0, 6.29); ctx.fill();
+    // Raised arms
+    ctx.strokeStyle = sk.hood; ctx.lineWidth = Math.max(2.6, sc * 0.075);
+    ctx.beginPath();
+    ctx.moveTo(-sc * 0.1, -sc * 0.64); ctx.lineTo(-sc * 0.30, -sc * (0.46 + swing * 0.28));
+    ctx.moveTo(sc * 0.1, -sc * 0.64); ctx.lineTo(sc * 0.30, -sc * (0.46 + swing * 0.28));
+    ctx.stroke();
+
+    // Faceless hooded head silhouette (pure smooth shape, ZERO facial features)
+    ctx.fillStyle = sk.hood;
+    ctx.beginPath(); ctx.arc(0, -sc * 0.88, sc * 0.16, 0, 6.29); ctx.fill();
+    // Subtle turban/hood crown accent
+    ctx.strokeStyle = sk.trim; ctx.lineWidth = Math.max(1.8, sc * 0.045);
+    ctx.beginPath(); ctx.arc(0, -sc * 0.89, sc * 0.165, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+
+    // Skin orbiting props: Desert Lantern floating lantern / Emerald floating leaves / Starlight stars
+    if (sk.id === "lantern") {
+      var lx = sc * 0.44 + Math.cos(now * 0.004) * sc * 0.06;
+      var ly = -sc * 0.66 + Math.sin(now * 0.005) * sc * 0.08;
+      var lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, sc * 0.32);
+      lg.addColorStop(0, "rgba(255, 240, 150, 0.95)");
+      lg.addColorStop(1, "rgba(255, 160, 40, 0)");
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly, sc * 0.32, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#fff5b8"; ctx.beginPath(); ctx.arc(lx, ly, sc * 0.075, 0, 6.29); ctx.fill();
+    } else if (sk.id === "emerald") {
+      for (var lf = 0; lf < 3; lf++) {
+        var la = now * 0.003 + lf * 2.1;
+        var lfx = Math.cos(la) * sc * 0.44, lfy = -sc * 0.56 + Math.sin(la * 1.4) * sc * 0.18;
+        ctx.fillStyle = "#7af5c4";
+        ctx.beginPath(); ctx.ellipse(lfx, lfy, sc * 0.08, sc * 0.04, la, 0, 6.29); ctx.fill();
+      }
+    } else if (sk.id === "starlight") {
+      for (var ss = 0; ss < 3; ss++) {
+        var sa = now * 0.0035 + ss * 2.09;
+        var ssx = Math.cos(sa) * sc * 0.46, ssy = -sc * 0.60 + Math.sin(sa) * sc * 0.16;
+        ctx.fillStyle = "#e6f5ff";
+        ctx.beginPath(); ctx.arc(ssx, ssy, sc * 0.045, 0, 6.29); ctx.fill();
+      }
+    }
     ctx.restore();
   }
 
   function drawAtmosphere(u, dt, now) {
-    // Snowflakes / embers / golden motes
+    var pT = smooth((u - 0.60) / 0.40);
+    var cl = smooth((state.step - 78) / 22);
+
+    // Rising embers (lava) / blizzard snow (ice) / golden light motes (paradise)
     snow.forEach(function (p) {
-      var up = state.theme === "lava" && u < 0.5;
-      p.y += (up ? -p.vy : p.vy) * dt;
-      p.x += (p.vx + Math.sin(now * 0.001 + p.ph) * 0.015) * dt;
-      if (p.y > 1) p.y = 0; if (p.y < 0) p.y = 1;
-      if (p.x > 1) p.x = 0; if (p.x < 0) p.x = 1;
-      ctx.fillStyle = state.theme === "lava" && u < 0.5 ? "rgba(255,155,70,.75)" : (u > 0.55 ? "rgba(255,244,180,.7)" : "rgba(225,245,255,.6)");
-      ctx.beginPath(); ctx.arc(p.x * W, p.y * H, p.s * 1.4, 0, 6.29); ctx.fill();
+      var up = (state.theme === "lava" && pT < 0.7) || pT > 0.5;
+      p.y += (up ? -p.vy : p.vy) * dt * (state.theme === "lava" && pT < 0.6 ? 1.55 : 1);
+      p.x += (p.vx + Math.sin(now * 0.0018 + p.ph) * 0.025) * dt;
+      if (p.y > 1.04) p.y = -0.04;
+      if (p.y < -0.04) p.y = 1.04;
+      if (p.x > 1.04) p.x = -0.04;
+      if (p.x < -0.04) p.x = 1.04;
+
+      var col = pT > 0.5 ? "#ffe888" : (state.theme === "lava" ? (p.hot > 0.4 ? "#ff8828" : "#ffdf6e") : "#d9f3ff");
+      ctx.fillStyle = col;
+      ctx.globalAlpha = state.theme === "lava" && pT < 0.6 ? 0.88 : 0.65;
+      ctx.beginPath(); ctx.arc(p.x * W, p.y * H, p.s * (state.theme === "lava" && pT < 0.6 ? 1.25 : 1), 0, 6.29); ctx.fill();
     });
-    // Floating light motes in the 80→100 climax
-    var cl = smooth((state.step - 80) / 20);
-    if (cl > 0) {
-      ctx.save(); ctx.globalCompositeOperation = "lighter";
-      for (var mi = 0; mi < 26; mi++) {
-        var mxp = ((mi * 37 + 11) % 100) / 100 * W + Math.sin(now * 0.0009 + mi) * 14;
-        var myp = H - (((now * (0.018 + (mi % 5) * 0.006) + mi * 97) % (H * 0.75)));
-        var mr = 1.6 + (mi % 4) * 0.9;
-        var mg2 = ctx.createRadialGradient(mxp, myp, 0, mxp, myp, mr * 3);
-        mg2.addColorStop(0, "rgba(255, 244, 190, " + (0.85 * cl) + ")");
-        mg2.addColorStop(1, "rgba(255, 220, 130, 0)");
-        ctx.fillStyle = mg2; ctx.beginPath(); ctx.arc(mxp, myp, mr * 3, 0, 6.29); ctx.fill();
-      }
-      ctx.restore();
-    }
-    // Butterflies when lush (u > 0.55)
-    if (u > 0.55) {
-      var bu = smooth((u - 0.55) / 0.45);
+    ctx.globalAlpha = 1;
+
+    // Skin jump trail
+    trail = trail.filter(function (tr) {
+      tr.life -= dt; if (tr.life <= 0) return false;
+      ctx.fillStyle = tr.col;
+      ctx.globalAlpha = (tr.life / tr.max) * 0.78;
+      ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.sz * (tr.life / tr.max), 0, 6.29); ctx.fill();
+      ctx.globalAlpha = 1; return true;
+    });
+
+    // Butterflies in paradise
+    if (pT > 0.15) {
       var bfList = cl > 0 ? butterflies.concat(extraButterflies) : butterflies;
       bfList.forEach(function (bf) {
         bf.x += bf.spd * dt; if (bf.x > 1.05) bf.x = -0.05;
         var bx = bf.x * W, by = bf.y * H + Math.sin(now * 0.004 + bf.ph) * 16;
         var wing = 3 + Math.abs(Math.sin(now * 0.018 + bf.ph)) * 5;
-        ctx.fillStyle = bf.col; ctx.globalAlpha = bu * 0.9;
+        ctx.fillStyle = bf.col; ctx.globalAlpha = pT * 0.92;
         ctx.beginPath(); ctx.ellipse(bx - wing * 0.6, by, wing, 3.5, -0.3, 0, 6.29); ctx.fill();
         ctx.beginPath(); ctx.ellipse(bx + wing * 0.6, by, wing, 3.5, 0.3, 0, 6.29); ctx.fill();
       });
       ctx.globalAlpha = 1;
     }
+
     // Landing rings
     rings = rings.filter(function (r) {
-      r.life -= dt * 1.8; r.r += dt * 1.6;
+      r.life -= dt * 1.8; r.r += dt * 1.7;
       if (r.life <= 0) return false;
       var sway = state.theme === "rope" ? 0 : Math.sin(r.z * 0.55) * 0.22;
       var pt = proj(sway, 0, r.z - state.camZ);
-      ctx.strokeStyle = r.col; ctx.globalAlpha = clamp(r.life, 0, 1); ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.ellipse(pt.x, pt.y, r.r * 38, r.r * 13, 0, 0, 6.29); ctx.stroke();
+      ctx.strokeStyle = r.col; ctx.globalAlpha = clamp(r.life, 0, 1); ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.ellipse(pt.x, pt.y, r.r * 40, r.r * 14, 0, 0, 6.29); ctx.stroke();
       ctx.globalAlpha = 1; return true;
     });
+
     // Burst particles
     parts = parts.filter(function (p) {
       p.life -= dt; if (p.life <= 0) return false;
@@ -733,6 +1096,14 @@
       ctx.beginPath(); ctx.arc(p.x, p.y, p.sz, 0, 6.29); ctx.fill();
       ctx.globalAlpha = 1; return true;
     });
+
+    // Dramatic dark vignette in inferno phase (steps 0..60)
+    if (pT < 0.7) {
+      var vg = ctx.createRadialGradient(W * 0.5, H * 0.52, W * 0.25, W * 0.5, H * 0.52, W * 0.88);
+      vg.addColorStop(0, "rgba(0,0,0,0)");
+      vg.addColorStop(1, "rgba(12, 2, 4, " + ((1 - pT) * 0.42) + ")");
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    }
   }
 
   /* ---------- main loop ---------- */
@@ -745,15 +1116,27 @@
       if (state.hopT >= 1) state.squash = 1;
     }
     if (state.squash > 0) state.squash = Math.max(0, state.squash - dt * 5);
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 18);
     var targetCam = Math.max(0, state.step - 1.15);
     state.camZ += (targetCam - state.camZ) * Math.min(1, dt * 6);
     pollMic(now);
 
+    ctx.save();
+    if (state.shake > 0.2) ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
     var u = clamp(state.step / GOAL, 0, 1);
     drawSkyAndVista(u, now);
-    drawPath(u);
-    drawStickman(u);
+    drawPath(u, now);
+    drawRunner(u, now);
     drawAtmosphere(u, dt, now);
+    if (phaseGlow > 0) {
+      phaseGlow = Math.max(0, phaseGlow - dt * 0.55);
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      var gg = ctx.createRadialGradient(W * 0.5, H * 0.6, 4, W * 0.5, H * 0.6, W * 0.9);
+      gg.addColorStop(0, "rgba(255, 232, 150, " + (0.55 * phaseGlow) + ")");
+      gg.addColorStop(1, "rgba(255, 210, 110, 0)");
+      ctx.fillStyle = gg; ctx.fillRect(0, 0, W, H); ctx.restore();
+    }
+    ctx.restore();
     requestAnimationFrame(loop);
   }
 
@@ -762,11 +1145,14 @@
 
   /* test/debug hooks */
   window.__DK = {
-    state: function () { return Object.assign({}, state, { micOn: mic.on, hudOpen: hudOpen, selVisible: !$("selBox").hidden, calibrating: mic.calibrating, noise: mic.noise, threshold: mic.th }); },
+    state: function () { return Object.assign({}, state, { micOn: mic.on, hudOpen: hudOpen, selVisible: !$("selBox").hidden, calibrating: mic.calibrating, noise: mic.noise, threshold: mic.th, skinsCount: SKINS.length }); },
     png: function () { return lastPng; },
     step: stepForward,
     setTheme: setTheme,
     setPhrase: setPhrase,
+    setSkin: function (id) { if (SKINS.some(function (s) { return s.id === id; })) { state.skin = id; state.previewSkin = null; renderUI(); } },
+    openSkins: function () { renderSkins(); $("skinOv").hidden = false; },
+    closeSkins: function () { $("skinOv").hidden = true; },
     setStep: function (n) { state.step = clamp(n, 0, GOAL); hudOpen = state.step === 0; state.camZ = Math.max(0, state.step - 1.15); state.hopFrom = state.hopTo = state.step; state.hopT = 1; renderUI(); if (state.step >= GOAL && !state.done) { state.done = true; completeRun(); } },
     reset: resetRun
   };

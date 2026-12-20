@@ -3,50 +3,79 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#081426">
+<meta name="theme-color" content="#09040c">
 <title>100 Steps of Dhikr · First Steps</title>
 <link rel="icon" type="image/png" href="../../favicon-32.png">
 <link rel="stylesheet" href="../../fonts/fonts-i18n.css">
 <link rel="stylesheet" href="../shared/fsg.css">
 <style>
-  html,body{height:100%;margin:0;overflow:hidden;background:#070d1e;color:#fff}
-  #app{position:relative;width:100%;max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:#070d1e}
+  html,body{height:100%;margin:0;overflow:hidden;background:#07030a;color:#fff}
+  #app{position:relative;width:100%;max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:#07030a}
   #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
   .hud-top{position:relative;z-index:5;padding:calc(env(safe-area-inset-top) + 6px) 10px 0;display:flex;flex-direction:column;gap:6px;pointer-events:none}
   .hud-top>*{pointer-events:auto}
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:6px}
   .top-right{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
   #bSetup{border-color:rgba(245,220,136,.55);color:#ffe9a8}
+  #bSkin{border-color:rgba(255,216,120,.55);background:rgba(48,22,12,.68);color:#ffe8a3}
   .selbox{display:flex;flex-direction:column;gap:5px}
   .selbox[hidden]{display:none}
-  .tbtn{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(8,18,34,.62);backdrop-filter:blur(6px);color:#fff;font:inherit;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;min-height:32px;cursor:pointer}
+  .tbtn{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(12,10,22,.66);backdrop-filter:blur(6px);color:#fff;font:inherit;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;min-height:32px;cursor:pointer;white-space:nowrap}
   .tbtn:active{transform:scale(.96)}
   .pills{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;overflow:visible;padding:1px 0;max-width:100%}
   .pills::-webkit-scrollbar{display:none}
-  .pill{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(8,18,34,.56);color:rgba(255,255,255,.82);font:inherit;font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px;white-space:nowrap;cursor:pointer;max-width:100%;line-height:1.25}
+  .pill{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(12,10,22,.62);color:rgba(255,255,255,.85);font:inherit;font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px;white-space:nowrap;cursor:pointer;max-width:100%;line-height:1.25}
   @media (max-width:370px){.pill{font-size:10.5px;padding:5px 8px}}
   .pill[aria-pressed="true"]{background:linear-gradient(180deg,#f5dc88,#c99d3b);color:#1a1304;border-color:#f8e6a2}
-  .edu{background:rgba(7,16,32,.66);backdrop-filter:blur(8px);border:1px solid rgba(244,214,125,.35);border-radius:16px;padding:8px 12px 9px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+  .edu{background:rgba(10,12,24,.68);backdrop-filter:blur(8px);border:1px solid rgba(244,214,125,.35);border-radius:16px;padding:8px 12px 9px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
   .hook{font-size:11px;font-weight:700;color:#f5dc88;letter-spacing:-.01em;line-height:1.35}
-  .ar-line{font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif;font-size:24px;font-weight:700;line-height:1.55;color:#fff;margin-top:2px;text-shadow:0 2px 10px rgba(244,214,125,.35)}
+  .ar-line{font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif;font-size:24px;font-weight:700;line-height:1.55;color:#fff;margin-top:2px;text-shadow:0 2px 12px rgba(244,214,125,.4)}
   .tr-line{font-size:12px;font-weight:800;color:#fff6dc;line-height:1.3}
   .mn-line{font-size:11px;color:rgba(255,255,255,.78);margin-top:1px;line-height:1.3}
   .prog-row{display:flex;align-items:center;gap:8px;margin-top:6px}
   .pbar{flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;border:1px solid rgba(245,220,136,.35)}
-  .pbar>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#f0b93b,#ffe680);border-radius:999px;transition:width .18s ease-out;box-shadow:0 0 10px rgba(255,224,110,.7)}
+  .pbar>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ff6a2b,#f0b93b,#ffe680);border-radius:999px;transition:width .18s ease-out;box-shadow:0 0 10px rgba(255,224,110,.7)}
   .cnt{font-size:15px;font-weight:900;color:#ffe680;font-variant-numeric:tabular-nums;min-width:66px;text-align:end;direction:ltr}
+  .combo-pill{border-color:rgba(126,242,200,.5)}
+  .hook.combo{color:#9ff5d8}
+  .preview-pill{align-self:center;background:rgba(26,16,44,.88);border:1px solid rgba(255,216,120,.55);color:#ffe8a3;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  .preview-pill[hidden]{display:none}
   .spacer{flex:1;pointer-events:none}
   .dock{position:relative;z-index:5;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;gap:7px;pointer-events:none}
   .dock>*{pointer-events:auto}
   .mic-row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
-  .mbtn{appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(8,18,34,.68);backdrop-filter:blur(6px);color:#fff;font:inherit;font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;min-height:34px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+  .mbtn{appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(12,12,24,.72);backdrop-filter:blur(6px);color:#fff;font:inherit;font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;min-height:34px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
   .mbtn[aria-pressed="true"]{background:#167a59;border-color:#7ce8c2;color:#fff}
   .meter{width:68px;height:8px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;display:inline-block;vertical-align:middle}
   .meter>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#6ce8b8,#ffe680);transition:width .06s linear}
-  .mic-note{font-size:11px;font-weight:700;color:#ffe9a8;background:rgba(8,18,34,.72);padding:4px 10px;border-radius:10px;text-align:center}
+  .mic-note{font-size:11px;font-weight:700;color:#ffe9a8;background:rgba(12,12,24,.78);padding:4px 10px;border-radius:10px;text-align:center}
   #tapBtn{appearance:none;border:0;width:100%;min-height:58px;border-radius:20px;font:inherit;font-size:17px;font-weight:900;color:#1b1304;
-    background:linear-gradient(180deg,#fae294,#d8a83e);box-shadow:0 5px 0 #8d6718,0 10px 24px rgba(0,0,0,.38);cursor:pointer;transition:transform .06s,box-shadow .06s}
+    background:linear-gradient(180deg,#fae294,#d8a83e);box-shadow:0 5px 0 #8d6718,0 10px 24px rgba(0,0,0,.42);cursor:pointer;transition:transform .06s,box-shadow .06s}
   #tapBtn:active,#tapBtn.pop{transform:translateY(3px);box-shadow:0 2px 0 #8d6718,0 4px 12px rgba(0,0,0,.3)}
+
+  /* Skins modal / bottom sheet */
+  .skin-ov{position:fixed;inset:0;z-index:20;background:rgba(5,4,12,.72);backdrop-filter:blur(5px);display:flex;align-items:flex-end;justify-content:center;padding:10px}
+  .skin-ov[hidden]{display:none}
+  .skin-sheet{width:100%;max-width:460px;max-height:82dvh;overflow-y:auto;background:linear-gradient(180deg,#161326,#0e0d1a);border:1px solid rgba(245,220,136,.35);border-radius:22px;padding:14px 14px 16px;box-shadow:0 16px 40px rgba(0,0,0,.55);color:#fff}
+  .skin-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+  .skin-hd h2{font-size:16px;font-weight:900;color:#ffe680;margin:0}
+  .skin-sub{font-size:11.5px;color:rgba(255,255,255,.75);margin:0 0 10px;line-height:1.4}
+  .skin-close{appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;cursor:pointer}
+  .skin-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .skin-card{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.14);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;text-align:start;transition:border-color .15s,background .15s}
+  .skin-card.equipped{border-color:#f5dc88;background:rgba(245,220,136,.12)}
+  .skin-card.previewing{border-color:#7ce8c2;background:rgba(124,232,194,.1)}
+  .skin-top{display:flex;align-items:center;gap:8px}
+  .skin-swatch{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;border:1.5px solid rgba(255,255,255,.35);box-shadow:0 0 14px rgba(255,255,255,.18)}
+  .skin-name{font-size:12.5px;font-weight:900;color:#fff;line-height:1.25}
+  .skin-tag{font-size:10.5px;font-weight:700;color:#f5dc88}
+  .skin-req{font-size:10.5px;color:rgba(255,255,255,.72);line-height:1.35;min-height:28px}
+  .skin-bar{height:5px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+  .skin-bar>i{display:block;height:100%;background:linear-gradient(90deg,#f0b93b,#7ce8c2);border-radius:999px}
+  .skin-btn{appearance:none;border:0;width:100%;padding:7px 8px;border-radius:10px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
+  .skin-btn.act{background:linear-gradient(180deg,#f5dc88,#c99d3b);color:#1a1304}
+  .skin-btn.prev{background:rgba(124,232,194,.2);color:#b8ffea;border:1px solid rgba(124,232,194,.45)}
+
   /* completion overlay */
   .done-ar{font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif;font-size:28px;font-weight:700;color:#0b3d30;margin:4px 0 2px}
   .done-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
@@ -69,6 +98,7 @@
     <div class="topbar">
       <button class="tbtn" id="bExit" type="button"></button>
       <div class="top-right">
+        <button class="tbtn" id="bSkin" type="button"></button>
         <button class="tbtn" id="bSetup" type="button" hidden aria-expanded="false"></button>
         <button class="tbtn" id="bSfx" type="button"></button>
       </div>
@@ -87,6 +117,7 @@
         <div class="cnt" id="cntTxt">0 / 100</div>
       </div>
     </div>
+    <div class="preview-pill" id="previewPill" hidden></div>
   </div>
   <div class="spacer"></div>
   <div class="dock">
@@ -97,6 +128,17 @@
     </div>
     <div class="mic-note" id="micNote" hidden></div>
     <button id="tapBtn" type="button"></button>
+  </div>
+</div>
+
+<div class="skin-ov" id="skinOv" hidden role="dialog" aria-modal="true">
+  <div class="skin-sheet">
+    <div class="skin-hd">
+      <h2 id="skinTitle"></h2>
+      <button class="skin-close" id="bSkinClose" type="button"></button>
+    </div>
+    <p class="skin-sub" id="skinSub"></p>
+    <div class="skin-grid" id="skinGrid"></div>
   </div>
 </div>
 
