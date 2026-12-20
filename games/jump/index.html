@@ -3,44 +3,128 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0b3d30">
-<title>Oasis Trail · First Steps</title>
+<meta name="theme-color" content="#081426">
+<title>100 Steps of Dhikr · First Steps</title>
 <link rel="icon" type="image/png" href="../../favicon-32.png">
 <link rel="stylesheet" href="../../fonts/fonts-i18n.css">
 <link rel="stylesheet" href="../shared/fsg.css">
 <style>
-  body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:#08261f}
-  #bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top) + 6px) 10px 6px;color:#fff}
-  #bar .ttl{font-weight:900;font-size:15px;color:#e4c878;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #bar .grp{display:flex;gap:6px}
-  #wrap{position:relative;flex:0 0 auto;display:flex;justify-content:center;background:#000}
-  canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
-  #pad{flex:1 1 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px calc(env(safe-area-inset-bottom) + 14px);
-    background:radial-gradient(120% 90% at 50% 0%,#12493a,#08261f);touch-action:none;min-height:150px}
-  #dpad{position:relative;display:flex;width:184px;height:96px;border-radius:48px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 2px rgba(228,200,120,.25);touch-action:none}
-  #dpad .k{flex:1;display:flex;align-items:center;justify-content:center;color:#e4c878;font-size:34px;font-weight:900;border-radius:48px;transition:background .06s}
-  #dpad .k.on{background:rgba(228,200,120,.22)}
-  #jbtn{width:104px;height:104px;border-radius:50%;border:0;font:inherit;font-weight:900;font-size:16px;color:#1d1505;
-    background:radial-gradient(circle at 40% 35%,#f4dc8f,#c6a04a 70%);box-shadow:0 6px 0 #8f6f28,0 10px 18px rgba(0,0,0,.35);touch-action:none}
-  #jbtn.on{transform:translateY(4px);box-shadow:0 2px 0 #8f6f28,0 4px 10px rgba(0,0,0,.35)}
-  .stg{display:grid;gap:8px;margin-top:10px}
-  .stg button{appearance:none;font:inherit;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(20,92,69,.25);background:#fff;font-weight:800;font-size:14px;color:#142823;min-height:46px}
-  .stg button[disabled]{opacity:.45}
-  .stg button[aria-pressed="true"]{border-color:#c6a04a;background:#fbf3dd}
-  .stars{color:#c6a04a;letter-spacing:1px;direction:ltr}
+  html,body{height:100%;margin:0;overflow:hidden;background:#070d1e;color:#fff}
+  #app{position:relative;width:100%;max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:#070d1e}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+  .hud-top{position:relative;z-index:5;padding:calc(env(safe-area-inset-top) + 6px) 10px 0;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+  .hud-top>*{pointer-events:auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .top-right{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
+  #bSetup{border-color:rgba(245,220,136,.55);color:#ffe9a8}
+  .selbox{display:flex;flex-direction:column;gap:5px}
+  .selbox[hidden]{display:none}
+  .tbtn{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(8,18,34,.62);backdrop-filter:blur(6px);color:#fff;font:inherit;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;min-height:32px;cursor:pointer}
+  .tbtn:active{transform:scale(.96)}
+  .pills{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;overflow:visible;padding:1px 0;max-width:100%}
+  .pills::-webkit-scrollbar{display:none}
+  .pill{appearance:none;border:1px solid rgba(255,255,255,.18);background:rgba(8,18,34,.56);color:rgba(255,255,255,.82);font:inherit;font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px;white-space:nowrap;cursor:pointer;max-width:100%;line-height:1.25}
+  @media (max-width:370px){.pill{font-size:10.5px;padding:5px 8px}}
+  .pill[aria-pressed="true"]{background:linear-gradient(180deg,#f5dc88,#c99d3b);color:#1a1304;border-color:#f8e6a2}
+  .edu{background:rgba(7,16,32,.66);backdrop-filter:blur(8px);border:1px solid rgba(244,214,125,.35);border-radius:16px;padding:8px 12px 9px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+  .hook{font-size:11px;font-weight:700;color:#f5dc88;letter-spacing:-.01em;line-height:1.35}
+  .ar-line{font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif;font-size:24px;font-weight:700;line-height:1.55;color:#fff;margin-top:2px;text-shadow:0 2px 10px rgba(244,214,125,.35)}
+  .tr-line{font-size:12px;font-weight:800;color:#fff6dc;line-height:1.3}
+  .mn-line{font-size:11px;color:rgba(255,255,255,.78);margin-top:1px;line-height:1.3}
+  .prog-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+  .pbar{flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;border:1px solid rgba(245,220,136,.35)}
+  .pbar>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#f0b93b,#ffe680);border-radius:999px;transition:width .18s ease-out;box-shadow:0 0 10px rgba(255,224,110,.7)}
+  .cnt{font-size:15px;font-weight:900;color:#ffe680;font-variant-numeric:tabular-nums;min-width:66px;text-align:end;direction:ltr}
+  .spacer{flex:1;pointer-events:none}
+  .dock{position:relative;z-index:5;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;gap:7px;pointer-events:none}
+  .dock>*{pointer-events:auto}
+  .mic-row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+  .mbtn{appearance:none;border:1px solid rgba(255,255,255,.22);background:rgba(8,18,34,.68);backdrop-filter:blur(6px);color:#fff;font:inherit;font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;min-height:34px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+  .mbtn[aria-pressed="true"]{background:#167a59;border-color:#7ce8c2;color:#fff}
+  .meter{width:68px;height:8px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;display:inline-block;vertical-align:middle}
+  .meter>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#6ce8b8,#ffe680);transition:width .06s linear}
+  .mic-note{font-size:11px;font-weight:700;color:#ffe9a8;background:rgba(8,18,34,.72);padding:4px 10px;border-radius:10px;text-align:center}
+  #tapBtn{appearance:none;border:0;width:100%;min-height:58px;border-radius:20px;font:inherit;font-size:17px;font-weight:900;color:#1b1304;
+    background:linear-gradient(180deg,#fae294,#d8a83e);box-shadow:0 5px 0 #8d6718,0 10px 24px rgba(0,0,0,.38);cursor:pointer;transition:transform .06s,box-shadow .06s}
+  #tapBtn:active,#tapBtn.pop{transform:translateY(3px);box-shadow:0 2px 0 #8d6718,0 4px 12px rgba(0,0,0,.3)}
+  /* completion overlay */
+  .done-ar{font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif;font-size:28px;font-weight:700;color:#0b3d30;margin:4px 0 2px}
+  .done-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .done-stat{background:#f3ecdc;border-radius:12px;padding:8px;text-align:center}
+  .done-stat small{display:block;font-size:11px;color:#5a6d66;font-weight:700}
+  .done-stat b{font-size:16px;color:#0b3d30}
+  .done-brand{margin-top:10px;padding-top:8px;border-top:1px solid rgba(20,92,69,.16);text-align:center;line-height:1.35;direction:ltr}
+  .done-brand b{display:block;font-size:11.5px;font-weight:800;color:#3b6b58;letter-spacing:.01em}
+  .done-brand span{display:block;font-size:10.5px;font-weight:700;color:#6b8478}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .btn-row .fsg-btn{margin-top:0;font-size:13px;padding:10px 8px;min-height:44px}
+  html[data-lang="ur"] .hook,html[data-lang="ur"] .tr-line,html[data-lang="ur"] .mn-line{line-height:1.85}
+  html[data-lang="ar"] .ar-line{font-size:26px}
 </style>
 </head>
 <body>
-<div id="bar"><button class="fsg-ib" id="bExit" type="button"></button><span class="ttl" id="ttl"></span><span class="grp"><button class="fsg-ib" id="bSfx" type="button"></button><button class="fsg-ib" id="bPause" type="button" aria-label="pause">II</button></span></div>
-<div id="wrap"><canvas id="cv" width="256" height="240"></canvas></div>
-<div id="pad" dir="ltr"><div id="dpad"><div class="k" id="kl">◀</div><div class="k" id="kr">▶</div></div><button id="jbtn" type="button"></button></div>
-<div class="fsg-ov" id="ovStart"><div class="fsg-card"><div class="fsg-kick" id="sKick"></div><div class="fsg-title" id="sTitle"></div><p class="fsg-p" id="sIntro"></p><p class="fsg-p" id="sHow"></p>
-  <div class="fsg-row"><span class="fsg-pill" id="sTk"></span></div><div class="stg" id="sList"></div><p class="fsg-p" id="sNoTk" hidden></p>
-  <button class="fsg-btn gold" id="sGo" type="button"></button><button class="fsg-btn ghost" id="sQuiz" type="button" hidden></button></div></div>
-<div class="fsg-ov" id="ovPause" hidden><div class="fsg-card"><div class="fsg-title" id="pT"></div><button class="fsg-btn gold" id="pGo" type="button"></button><button class="fsg-btn ghost" id="pExit" type="button"></button></div></div>
-<div class="fsg-ov" id="ovRest" hidden><div class="fsg-card"><div class="fsg-title" id="rT"></div><p class="fsg-p" id="rB"></p><button class="fsg-btn gold" id="rGo" type="button"></button></div></div>
-<div class="fsg-ov" id="ovClear" hidden><div class="fsg-card"><div class="fsg-kick" id="cKick"></div><div class="fsg-title" id="cT"></div><div class="fsg-row" id="cStats"></div><p class="fsg-p" id="cNote"></p>
-  <button class="fsg-btn gold" id="cNext" type="button"></button><button class="fsg-btn ghost" id="cSel" type="button"></button><button class="fsg-btn ghost" id="cExit" type="button"></button></div></div>
+<div id="app">
+  <canvas id="cv"></canvas>
+  <div class="hud-top">
+    <div class="topbar">
+      <button class="tbtn" id="bExit" type="button"></button>
+      <div class="top-right">
+        <button class="tbtn" id="bSetup" type="button" hidden aria-expanded="false"></button>
+        <button class="tbtn" id="bSfx" type="button"></button>
+      </div>
+    </div>
+    <div class="selbox" id="selBox">
+      <div class="pills" id="themePills"></div>
+      <div class="pills" id="phrasePills"></div>
+    </div>
+    <div class="edu">
+      <div class="hook" id="hookTxt"></div>
+      <div class="ar-line" id="arTxt" dir="rtl"></div>
+      <div class="tr-line" id="trTxt"></div>
+      <div class="mn-line" id="mnTxt"></div>
+      <div class="prog-row">
+        <div class="pbar"><i id="pFill"></i></div>
+        <div class="cnt" id="cntTxt">0 / 100</div>
+      </div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div class="dock">
+    <div class="mic-row">
+      <button class="mbtn" id="bMic" type="button" aria-pressed="false"></button>
+      <button class="mbtn" id="bSens" type="button" hidden></button>
+      <span class="meter" id="mMeter" hidden><i id="mBar"></i></span>
+    </div>
+    <div class="mic-note" id="micNote" hidden></div>
+    <button id="tapBtn" type="button"></button>
+  </div>
+</div>
+
+<div class="fsg-ov" id="ovDone" hidden>
+  <div class="fsg-card">
+    <div class="fsg-kick" id="dKick"></div>
+    <div class="fsg-title" id="dTitle"></div>
+    <p class="fsg-p" id="dSub"></p>
+    <div class="done-ar" id="dAr" dir="rtl"></div>
+    <div style="font-size:13px;font-weight:800;color:#145c45" id="dTr"></div>
+    <div class="done-grid">
+      <div class="done-stat"><small id="dTimeL"></small><b id="dTimeV">00:00</b></div>
+      <div class="done-stat"><small id="dTotL"></small><b id="dTotV">1</b></div>
+    </div>
+    <div class="fsg-row"><span class="fsg-pill" id="dThemePill"></span><span class="fsg-pill">100 / 100</span></div>
+    <div class="btn-row">
+      <button class="fsg-btn ghost" id="bCopy" type="button"></button>
+      <button class="fsg-btn ghost" id="bSave" type="button"></button>
+    </div>
+    <div class="btn-row">
+      <button class="fsg-btn gold" id="bAgain" type="button"></button>
+      <button class="fsg-btn" id="bOther" type="button"></button>
+    </div>
+    <button class="fsg-btn ghost" id="bDoneExit" type="button" style="margin-top:8px;min-height:40px;font-size:13px"></button>
+    <div class="done-brand" id="dBrand"><b>첫걸음 이슬람 · First Steps</b><span>jaehan9192.github.io/first-steps-islam</span></div>
+  </div>
+</div>
+
 <script src="../shared/strings.js"></script>
 <script src="../shared/fsg.js"></script>
 <script src="jump.js"></script>
