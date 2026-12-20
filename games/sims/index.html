@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#081c20">
+<title>나의 무슬림 라이프 · My Muslim Life</title>
+<link rel="icon" type="image/png" href="../../favicon-32.png">
+<link rel="stylesheet" href="../../fonts/fonts-i18n.css">
+<link rel="stylesheet" href="../shared/fsg.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- Top HUD -->
+  <header class="hud-top">
+    <div class="hud-row1">
+      <button class="btn-pill" id="btnExit" type="button">‹ <span id="lblBack">나가기</span></button>
+      <button class="btn-pill" id="btnWardrobe" type="button">👗 <span id="lblWardrobe">옷장</span></button>
+      <div class="res-group">
+        <div class="res-chip" title="Halal Gold">🪙 <span id="valGold">120</span></div>
+        <div class="res-chip barakah" title="Barakah">✨ <span id="valBarakah">0</span></div>
+        <button class="btn-pill" id="btnSpeed" type="button">1×</button>
+        <button class="btn-pill" id="btnSfx" type="button" aria-label="SFX">🔇</button>
+      </div>
+    </div>
+    <div class="hud-row2">
+      <div class="clock-box">
+        <span id="lblDate">1일차 · 무하람</span>
+        <span class="clock-time" id="lblClock">08:00</span>
+        <span class="ramadan-tag" id="ramadanTag" hidden>🌙</span>
+      </div>
+      <div class="prayers-strip" id="prayersStrip"></div>
+    </div>
+  </header>
+
+  <!-- Fixed Isometric Room Stage -->
+  <main class="stage-wrap">
+    <canvas id="cv"></canvas>
+    <div class="stage-badges">
+      <div class="char-badge" id="charBadge">
+        <b id="badgeName">아미나</b>
+        <span id="badgeRole">새내기 브이로거</span>
+      </div>
+      <div class="house-badge" id="houseBadge">햇살 원룸 스튜디오</div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="dhikr-ribbon" id="dhikrRibbon">
+      <span class="dhikr-ar" id="dhikrAr">سُبْحَانَ اللَّهِ</span>
+      <span id="dhikrTr">SubhanAllah</span>
+    </div>
+  </main>
+
+  <!-- 6 Sims Needs Strip -->
+  <section class="needs-bar" id="needsBar" aria-label="Needs"></section>
+
+  <!-- Quick Daily Actions + 6-Tab Dock -->
+  <footer class="dock-wrap">
+    <div class="quick-acts">
+      <button class="qa-btn" id="qaWudu" type="button">💧 <span id="lblWudu">우두</span></button>
+      <button class="qa-btn hi" id="qaPray" type="button">🕌 <span id="lblPray">예배</span></button>
+      <button class="qa-btn" id="qaQuran" type="button">📖 <span id="lblQuran">꾸란</span></button>
+      <button class="qa-btn" id="qaSleep" type="button">🛏️ <span id="lblSleep">숙면</span></button>
+    </div>
+    <nav class="nav-tabs" id="navTabs">
+      <button class="tab-btn active" data-tab="home" type="button"><span class="ti">🏠</span><span class="tl" data-tk="home">일상</span></button>
+      <button class="tab-btn" data-tab="cook" type="button"><span class="ti">🍲</span><span class="tl" data-tk="cook">요리</span></button>
+      <button class="tab-btn" data-tab="work" type="button"><span class="ti">💼</span><span class="tl" data-tk="work">직장</span></button>
+      <button class="tab-btn" data-tab="decor" type="button"><span class="ti">🛋️</span><span class="tl" data-tk="decor">집꾸미기</span></button>
+      <button class="tab-btn" data-tab="family" type="button"><span class="ti">🌙</span><span class="tl" data-tk="family">가족·라마단</span></button>
+      <button class="tab-btn" data-tab="quiz" type="button"><span class="ti">🪙</span><span class="tl" data-tk="quiz">퀴즈골드</span></button>
+    </nav>
+  </footer>
+
+  <!-- Feature Bottom Sheet -->
+  <div class="sheet-backdrop" id="sheetBackdrop">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head">
+        <div class="sheet-title" id="sheetTitle"></div>
+        <button class="sheet-close" id="sheetClose" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+  </div>
+
+  <!-- Character Creator & Modest Wardrobe Modal -->
+  <div class="creator-backdrop" id="creatorBackdrop">
+    <div class="creator-card" role="dialog" aria-modal="true">
+      <div class="creator-sticky" id="creatorSticky">
+        <div class="creator-head">
+          <h2 id="crTitle">내 무슬림 캐릭터 만들기</h2>
+          <p id="crSub">얼굴 없는 포근한 스타일 · 언제든 갈아입을 수 있어요</p>
+        </div>
+        <div class="creator-top">
+          <canvas id="creatorCv"></canvas>
+          <div class="creator-meta">
+            <div class="gender-row">
+              <button class="g-btn active" id="gFemale" type="button">🧕 <span id="lblFemale">여성 (자매)</span></button>
+              <button class="g-btn" id="gMale" type="button">🧢 <span id="lblMale">남성 (형제)</span></button>
+            </div>
+            <input class="name-input" id="crName" type="text" maxlength="16" placeholder="아미나">
+            <div class="id-row"><span class="id-lbl" id="lblPickSkin">피부 톤</span><div class="pill-row skins" id="skinRow"></div></div>
+          </div>
+        </div>
+        <div class="id-grid">
+          <div class="id-row"><span class="id-lbl" id="lblPickGlasses">안경</span><div class="pill-row" id="glassesRow"></div></div>
+          <div class="id-row" id="beardBlock"><span class="id-lbl" id="lblPickBeard">수염</span><div class="pill-row" id="beardRow"></div></div>
+          <div class="id-row" id="accentBlock"><span class="id-lbl" id="lblPickAccent">히잡 포인트</span><div class="pill-row" id="accentRow"></div></div>
+        </div>
+      </div>
+      <div class="creator-scroll" id="creatorScroll">
+        <div class="sec-h" id="lblPickHead">히잡 스타일</div>
+        <div class="swatch-grid two" id="headGrid"></div>
+        <div class="sec-h" id="lblPickOutfit">세계 무슬림 의상</div>
+        <div class="swatch-grid two" id="outfitGrid"></div>
+      </div>
+      <button class="card-btn gold creator-confirm" id="crConfirm" type="button">나의 무슬림 라이프 시작!</button>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/strings.js"></script>
+<script src="../shared/fsg.js"></script>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
