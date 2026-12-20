@@ -156,7 +156,8 @@
       cancel: "취소", confirm: "지우기", replayIntro: "소개 다시 보기", version: "버전", working: "임시 이름이에요. 정식 이름은 아직 정해지지 않았어요.",
       bkJourney: "나의 여정", bkWeek1: "1주차 · 첫걸음", bkFurther: "더 읽어보기", bkCare: "학파에 따라 설명이 다를 수 있는 내용이에요. 베타 기간에 커뮤니티(구독자)의 검토를 부탁드려요.", bkOpenAny: "바로 열어 볼 수 있어요", bkBiblio: "참고 문헌", bkBiblioNote: "레슨 내용은 이 책을 바탕으로 앱의 짧은 문체로 다시 썼어요. 책의 사진과 그림은 사용하지 않았어요.", sourcesTitle: "출처와 감수", sourcesBody: "쿠란 영어 번역은 quran.com의 The Clear Quran(Dr. Mustafa Khattab), 하디스는 sunnah.com 번역을 쓰고, 아랍어 본문은 quran.com에서 가져온 그대로예요. 한국어 뜻풀이와 로마자 발음은 비공식이며 감수 중이에요.",
       gmReviewTag: "복습", gmReviewNote: "복습 문제예요 · 티켓은 새 문제에서 받아요", gmLessonBonus: "레슨을 끝까지 읽었어요! 플레이권 +{n}", gmNoTkTitle: "플레이권이 없어요", gmNoTkSuggest: "새 레슨을 끝까지 읽거나 새 퀴즈 문제를 풀면 플레이권을 받아요.", gmReadLesson: "레슨 보러 가기", gmQuizSub: "새 문제를 처음 맞히면 플레이권 {n}장. 복습 문제는 티켓이 없어요.", gmHow: "새 문제 정답 · 레슨 끝까지 읽기 → 플레이권 → 게임",
-      gmTitle: "미니게임", gmSub: "퀴즈를 맞히고 게임을 열어요", gmTickets: "플레이권", gmQuizBtn: "퀴즈 3문제 풀기", gmQuizSub: "정답 1개마다 플레이권 1장 (항상 같아요)", gmRule: "무작위 뽑기 없음 · 결제 없음 · 보상은 정답으로만", gmJump: "오아시스 길", gmJumpS: "점프하며 대추야자와 등불을 모아요", gmMasjid: "마스지드 마을", gmMasjidS: "오늘의 퀴즈로 재료를 모아 마스지드를 지어요", gmDefend: "성지키기", gmDefendS: "정답으로 담장을 튼튼하게, 모래폭풍을 막아요", gmUnlock: "정답 {n}개를 모으면 열려요", gmCost1: "플레이권 1장", gmFree: "플레이권 없이 열려요", gmEarned: "모은 정답 {n}개", gmGot: "플레이권 +{n}", gmQuizDone: "퀴즈 끝!", gmAgain: "3문제 더 풀기", gmToHub: "미니게임으로", gmNeedTk: "플레이권이 없어요. 먼저 퀴즈를 풀어요.", gmNoQ: "아직 풀 수 있는 문제가 없어요.", gmHow: "퀴즈 정답 → 플레이권 → 게임", gmStage: "마스지드 {n}/7단계",
+      qrTab: "꾸란", qrTitle: "꾸란 읽기", qrSub: "114개 수라 · 오프라인 15장 + 아야툴 쿠르시", qrSearch: "수라 번호, 이름, 뜻 검색...", qrAll: "전체 (114)", qrOffline: "추천·오프라인 (15+)", qrBookmarks: "북마크", qrContinue: "이어 읽기", qrKursi: "아야툴 쿠르시 (2:255)", qrKursiSub: "꾸란의 가장 위대한 구절 · 오프라인 지원", qrMecca: "메카", qrMedina: "메디나", qrVerses: "구절", qrOffBadge: "오프라인", qrPronKo: "한글 발음", qrFontSm: "작게", qrFontMd: "보통", qrFontLg: "크게", qrAudio: "암송 듣기 · 미샤리 알아파시", qrAudioPlay: "재생", qrAudioPause: "일시정지", qrBookmark: "북마크", qrBookmarked: "저장됨", qrNoBm: "아직 저장한 구절이 없어요. 읽으면서 별표를 누르면 여기에 모여요.", qrNoRes: "검색 결과가 없어요.", qrLoading: "수라를 불러오는 중...", qrOffFail: "이 수라는 인터넷 연결이 필요해요. 오프라인 탭의 15개 수라와 아야툴 쿠르시는 언제든 읽을 수 있어요.", qrRetry: "다시 시도",
+      gmTitle: "미니게임", gmSub: "퀴즈를 맞히고 게임을 열어요", gmTickets: "플레이권", gmQuizBtn: "퀴즈 3문제 풀기", gmQuizSub: "정답 1개마다 플레이권 1장 (항상 같아요)", gmRule: "무작위 뽑기 없음 · 결제 없음 · 보상은 정답으로만", gmJump: "지크르 100걸음", gmJumpS: "목소리나 터치로 한 걸음씩 100번의 변화를 봐요", gmDhikrDone: "{n}회 완주", gmMasjid: "마스지드 마을", gmMasjidS: "오늘의 퀴즈로 재료를 모아 마스지드를 지어요", gmDefend: "성지키기", gmDefendS: "별빛 밤하늘 요새에서 물줄기와 방풍막으로 지켜요", gmUnlock: "정답 {n}개를 모으면 열려요", gmCost1: "플레이권 1장", gmFree: "플레이권 없이 열려요", gmEarned: "모은 정답 {n}개", gmGot: "플레이권 +{n}", gmQuizDone: "퀴즈 끝!", gmAgain: "3문제 더 풀기", gmToHub: "미니게임으로", gmNeedTk: "플레이권이 없어요. 먼저 퀴즈를 풀어요.", gmNoQ: "아직 풀 수 있는 문제가 없어요.", gmHow: "퀴즈 정답 → 플레이권 → 게임", gmStage: "마스지드 {n}/7단계",
       xtExplore: "더 알아보기", xtGuide: "첫 예배 가이드", xtGuideS: "한 단계씩 따라가요", xtTimes: "기도 시간 · 키블라", xtTimesS: "내 위치 기준, 대략",
       xtGloss: "용어 사전", xtGlossS: "초보자를 위한 쉬운 설명", xtFaq: "새 무슬림 FAQ", xtFaqS: "자주 묻는 질문",
       xtRemind: "오늘의 작은 알림", xtRemindDone: "오늘 레슨을 마쳤어요. 내일 또 한 걸음!", xtRemindTodo: "5분이면 오늘의 레슨을 끝낼 수 있어요.",
@@ -210,7 +211,8 @@
       cancel: "Cancel", confirm: "Erase", replayIntro: "Replay the intro", version: "Version", working: "This is a working title. The final name has not been chosen.",
       bkJourney: "My journey", bkWeek1: "Week 1 · First steps", bkFurther: "Further reading", bkCare: "Schools of thought may explain this differently. During the beta we ask the community (subscribers) to review it.", bkOpenAny: "Open anytime", bkBiblio: "Bibliography", bkBiblioNote: "Lesson text is rewritten from this book in the app's short style. No photos or images from the book are used.", sourcesTitle: "Sources and review", sourcesBody: "English Qur'an translation: The Clear Quran (Dr. Mustafa Khattab) on quran.com; hadith from sunnah.com translations; Arabic text is taken as-is from quran.com. Korean glosses and transliterations are unofficial and under review.",
       gmReviewTag: "Review", gmReviewNote: "Review question · tickets come from new questions", gmLessonBonus: "You read the lesson to the end! +{n} play tickets", gmNoTkTitle: "No play tickets left", gmNoTkSuggest: "Read a new lesson to the end or answer new quiz questions to earn play tickets.", gmReadLesson: "Go to lessons", gmQuizSub: "{n} play ticket the first time you answer a new question correctly. Review questions give none.", gmHow: "New correct answer · read a lesson to the end → play ticket → game",
-      gmTitle: "Mini-games", gmSub: "Answer quizzes, unlock games", gmTickets: "Play tickets", gmQuizBtn: "Answer 3 quiz questions", gmQuizSub: "1 play ticket for each correct answer (always the same)", gmRule: "No random draws · No payments · Rewards only for correct answers", gmJump: "Oasis Trail", gmJumpS: "Run, jump and collect dates and lanterns", gmMasjid: "Masjid Village", gmMasjidS: "Earn materials with the daily quiz and build a masjid", gmDefend: "Protect the Masjid", gmDefendS: "Answers build walls that hold back sandstorms", gmUnlock: "Opens after {n} correct answers", gmCost1: "1 play ticket", gmFree: "No ticket needed", gmEarned: "{n} correct answers so far", gmGot: "+{n} play tickets", gmQuizDone: "Quiz complete!", gmAgain: "3 more questions", gmToHub: "Back to mini-games", gmNeedTk: "No play tickets yet. Answer the quiz first.", gmNoQ: "No questions available yet.", gmHow: "Correct answer → play ticket → game", gmStage: "Masjid stage {n}/7",
+      qrTab: "Quran", qrTitle: "Read Quran", qrSub: "All 114 surahs · 15 offline & Ayat al-Kursi", qrSearch: "Search surah number or name...", qrAll: "All (114)", qrOffline: "Offline (15+)", qrBookmarks: "Bookmarks", qrContinue: "Continue Reading", qrKursi: "Ayat al-Kursi (2:255)", qrKursiSub: "The Verse of the Throne · Available offline", qrMecca: "Makki", qrMedina: "Madani", qrVerses: "verses", qrOffBadge: "Offline", qrPronKo: "Korean pron.", qrFontSm: "Small", qrFontMd: "Medium", qrFontLg: "Large", qrAudio: "Recitation · Mishary Alafasy", qrAudioPlay: "Play", qrAudioPause: "Pause", qrBookmark: "Bookmark", qrBookmarked: "Saved", qrNoBm: "No bookmarked verses yet. Tap the star while reading to save a verse here.", qrNoRes: "No matching surahs found.", qrLoading: "Loading surah...", qrOffFail: "This surah needs an internet connection. The 15 offline surahs and Ayat al-Kursi are always available.", qrRetry: "Try again",
+      gmTitle: "Mini-games", gmSub: "Answer quizzes, unlock games", gmTickets: "Play tickets", gmQuizBtn: "Answer 3 quiz questions", gmQuizSub: "1 play ticket for each correct answer (always the same)", gmRule: "No random draws · No payments · Rewards only for correct answers", gmJump: "100 Steps of Dhikr", gmJumpS: "Speak or tap each step and watch 100 transform the world", gmDhikrDone: "{n} completed", gmMasjid: "Masjid Village", gmMasjidS: "Earn materials with the daily quiz and build a masjid", gmDefend: "Protect the Masjid", gmDefendS: "Defend the starlit fortress with water arcs & windbreaks", gmUnlock: "Opens after {n} correct answers", gmCost1: "1 play ticket", gmFree: "No ticket needed", gmEarned: "{n} correct answers so far", gmGot: "+{n} play tickets", gmQuizDone: "Quiz complete!", gmAgain: "3 more questions", gmToHub: "Back to mini-games", gmNeedTk: "No play tickets yet. Answer the quiz first.", gmNoQ: "No questions available yet.", gmHow: "Correct answer → play ticket → game", gmStage: "Masjid stage {n}/7",
       xtExplore: "Explore", xtGuide: "First prayer guide", xtGuideS: "Follow step by step", xtTimes: "Prayer times · Qiblah", xtTimesS: "For your location, approx.",
       xtGloss: "Glossary", xtGlossS: "Simple terms for beginners", xtFaq: "New Muslim FAQ", xtFaqS: "Common questions",
       xtRemind: "Today's small reminder", xtRemindDone: "Today's lesson is done. One more step tomorrow!", xtRemindTodo: "Five minutes is enough for today's lesson.",
@@ -407,7 +409,7 @@
   }
 
   /* ------------------------------------------------------------ views */
-  var VIEWS = {}, TABS = ["home", "library", "progress", "settings"];
+  var VIEWS = {}, TABS = ["home", "quran", "library", "progress", "settings"];
 
   VIEWS.onboarding = function (p) {
     var step = p.step || 0, dots = '<div class="dotsnav">' + [0, 1, 2].map(function (i) { return '<i class="' + (i === step ? "on" : "") + '"></i>'; }).join("") + "</div>";
@@ -449,6 +451,7 @@
     /* daily reminder card (in-app only; no push notifications) */
     var dt = doneToday();
     h += '<button class="remind" style="width:100%;text-align:left" data-act="' + (cd > TOTAL ? "tab" : "lesson") + '" data-v="' + (cd > TOTAL ? "library" : Math.min(cd, TOTAL)) + '"><img class="rimg" src="art/feat-faq.webp" alt=""><span class="grow"><b>' + esc(t("xtRemind")) + "</b><p>" + esc(dt ? t("xtRemindDone") : t("xtRemindTodo")) + '</p></span><span class="go">' + ic("arrow") + "</span></button>";
+    h += quranBanner();
     h += gamesBanner();
     /* explore */
     h += '<div class="sect"><div class="sect-h"><h3>' + esc(t("xtExplore")) + '</h3></div><div class="fgrid">' +
@@ -462,6 +465,7 @@
     return h;
   };
 
+  function quranBanner() { return '<button class="remind qban" style="width:100%;text-align:left" data-act="tab" data-v="quran"><img class="rimg" src="art/feat-glossary.webp" alt=""><span class="grow"><b>' + esc(t("qrTitle")) + " · 114</b><p>" + esc(t("qrSub")) + '</p></span><span class="go">' + ic("arrow") + "</span></button>"; }
   function gamesBanner() { var g = gstate(); return '<button class="remind gban" style="width:100%;text-align:left" data-act="nav" data-v="games"><img class="rimg" src="art/game-jump.webp" alt=""><span class="grow"><b>' + esc(t("gmTitle")) + " · 🎟 " + g.tk + "</b><p>" + esc(t("gmSub")) + '</p></span><span class="go">' + ic("arrow") + "</span></button>"; }
   var LS = null; /* lesson state {day, i} */
   VIEWS.lesson = function (p) {
@@ -613,17 +617,19 @@
      Ticket rule (2026-12-17): a hub quiz question gives a ticket only the FIRST time it is answered correctly;
      finishing reading a lesson to the end gives a one-time bonus per lesson. Amounts are set in data/config.js (games).
      No payments, no random draws, no "game over". Games live in games/<name>/ and share fs-state-v1.games. */
-  var GAMES = [
-    { id: "jump", img: "art/game-jump.webp", t: "gmJump", s: "gmJumpS", need: 0, cost: 1 },
-    { id: "masjid", img: "art/game-masjid.webp", t: "gmMasjid", s: "gmMasjidS", need: 3, cost: 0 },
-    { id: "defend", img: "art/game-defend.webp", t: "gmDefend", s: "gmDefendS", need: 6, cost: 1 }
-  ];
-  function gstate() { var g = st.games || {}; if (g.tk == null) g.tk = 0; if (g.earned == null) g.earned = 0;
+  function gamesList() {
+    return [
+      { id: "jump", img: "art/game-jump.webp", t: "gmJump", s: "gmJumpS", need: 0, cost: 0 },
+      { id: "masjid", img: "art/game-masjid.webp", t: "gmMasjid", s: "gmMasjidS", need: gcfg("masjidUnlockCorrect", 0), cost: 0 },
+      { id: "defend", img: "art/game-defend.webp", t: "gmDefend", s: "gmDefendS", need: gcfg("defendUnlockCorrect", 0), cost: 1 }
+    ];
+  }
+  function gstate() { var needSave = !st.games || st.games.tk == null; var g = st.games || {}; if (g.tk == null) g.tk = gcfg("starterTickets", 1); if (g.earned == null) g.earned = 0;
     /* qok: question ids already answered correctly in the hub quiz (rewarded once); lb: lesson ids that already gave the reading bonus.
        Older saves simply start with empty qok/lb and keep their current tickets. */
     if (!g.qok) g.qok = {};
     if (!g.lb) g.lb = {};
-    st.games = g; return g; }
+    st.games = g; if (needSave) save(); return g; }
   function gcfg(k, d) { var c = CFG.games || {}; return typeof c[k] === "number" ? c[k] : d; }
   function qRewarded(g, id) { return !!g.qok[id]; }
   /* unanswered (= not yet answered correctly) questions first; review mode only when every question is done */
@@ -655,8 +661,9 @@
     var h = subHead(t("gmTitle"));
     h += '<div class="gtop card"><div class="row between"><div><div class="muted small">' + esc(t("gmTickets")) + '</div><div class="gtk"><span class="gtkic">🎟</span><b id="gtk">' + g.tk + '</b></div></div><div class="gearn small muted">' + esc(tpl("gmEarned", g.earned)) + "</div></div>" +
       '<p class="small muted" style="margin-top:6px">' + esc(t("gmHow")) + '</p><button class="btn gold" style="margin-top:12px" data-act="gquiz">' + ic("ques") + " " + esc(t("gmQuizBtn")) + '</button><p class="small muted" style="margin-top:8px;text-align:center">' + esc(tpl("gmQuizSub", gcfg("ticketPerNewCorrect", 1))) + "</p>" + (g.tk < 1 ? '<div class="notice gnotk" style="margin-top:10px"><b>' + esc(t("gmNoTkTitle")) + "</b><br>" + esc(t("gmNoTkSuggest")) + ' <button class="fb-link" data-act="nav" data-v="library">' + esc(t("gmReadLesson")) + "</button></div>" : "") + "</div>";
-    h += '<div class="glist">' + GAMES.map(function (x) {
-      var lock = g.earned < x.need, extra = x.id === "masjid" && g.masjid ? " · " + tpl("gmStage", g.masjid.stage || 0) : "";
+    h += '<div class="glist">' + gamesList().map(function (x) {
+      var lock = x.need > 0 && g.earned < x.need;
+      var extra = x.id === "masjid" && g.masjid ? " · " + tpl("gmStage", g.masjid.stage || 0) : (x.id === "jump" && g.dhikr ? " · " + tpl("gmDhikrDone", typeof g.dhikr === "number" ? g.dhikr : (g.dhikr.done || 0)) : "");
       return '<button class="gcard' + (lock ? " lock" : "") + '" data-act="game" data-v="' + x.id + '"' + (lock ? ' aria-disabled="true"' : "") + '><img src="' + x.img + '" alt="" loading="lazy"><span class="gtx"><b>' + esc(t(x.t)) + "</b><span>" + esc(t(x.s)) + '</span><span class="gmeta">' +
         (lock ? ic("lock") + " " + esc(tpl("gmUnlock", x.need)) : esc(x.cost ? "🎟 " + t("gmCost1") : t("gmFree")) + esc(extra)) + '</span></span><span class="go">' + ic(lock ? "lock" : "arrow") + "</span></button>"; }).join("") + "</div>";
     h += '<p class="small muted" style="margin:16px 4px 0;text-align:center">' + esc(t("gmRule")) + "</p>";
@@ -707,9 +714,189 @@
     return subHead(t("xtFaq")) + fhero("art/feat-faq.webp", t("xtFaq"), t("xtFaqS")) +
       X.faq.map(function (f, i) {
         return '<details class="faq"' + (i === 0 ? " open" : "") + '><summary><span class="qn">' + (i + 1) + "</span><span>" + esc(L(f.q)) + '</span><span class="chev">' + ic("chev") + '</span></summary><div class="fb"><p>' + esc(L(f.a)) + '</p><div class="meta2">' +
-          (f.review ? tag() : "") + (f.src ? srcLink(f.src) : "") +
+          (f.review ? tag() : "") + (f.src ? srcLink(f.src) : "") + (f.book ? bookCreditHTML(f.book) : "") +
           (f.go ? '<button class="btn sm ghost" data-act="' + f.go.act + '" data-v="' + f.go.v + '">' + esc(t("open")) + " " + ic("arrow") + "</button>" : "") + "</div></div></details>";
       }).join("");
+  };
+
+
+  /* ---- v7: Quran Reader (114 surahs: 15 offline + Ayatul Kursi + live Quran.com API v4) ---- */
+  var QCACHE_KEY = "fs-quran-cache-v1";
+  var QR = { filter: "all", q: "", surahId: null, liveCache: null, loading: false, err: false };
+  function qstate() {
+    var needSave = !st.quran;
+    var q = st.quran || {};
+    if (!q.bm) q.bm = {};
+    if (!q.font) q.font = "m";
+    if (q.pron == null) q.pron = true;
+    st.quran = q;
+    if (needSave) save();
+    return q;
+  }
+  function qCore() { return window.QURAN_CORE || null; }
+  function qReadCache() { try { return JSON.parse(localStorage.getItem(QCACHE_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function qWriteCache(obj) { try { localStorage.setItem(QCACHE_KEY, JSON.stringify(obj)); } catch (e) {} }
+  function qSurahMeta(id) {
+    var Q = qCore(); if (!Q) return null;
+    return Q.index.filter(function (x) { return x.id === +id; })[0] || null;
+  }
+  function qSurahTitle(m) {
+    if (!m) return "";
+    return st.lang === "ko" ? m.name_ko : st.lang === "ar" ? m.name_arabic : m.name_simple;
+  }
+  function qSurahMeaning(m) {
+    if (!m) return "";
+    return st.lang === "ko" ? m.meaning_ko : m.meaning_en;
+  }
+  function qStripHtml(str) {
+    return String(str || "").replace(/<sup[^>]*>[\s\S]*?<\/sup>/gi, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+  }
+  function renderQuranList() {
+    var Q = qCore(); if (!Q) return "";
+    var qs = qstate(), offSet = {};
+    (Q.offline_surahs || []).forEach(function (n) { offSet[n] = 1; });
+    var h = "";
+
+    if (QR.filter === "bm") {
+      var keys = Object.keys(qs.bm).filter(function (k) { return qs.bm[k]; });
+      if (!keys.length) return '<div class="card"><p class="muted">' + esc(t("qrNoBm")) + "</p></div>";
+      return '<div class="qlist">' + keys.map(function (k) {
+        var isK = k === "2:255";
+        var cid = +k.split(":")[0], m = qSurahMeta(cid);
+        var label = isK ? t("qrKursi") : (m ? (m.id + ". " + qSurahTitle(m) + " · " + k) : k);
+        return '<button class="qrow" data-act="qopen" data-v="' + (isK ? "kursi" : cid) + '"><span class="qnum">★</span><span class="qmid"><b>' + esc(label) + "</b><small>" + esc(m ? qSurahMeaning(m) : "") + '</small></span><span class="qright"><span class="qar-name" dir="rtl" lang="ar">' + esc(m ? m.name_arabic : "") + "</span></span></button>";
+      }).join("") + "</div>";
+    }
+
+    if (qs.last && !QR.q) {
+      var isLastK = qs.last.id === "kursi";
+      var lm = isLastK ? null : qSurahMeta(qs.last.id);
+      if (isLastK || lm) {
+        h += '<button class="qcont" data-act="qopen" data-v="' + esc(qs.last.id) + '"><span class="qnum">' + (isLastK ? "2" : lm.id) + '</span><span class="qmid"><small style="color:var(--accent);font-weight:800">' + esc(t("qrContinue")) + "</small><b>" + esc(isLastK ? t("qrKursi") : qSurahTitle(lm) + " (" + qSurahMeaning(lm) + ")") + '</b></span><span class="go">' + ic("arrow") + "</span></button>";
+      }
+    }
+
+    if (!QR.q || "2:255 kursi 쿠르시 아야툴 الكرسي".indexOf(QR.q.toLowerCase()) >= 0 || QR.q.toLowerCase().indexOf("kursi") >= 0 || QR.q.indexOf("쿠르시") >= 0) {
+      h += '<button class="qkursi" data-act="qopen" data-v="kursi"><span class="qkursi-ic">2:255</span><span class="qmid"><b>' + esc(t("qrKursi")) + "</b><small>" + esc(t("qrKursiSub")) + '</small></span><span class="qright"><span class="qoff">' + esc(t("qrOffBadge")) + "</span></span></button>";
+    }
+
+    var needle = (QR.q || "").trim().toLowerCase();
+    var items = Q.index.filter(function (m) {
+      if (QR.filter === "off" && !offSet[m.id]) return false;
+      if (!needle) return true;
+      return String(m.id) === needle || String(m.id).indexOf(needle) === 0 ||
+        (m.name_simple || "").toLowerCase().indexOf(needle) >= 0 ||
+        (m.name_ko || "").toLowerCase().indexOf(needle) >= 0 ||
+        (m.meaning_en || "").toLowerCase().indexOf(needle) >= 0 ||
+        (m.meaning_ko || "").toLowerCase().indexOf(needle) >= 0 ||
+        (m.name_arabic || "").indexOf(needle) >= 0;
+    });
+    if (!items.length) return h + '<div class="card"><p class="muted">' + esc(t("qrNoRes")) + "</p></div>";
+    h += '<div class="qlist">' + items.map(function (m) {
+      var rev = m.revelation_place === "makkah" ? t("qrMecca") : t("qrMedina");
+      return '<button class="qrow" data-act="qopen" data-v="' + m.id + '"><span class="qnum">' + m.id + '</span><span class="qmid"><b>' + esc(qSurahTitle(m)) + "</b><small>" + esc(qSurahMeaning(m)) + " · " + m.verses_count + " " + esc(t("qrVerses")) + " · " + esc(rev) + '</small></span><span class="qright"><span class="qar-name" dir="rtl" lang="ar">' + esc(m.name_arabic) + "</span>" + (offSet[m.id] ? '<span class="qoff">' + esc(t("qrOffBadge")) + "</span>" : "") + "</span></button>";
+    }).join("") + "</div>";
+    return h;
+  }
+
+  VIEWS.quran = function () {
+    var h = '<div class="phead qhead"><h1>' + esc(t("qrTitle")) + '</h1><p class="muted small">' + esc(t("qrSub")) + "</p></div>";
+    h += '<input class="qsearch" id="qsearch" type="search" value="' + esc(QR.q) + '" placeholder="' + esc(t("qrSearch")) + '" aria-label="' + esc(t("qrSearch")) + '">';
+    h += '<div class="qtabs">' +
+      [["all", "qrAll"], ["off", "qrOffline"], ["bm", "qrBookmarks"]].map(function (x) {
+        return '<button class="qtab' + (QR.filter === x[0] ? " on" : "") + '" data-act="qtab" data-v="' + x[0] + '">' + esc(t(x[1])) + "</button>";
+      }).join("") + "</div>";
+    h += '<div id="qdir">' + renderQuranList() + "</div>";
+    h += '<p class="qr-attr">' + esc(qCore() ? qCore().source : "Source: Quran.com API v4 (Uthmani script)") + "</p>";
+    return h;
+  };
+
+  function qAyahHTML(v, qs, showPron) {
+    var bmOn = !!qs.bm[v.key];
+    var trText = st.lang === "ar" ? "" : (v[st.lang] || v.en || v.ko || "");
+    return '<div class="qayah fs-' + qs.font + '"><div class="qayah-top"><span class="key">' + esc(v.key) + '</span><button class="qbm' + (bmOn ? " on" : "") + '" data-act="qbm" data-v="' + esc(v.key) + '" aria-pressed="' + bmOn + '">' + (bmOn ? "★ " + esc(t("qrBookmarked")) : "☆ " + esc(t("qrBookmark"))) + "</button></div>" +
+      '<div class="ar" dir="rtl" lang="ar">' + esc(v.ar) + "</div>" +
+      (showPron && v.pron_ko ? '<div class="kpr">(' + esc(v.pron_ko) + ")</div>" : "") +
+      (trText ? '<div class="mn">' + esc(trText) + "</div>" : "") + "</div>";
+  }
+
+  function fetchLiveSurah(id) {
+    var Q = qCore(); if (!Q) return;
+    var cacheKey = id + ":" + st.lang;
+    var cache = qReadCache();
+    if (cache[cacheKey] && cache[cacheKey].length) {
+      QR.liveCache = cache[cacheKey]; QR.loading = false; QR.err = false; drawSurah(); return;
+    }
+    QR.loading = true; QR.err = false; QR.liveCache = null; drawSurah();
+    var tid = Q.translations && Q.translations[st.lang];
+    var url = "https://api.quran.com/api/v4/verses/by_chapter/" + id + "?words=false&fields=text_uthmani&per_page=300" + (tid ? "&translations=" + tid : "");
+    fetch(url).then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); }).then(function (d) {
+      var list = (d && d.verses || []).map(function (v) {
+        var o = { key: v.verse_key, n: v.verse_number, ar: v.text_uthmani || "" };
+        if (tid && v.translations && v.translations[0]) o[st.lang] = qStripHtml(v.translations[0].text);
+        return o;
+      });
+      if (!list.length) throw new Error("empty");
+      var c = qReadCache(); c[cacheKey] = list; qWriteCache(c);
+      if (QR.surahId === id) { QR.liveCache = list; QR.loading = false; QR.err = false; drawSurah(); }
+    }).catch(function () {
+      if (QR.surahId === id) { QR.loading = false; QR.err = true; drawSurah(); }
+    });
+  }
+
+  function drawSurah() {
+    var box = document.querySelector('.screen[data-view="surah"] #qreader') || gid("qreader"); if (!box) return;
+    var Q = qCore(), qs = qstate(), id = QR.surahId;
+    if (!Q) { box.innerHTML = ""; return; }
+    var isKursi = id === "kursi";
+    var verses = null;
+    if (isKursi) {
+      verses = [Q.featured.ayatul_kursi];
+    } else if (Q.surahs && Q.surahs[id]) {
+      verses = Q.surahs[id].verses;
+    } else if (QR.liveCache) {
+      verses = QR.liveCache;
+    }
+    var hasPron = !!(verses && verses.some(function (v) { return !!v.pron_ko; }));
+    var showPron = st.lang === "ko" && qs.pron && hasPron;
+    var chNum = isKursi ? 2 : +id;
+    var audioUrl = Q.audio && Q.audio.chapter_urls && Q.audio.chapter_urls[String(chNum)] || "";
+
+    var h = '<div class="qr-bar"><div class="qr-fbtns">' +
+      [["s", "qrFontSm"], ["m", "qrFontMd"], ["l", "qrFontLg"]].map(function (f) {
+        return '<button class="qr-fbtn' + (qs.font === f[0] ? " on" : "") + '" data-act="qfont" data-v="' + f[0] + '">' + esc(t(f[1])) + "</button>";
+      }).join("") + "</div>" +
+      (st.lang === "ko" && hasPron ? '<button class="qr-fbtn' + (qs.pron ? " on" : "") + '" data-act="qpron" aria-pressed="' + qs.pron + '">' + esc(t("qrPronKo")) + (qs.pron ? " ON" : " OFF") + "</button>" : "") + "</div>";
+
+    if (audioUrl) {
+      h += '<div class="qr-audio"><div><b>' + esc(t("qrAudio")) + "</b><small>" + (isKursi ? "Surah 2 · Al-Baqarah" : esc(qSurahTitle(qSurahMeta(chNum)))) + '</small></div><button class="btn sm gold" id="qplayBtn" data-act="qplay">' + ic("play", "fill") + " <span>" + esc(t("qrAudioPlay")) + '</span></button><audio id="qaudio" preload="none" src="' + esc(audioUrl) + '"></audio></div>';
+    }
+
+    if (!isKursi && +id !== 1 && +id !== 9) {
+      h += '<div class="qr-bism" dir="rtl" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>';
+    }
+
+    if (verses) {
+      h += verses.map(function (v) { return qAyahHTML(v, qs, showPron); }).join("");
+    } else if (QR.loading) {
+      h += '<div class="card center"><p class="muted">' + esc(t("qrLoading")) + "</p></div>";
+    } else if (QR.err) {
+      h += '<div class="card center"><p class="muted">' + esc(t("qrOffFail")) + '</p><button class="btn sm gold" style="margin-top:10px" data-act="qretry">' + esc(t("qrRetry")) + "</button></div>";
+    }
+
+    h += '<p class="qr-attr">' + esc(Q.source || "Source: Quran.com API v4 (Uthmani script)") + "</p>";
+    box.innerHTML = h;
+  }
+
+  VIEWS.surah = function (p) {
+    var id = p && p.id != null ? p.id : 1;
+    QR.surahId = id; QR.liveCache = null; QR.loading = false; QR.err = false;
+    var qs = qstate(); qs.last = { id: id }; save();
+    var isKursi = id === "kursi";
+    var m = isKursi ? null : qSurahMeta(id);
+    var title = isKursi ? t("qrKursi") : (m ? (m.id + ". " + qSurahTitle(m)) : ("Surah " + id));
+    var sub = isKursi ? t("qrKursiSub") : (m ? (qSurahMeaning(m) + " · " + m.name_arabic) : "");
+    return '<div class="subhead"><button class="iconbtn" data-act="tab" data-v="quran" aria-label="back">' + ic("back") + '</button><div class="grow"><h2>' + esc(title) + '</h2>' + (sub ? '<div class="muted small">' + esc(sub) + "</div>" : "") + '</div></div><div id="qreader"></div>';
   };
 
   /* first prayer guide */
@@ -932,12 +1119,13 @@
     if (name === "lesson") drawCard(null);
     if (name === "quiz") drawQ();
     if (name === "guide") drawGuide();
+    if (name === "surah") { var Q0 = qCore(); if (QR.surahId !== "kursi" && !(Q0 && Q0.surahs && Q0.surahs[QR.surahId])) fetchLiveSurah(QR.surahId); else drawSurah(); }
     var ring = el.querySelector(".ring .val");
     if (ring) setTimeout(function () { ring.style.strokeDashoffset = ring.getAttribute("data-to"); }, 250);
     document.title = appName();
   }
   function renderTabs() {
-    $tabs.innerHTML = [["home", "home", "today"], ["library", "lib", "library"], ["progress", "chart", "record"], ["settings", "gear", "settings"]].map(function (x) {
+    $tabs.innerHTML = [["home", "home", "today"], ["quran", "book", "qrTab"], ["library", "lib", "library"], ["progress", "chart", "record"], ["settings", "gear", "settings"]].map(function (x) {
       return '<button data-act="tab" data-v="' + x[0] + '" ' + (route.name === x[0] ? 'aria-current="page"' : "") + ">" + ic(x[1]) + "<span>" + esc(t(x[2])) + "</span></button>"; }).join("");
   }
   var darkMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
@@ -989,12 +1177,25 @@
         if (QS.i < d.quiz.length - 1) { QS.i++; QS.picked = null; drawQ(); }
         else { complete(QS.day, QS.score); go("result", { day: QS.day, score: QS.score }, "fwd"); }
         break; }
+      case "qtab": QR.filter = v; document.querySelectorAll(".qtab").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === v); }); var qd = document.querySelector('.screen[data-view="quran"] #qdir') || gid("qdir"); if (qd) qd.innerHTML = renderQuranList(); break;
+      case "qopen": go("surah", { id: v === "kursi" ? "kursi" : +v }, "fwd"); break;
+      case "qbm": { var qs2 = qstate(); qs2.bm[v] = qs2.bm[v] ? 0 : 1; if (!qs2.bm[v]) delete qs2.bm[v]; save(); drawSurah(); break; }
+      case "qfont": { var qs3 = qstate(); qs3.font = v; save(); drawSurah(); break; }
+      case "qpron": { var qs4 = qstate(); qs4.pron = !qs4.pron; save(); drawSurah(); break; }
+      case "qplay": {
+        var au = gid("qaudio"), pb = gid("qplayBtn");
+        if (!au || !pb) break;
+        if (au.paused) { au.play().catch(function () {}); pb.querySelector("span").textContent = t("qrAudioPause"); au.onended = function () { if (gid("qplayBtn")) gid("qplayBtn").querySelector("span").textContent = t("qrAudioPlay"); }; }
+        else { au.pause(); pb.querySelector("span").textContent = t("qrAudioPlay"); }
+        break;
+      }
+      case "qretry": if (QR.surahId && QR.surahId !== "kursi") fetchLiveSurah(QR.surahId); break;
       case "nav": go(v, { reset: v === "guide" }, "fwd"); break;
       case "gquiz": go("gquiz", {}, "fwd"); setTimeout(drawGQ, 0); break;
       case "gpick": gpick(+v); break;
       case "gnextq": if (GQ.i < GQ.items.length - 1) { GQ.i++; drawGQ(); } else go("gresult", { got: GQ.got, tk: GQ.tkGot || 0, n: GQ.items.length }, "fwd"); break;
       case "gclose": go("games", {}, "back"); break;
-      case "game": { var gm = GAMES.filter(function (x) { return x.id === v; })[0], gs = gstate(); if (!gm || gs.earned < gm.need) break;
+      case "game": { var gm = gamesList().filter(function (x) { return x.id === v; })[0], gs = gstate(); if (!gm || (gm.need > 0 && gs.earned < gm.need)) break;
         if (gm.cost && gs.tk < gm.cost) { toast(t("gmNeedTk")); break; } writePool(); save(); location.href = "games/" + v + "/index.html"; break; }
       case "back": go("home", {}, "back"); break;
       case "gcat": GL.cat = v; document.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-v") === v); }); gid("glist").innerHTML = glossList(); break;
@@ -1038,6 +1239,7 @@
 
   /* ------------------------------------------------------------ boot */
   applySize();
+  document.addEventListener("input", function (e) { if (e.target && e.target.id === "qsearch") { QR.q = e.target.value; var qd = document.querySelector('.screen[data-view="quran"] #qdir') || gid("qdir"); if (qd) qd.innerHTML = renderQuranList(); } });
   if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("./sw.js").catch(function () {});
   loadVideos().then(function () {
     if (route.name === "home" && $view.firstElementChild && $view.firstElementChild.getAttribute("data-view") === "home") go("home", {}, "fade");

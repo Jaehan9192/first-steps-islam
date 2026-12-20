@@ -655,3 +655,44 @@ html[dir="rtl"] .dial,html[dir="rtl"] .compass{direction:ltr}
 .gcard .go{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary);flex:none}
 .gcard.lock{opacity:.6} .gcard.lock img{filter:grayscale(.7)}
 html[dir="rtl"] .gban, html[dir="rtl"] .gcard{text-align:right}
+
+/* v7: Quran Reader */
+.qban{margin-bottom:10px}
+.qhead{display:block;margin-bottom:10px}
+.qhead h1{margin:0 0 3px}
+.qsearch{width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;margin-bottom:10px}
+.qtabs{display:flex;gap:6px;margin-bottom:12px}
+.qtab{flex:1;appearance:none;border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:8px 6px;border-radius:12px;cursor:pointer;white-space:nowrap}
+.qtab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.qcont{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:12px 14px;border-radius:16px;border:1px solid var(--gold);background:linear-gradient(135deg,rgba(198,154,67,.14),rgba(11,61,48,.06));color:var(--ink);cursor:pointer;margin-bottom:10px}
+.qkursi{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:13px 14px;border-radius:16px;border:1px solid var(--gold);background:var(--card);color:var(--ink);cursor:pointer;margin-bottom:12px;box-shadow:0 4px 14px rgba(198,154,67,.12)}
+.qkursi-ic{width:40px;height:40px;border-radius:12px;background:var(--accent);color:#f6df96;display:grid;place-items:center;font-weight:800;font-size:14px;flex:0 0 auto}
+.qlist{display:flex;flex-direction:column;gap:8px}
+.qrow{display:flex;align-items:center;gap:11px;width:100%;text-align:start;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.qrow:active{transform:scale(.99)}
+.qnum{width:34px;height:34px;border-radius:10px;background:var(--soft);color:var(--accent);font-weight:800;font-size:13px;display:grid;place-items:center;flex:0 0 auto}
+.qmid{flex:1;min-width:0}
+.qmid b{display:block;font-size:14.5px;line-height:1.25}
+.qmid small{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qright{text-align:end;flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.qar-name{font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif;font-size:19px;font-weight:700;color:var(--accent);line-height:1.3}
+.qoff{font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(20,115,82,.12);color:var(--accent)}
+.qr-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.qr-fbtns{display:inline-flex;gap:4px}
+.qr-fbtn{appearance:none;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;cursor:pointer}
+.qr-fbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.qr-audio{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+.qr-audio b{display:block;font-size:13px}
+.qr-audio small{display:block;font-size:11.5px;color:var(--muted)}
+.qr-bism{text-align:center;font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif;font-size:24px;color:var(--accent);padding:12px 10px;margin-bottom:10px;border-radius:14px;background:var(--soft);line-height:1.8}
+.qayah{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.qayah-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.qbm{appearance:none;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;cursor:pointer}
+.qbm.on{border-color:var(--gold);background:rgba(198,154,67,.16);color:var(--accent)}
+.qayah .ar{font-family:"Noto Naskh Arabic","Noto Sans Arabic",serif;line-height:2.05;text-align:right;color:var(--ink);margin:4px 0 8px}
+.qayah.fs-s .ar{font-size:20px}
+.qayah.fs-m .ar{font-size:25px}
+.qayah.fs-l .ar{font-size:31px}
+.qayah .kpr{font-size:13px;font-weight:600;color:var(--accent);margin:4px 0 6px;line-height:1.5}
+.qayah .mn{font-size:14.5px;color:var(--ink);line-height:1.6}
+.qr-attr{text-align:center;font-size:11.5px;color:var(--muted);margin:14px 0 6px}
