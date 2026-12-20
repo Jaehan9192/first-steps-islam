@@ -13,7 +13,7 @@
   function t(k) { var v = (S[lang] || {})[k]; if (v === undefined) v = S.en[k]; if (v === undefined) v = (S.ko || {})[k]; return v === undefined ? k : v; }
   var de = document.documentElement;
   de.lang = lang; de.dir = RTL[lang] ? "rtl" : "ltr"; de.setAttribute("data-lang", lang);
-  function G(o) { o = o || rd(); var g = o.games || {}; var d = { tk: 0, earned: 0, answered: 0, sfx: false, recent: [], jump: { open: 1, stars: {}, best: {}, cleared: {} }, defend: { best: 0, wins: 0 } };
+  function G(o) { o = o || rd(); var g = o.games || {}; var d = { tk: 1, earned: 0, answered: 0, sfx: false, recent: [], dhikr: { done: 0, bestSec: null, theme: "ice", phrase: 0 }, defend: { best: 0, wins: 0, bestCombo: 0 } };
     for (var k in d) if (!(k in g)) g[k] = d[k]; o.games = g; return o; }
   function upd(fn) { var o = G(rd()); fn(o.games, o); wr(o); return o.games; }
   function games() { return G(rd()).games; }
@@ -66,7 +66,7 @@
       g.gain.setValueAtTime(vol || 0.05, t0); g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur); o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + dur + 0.02); } catch (e) {}
   }
   var FX = { jump: [[330, 620, 0.12, 0.04, "square"]], coin: [[880, 1320, 0.07, 0.035, "square"], [1320, 1760, 0.08, 0.03, "square", 0.06]], good: [[523, 523, 0.09, 0.04, "triangle"], [659, 659, 0.09, 0.04, "triangle", 0.09], [784, 784, 0.16, 0.04, "triangle", 0.18]],
-    soft: [[392, 330, 0.18, 0.035, "triangle"]], bump: [[180, 120, 0.08, 0.05, "square"]], hurt: [[300, 150, 0.2, 0.04, "sawtooth"]], bounce: [[260, 520, 0.1, 0.04, "square"]], light: [[600, 900, 0.25, 0.03, "sine"]], tap: [[700, 400, 0.06, 0.03, "triangle"]], clear: [[523, 523, 0.1, 0.04, "triangle"], [659, 659, 0.1, 0.04, "triangle", 0.1], [784, 784, 0.1, 0.04, "triangle", 0.2], [1046, 1046, 0.3, 0.04, "triangle", 0.3]] };
+    soft: [[392, 330, 0.18, 0.035, "triangle"]], bump: [[180, 120, 0.08, 0.05, "square"]], hurt: [[300, 150, 0.2, 0.04, "sawtooth"]], bounce: [[260, 520, 0.1, 0.04, "square"]], light: [[600, 900, 0.25, 0.03, "sine"]], tap: [[700, 400, 0.06, 0.03, "triangle"]], water: [[520, 920, 0.09, 0.035, "sine"], [920, 680, 0.07, 0.025, "triangle", 0.06]], shield: [[330, 660, 0.14, 0.04, "triangle"], [660, 990, 0.22, 0.035, "sine", 0.08]], step: [[420, 680, 0.08, 0.03, "sine"]], clear: [[523, 523, 0.1, 0.04, "triangle"], [659, 659, 0.1, 0.04, "triangle", 0.1], [784, 784, 0.1, 0.04, "triangle", 0.2], [1046, 1046, 0.3, 0.04, "triangle", 0.3]] };
   function sfx(n) { if (!sfxOn() || !FX[n]) return; FX[n].forEach(function (a) { tone(a[0], a[1], a[2], a[3], a[4], a[5]); }); }
   function exit(hash) { location.href = "../../index.html#" + (hash || "games"); }
   window.FSG = { lang: lang, rtl: !!RTL[lang], t: t, esc: esc, games: games, upd: upd, tickets: tickets, spend: spend, pool: pool, nextQ: nextQ, ask: ask, sfx: sfx, sfxOn: sfxOn, setSfx: setSfx, exit: exit };

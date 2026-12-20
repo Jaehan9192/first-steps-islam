@@ -9,7 +9,7 @@ html,body{margin:0;height:100%;background:var(--g-deep);font-family:var(--f-body
 html[data-lang="ur"] body{line-height:2.1} html[data-lang="ar"] body{line-height:1.8} html[data-lang="bn"] body{line-height:1.7}
 [hidden]{display:none!important}
 .fsg-ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,30,24,.62);backdrop-filter:blur(2px)}
-.fsg-card{width:100%;max-width:380px;max-height:100%;overflow:auto;background:var(--card);border:1px solid rgba(198,160,74,.5);border-radius:20px;padding:18px 16px;box-shadow:0 16px 40px rgba(0,0,0,.35);text-align:center}
+.fsg-card{color:#163026;width:100%;max-width:380px;max-height:100%;overflow:auto;background:var(--card);border:1px solid rgba(198,160,74,.5);border-radius:20px;padding:18px 16px;box-shadow:0 16px 40px rgba(0,0,0,.35);text-align:center}
 .fsg-kick{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.02em;color:var(--gold-b);background:var(--g-deep);border-radius:999px;padding:4px 12px;margin-bottom:10px}
 .fsg-q{font-size:18px;font-weight:800;line-height:1.45;margin:4px 0 14px;text-align:start}
 .fsg-opts{display:grid;gap:8px}
