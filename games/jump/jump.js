@@ -153,6 +153,16 @@
     pendingSteps: 0
   };
 
+  /* v9 polish: per-skin landing shockwave + sparkle burst palettes */
+  var SKIN_FX = {
+    light:     { ring: "#fff4c2", ring2: "#ffffff", burst: ["#ffffff", "#ffe680", "#fff8dc", "#ffe680"], shape: "dot" },
+    lantern:   { ring: "#ffb347", ring2: "#ffe1a0", burst: ["#ff9a3c", "#ffd27a", "#fff1b8", "#ff7a1f"], shape: "ember" },
+    starlight: { ring: "#9fd4ff", ring2: "#e6f0ff", burst: ["#cfe8ff", "#ffffff", "#9fb8ff", "#e6f0ff"], shape: "star" },
+    emerald:   { ring: "#5ff0b8", ring2: "#d0ffec", burst: ["#6df0bc", "#b8ffdf", "#3fd69a", "#eafff6"], shape: "leaf" },
+    dawn:      { ring: "#ffb08a", ring2: "#ffd9c2", burst: ["#ffb08a", "#ffd6a0", "#ff8fa3", "#fff0e0"], shape: "dot" },
+    master:    { ring: "#ffd95c", ring2: "#88fff0", burst: ["#ffe27a", "#fff8dc", "#88fff0", "#ffd24a"], shape: "star" }
+  };
+
   function activeSkin() { return getSkinDef(state.previewSkin || state.skin); }
 
   var parts = [], rings = [], trail = [], butterflies = [], snow = [], lavaBubbles = [];
@@ -366,12 +376,13 @@
 
     var u = state.step / GOAL;
     var sk = activeSkin();
-    var pCol = u > 0.68 ? "#ffe680" : sk.trail;
-    rings.push({ z: state.step, r: 0, life: 1, col: pCol });
+    var fx = SKIN_FX[sk.id] || SKIN_FX.light;
+    var pCol = fx.ring;
+    rings.push({ z: state.step, r: 0, life: 1, col: pCol, col2: fx.ring2, skin: sk.id });
     var burstN = state.step % 10 === 0 ? 22 : 10;
     for (var i = 0; i < burstN; i++) {
       var a = Math.random() * 6.28, spd = 35 + Math.random() * 88;
-      parts.push({ x: W * 0.5 + (Math.random() - 0.5) * 28, y: H * 0.66, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 52, life: 0.7 + Math.random() * 0.55, max: 1.25, sz: 2 + Math.random() * 3.4, col: i % 3 === 0 ? "#ffffff" : i % 2 ? pCol : sk.accent });
+      parts.push({ x: W * 0.5 + (Math.random() - 0.5) * 28, y: H * 0.66, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 52, life: 0.7 + Math.random() * 0.55, max: 1.25, sz: 2 + Math.random() * 3.4, col: fx.burst[i % fx.burst.length], shape: fx.shape });
     }
     $("pFill").style.width = state.step + "%";
     $("cntTxt").textContent = state.step + " / " + GOAL;
@@ -559,6 +570,116 @@
   $("bSfx").onclick = function () { F.setSfx(!F.sfxOn()); renderUI(); F.sfx("step"); };
   $("bSetup").onclick = function () { hudOpen = !hudOpen; syncSelHud(); };
 
+  /* ---------- v9: illustrated painted backgrounds (same-origin .webp, procedural fallback while loading) ---------- */
+  var BG_ART = {}, BG_NAMES = ["inferno", "ice", "rope", "paradise"];
+  BG_NAMES.forEach(function (nm) {
+    var im = new Image();
+    im.decoding = "async";
+    im.onload = function () { if (im.naturalWidth > 0) BG_ART[nm] = im; };
+    im.onerror = function () { BG_ART[nm] = null; };
+    im.src = "bg/" + nm + ".webp";
+  });
+  var THEME_BG = { lava: "inferno", ice: "ice", rope: "rope" };
+  function drawCoverArt(img, zoom, shiftY) {
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    var sc = Math.max(W / iw, H / ih) * zoom;
+    var dw = iw * sc, dh = ih * sc;
+    var dx = (W - dw) / 2;
+    var dy = (H - dh) / 2 + shiftY;
+    // keep the canvas fully covered even after the parallax shift
+    dy = clamp(dy, H - dh, 0) ;
+    if (dy > 0) dy = 0;
+    ctx.drawImage(img, dx, dy, dw, dh);
+  }
+  /* returns true when the painted art was drawn (so the flat vector backdrop can be skipped) */
+  function drawPaintedBackdrop(now) {
+    var dark = BG_ART[THEME_BG[state.theme] || "inferno"];
+    var para = BG_ART.paradise;
+    if (!dark) return false;
+    var step = state.step;
+    // steps 0..62 stay intensely dark & dramatic; 62..100 cross-fade into paradise
+    var pA = smooth((step - 62) / 38);
+    if (pA > 0 && !para) pA = 0;
+    var cam = clamp(state.camZ, 0, GOAL);
+    // subtle vertical parallax: the painted world slowly drifts as we hop forward
+    var drift = (cam / GOAL) * H * 0.035 + Math.sin(now * 0.0004) * 1.5;
+    ctx.save();
+    if (pA < 1) {
+      drawCoverArt(dark, 1.05 + (cam / GOAL) * 0.05, drift);
+      // deepen the mood at the edges so the path & runner read clearly
+      var vg = ctx.createRadialGradient(W * 0.5, H * 0.55, Math.min(W, H) * 0.28, W * 0.5, H * 0.55, Math.max(W, H) * 0.78);
+      vg.addColorStop(0, "rgba(0,0,0,0)");
+      vg.addColorStop(1, state.theme === "lava" ? "rgba(10,0,2,0.42)" : "rgba(0,2,10,0.40)");
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+      if (state.theme === "lava") {
+        var pulse = 0.8 + Math.sin(now * 0.0035) * 0.2;
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        var lg = ctx.createRadialGradient(W * 0.5, H * 0.42, 4, W * 0.5, H * 0.42, W * 0.7);
+        lg.addColorStop(0, "rgba(255, 90, 20, " + (0.16 * pulse) + ")");
+        lg.addColorStop(1, "rgba(255, 60, 10, 0)");
+        ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+    }
+    if (pA > 0) {
+      ctx.globalAlpha = pA;
+      drawCoverArt(para, 1.05 + pA * 0.04, drift * 0.6);
+      ctx.globalAlpha = 1;
+      // golden light bloom peaking mid-transition
+      var bloom = Math.sin(pA * Math.PI);
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      var bg2 = ctx.createRadialGradient(W * 0.5, H * 0.26, 4, W * 0.5, H * 0.26, H * 0.8);
+      bg2.addColorStop(0, "rgba(255, 236, 170, " + (0.42 * bloom + 0.10 * pA) + ")");
+      bg2.addColorStop(0.5, "rgba(255, 214, 120, " + (0.18 * bloom + 0.04 * pA) + ")");
+      bg2.addColorStop(1, "rgba(255, 200, 100, 0)");
+      ctx.fillStyle = bg2; ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+    // v9 polish: soft rising golden-dawn veil across the horizon (steps 70..84)
+    // hides the faint dark-river / paradise-stream ghosting mid cross-fade
+    var veil = smooth((step - 68) / 7) * (1 - smooth((step - 80) / 7));
+    if (veil > 0.01 && para) {
+      var hy = H * 0.41;
+      var rise = smooth((step - 68) / 16); // veil slowly rises as dawn breaks
+      ctx.save();
+      var vg2 = ctx.createLinearGradient(0, hy - H * (0.30 + rise * 0.10), 0, hy + H * 0.34);
+      vg2.addColorStop(0, "rgba(255, 214, 140, 0)");
+      vg2.addColorStop(0.42, "rgba(255, 222, 150, " + (0.62 * veil) + ")");
+      vg2.addColorStop(0.58, "rgba(255, 236, 186, " + (0.80 * veil) + ")");
+      vg2.addColorStop(0.80, "rgba(255, 214, 140, " + (0.66 * veil) + ")");
+      vg2.addColorStop(1, "rgba(255, 206, 130, " + (0.58 * veil) + ")");
+      ctx.fillStyle = vg2; ctx.fillRect(0, 0, W, H);
+      // warm golden wash over the lower river/stream area so the ghosted lava cracks melt away
+      ctx.fillStyle = "rgba(255, 212, 138, " + (0.34 * veil) + ")"; ctx.fillRect(0, hy + H * 0.30, W, H);
+      ctx.globalCompositeOperation = "lighter";
+      var sun = ctx.createRadialGradient(W * 0.5, hy - H * 0.02 * rise, 2, W * 0.5, hy - H * 0.02 * rise, W * 0.75);
+      sun.addColorStop(0, "rgba(255, 248, 220, " + (0.70 * veil) + ")");
+      sun.addColorStop(0.35, "rgba(255, 214, 130, " + (0.34 * veil) + ")");
+      sun.addColorStop(1, "rgba(255, 190, 100, 0)");
+      ctx.fillStyle = sun; ctx.fillRect(0, 0, W, H);
+      // gentle sun rays fanning from the horizon
+      for (var vr = 0; vr < 9; vr++) {
+        var va = Math.PI * 0.5 + (vr - 4) * 0.2 + Math.sin(now * 0.0006 + vr) * 0.02;
+        var vl = H * 0.9, vsp = 0.035;
+        var rg = ctx.createLinearGradient(W * 0.5, hy, W * 0.5 + Math.cos(va) * vl, hy + Math.sin(va) * vl);
+        rg.addColorStop(0, "rgba(255, 238, 180, " + (0.30 * veil) + ")");
+        rg.addColorStop(1, "rgba(255, 238, 180, 0)");
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.moveTo(W * 0.5, hy);
+        ctx.lineTo(W * 0.5 + Math.cos(va - vsp) * vl, hy + Math.sin(va - vsp) * vl);
+        ctx.lineTo(W * 0.5 + Math.cos(va + vsp) * vl, hy + Math.sin(va + vsp) * vl);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+    // soft dark band at the very bottom keeps the dock/tap button legible
+    var bt = ctx.createLinearGradient(0, H * 0.86, 0, H);
+    bt.addColorStop(0, "rgba(0,0,0,0)"); bt.addColorStop(1, pA > 0.5 ? "rgba(4,20,12,0.38)" : "rgba(0,0,0,0.45)");
+    ctx.fillStyle = bt; ctx.fillRect(0, H * 0.86, W, H * 0.14);
+    ctx.restore();
+    return true;
+  }
+
   /* ---------- 2.5D Perspective Rendering ---------- */
   function proj(wx, wy, dz) {
     var horizonY = H * 0.41;
@@ -656,6 +777,7 @@
   }
 
   function drawSkyAndVista(u, now) {
+    if (drawPaintedBackdrop(now)) return;
     var th = state.theme;
     var hy = H * 0.41;
     // Keep step 0..64 deeply dark & intense; dramatic transformation 65..100!
@@ -871,7 +993,11 @@
         var dz = i - state.camZ; if (dz < -0.6) continue;
         var pt = proj(0, 0, dz);
         var rad = clamp(pt.s * 0.058, 2, 11);
-        ctx.fillStyle = i <= state.step ? "#ffe680" : "rgba(255,255,255,.8)";
+        if (BG_ART.rope) {
+          ctx.fillStyle = "rgba(4,4,14,0.55)";
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, rad * 1.9, 0, 6.29); ctx.fill();
+        }
+        ctx.fillStyle = i <= state.step ? "#ffe680" : "rgba(255,255,255,.92)";
         ctx.beginPath(); ctx.arc(pt.x, pt.y, rad, 0, 6.29); ctx.fill();
       }
       return;
@@ -885,7 +1011,7 @@
       var ph = clamp(pt2.s * 0.095, 4, 36);
       var doneStep = k <= state.step;
 
-      var topCol = th === "lava" ? mixHex("#291518", "#f7f1dd", pT) : mixHex("#67d6ff", "#e8f9e4", pT);
+      var topCol = th === "lava" ? mixHex("#3a2024", "#fbf6e4", pT) : mixHex("#7fdcff", "#eefbe9", pT);
       var rimCol = doneStep ? "#ffe680" : (th === "lava" ? mixHex("#ff681f", "#f0c85a", pT) : mixHex("#c7f6ff", "#f5dc88", pT));
       var sideCol = th === "lava" ? mixHex("#14080a", "#1f8a6e", pT) : mixHex("#1b426b", "#2a8058", pT);
 
@@ -894,6 +1020,13 @@
       if (th === "lava" && pT < 0.7 && dz2 < 7) {
         ctx.fillStyle = "rgba(255, 80, 15, " + ((1 - pT) * 0.28) + ")";
         ctx.beginPath(); ctx.ellipse(pt2.x, pt2.y + ph * 0.55, pw * 0.62, ph * 0.65, 0, 0, 6.29); ctx.fill();
+      }
+      // v9: soft drop shadow + dark outline so stones pop against the painted art
+      if (BG_ART[THEME_BG[th] || "inferno"]) {
+        ctx.fillStyle = "rgba(0,0,0,0.38)";
+        ctx.beginPath(); ctx.ellipse(pt2.x, pt2.y + ph * 0.75, pw * 0.58, ph * 0.62, 0, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "rgba(6,4,10,0.85)";
+        ctx.beginPath(); ctx.ellipse(pt2.x, pt2.y + ph * 0.40, pw * 0.53, ph * 0.60, 0, 0, 6.29); ctx.fill();
       }
       ctx.fillStyle = sideCol;
       ctx.beginPath(); ctx.ellipse(pt2.x, pt2.y + ph * 0.36, pw * 0.5, ph * 0.54, 0, 0, 6.29); ctx.fill();
@@ -932,8 +1065,17 @@
       trail.push({ x: pt.x + (Math.random() - 0.5) * 8, y: pt.y - sc * 0.45, life: 0.45, max: 0.45, col: sk.trail, sz: 3 + Math.random() * 4, skin: sk.id });
     }
 
+    // v9: contrast halo behind the runner so the faceless silhouette pops on painted art
+    if (BG_ART[THEME_BG[state.theme] || "inferno"]) {
+      var halo = ctx.createRadialGradient(pt.x, pt.y - sc * 0.55, sc * 0.2, pt.x, pt.y - sc * 0.55, sc * 1.25);
+      var parNow = smooth((state.step - 62) / 38) > 0.5;
+      halo.addColorStop(0, parNow ? "rgba(255, 246, 214, 0.42)" : "rgba(0, 0, 0, 0.46)");
+      halo.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(pt.x, pt.y - sc * 0.55, sc * 1.25, 0, 6.29); ctx.fill();
+    }
+
     // Ground shadow
-    ctx.fillStyle = "rgba(0,0,0,0.34)";
+    ctx.fillStyle = "rgba(0,0,0,0.48)";
     ctx.beginPath(); ctx.ellipse(gPt.x, gPt.y, sc * (0.36 - arcY * 0.12), sc * 0.12, 0, 0, 6.29); ctx.fill();
 
     var sx = 1 + state.squash * 0.22 - (arcY > 0.1 ? 0.08 : 0);
@@ -944,6 +1086,35 @@
     ctx.translate(pt.x, pt.y);
     ctx.scale(sx, sy);
 
+    // v9 polish: animated fluttering cloak ribbon trailing behind the faceless runner
+    (function () {
+      var air = clamp(arcY / 0.96, 0, 1);
+      var flut = 0.55 + air * 0.75;            // ribbon streams further while airborne
+      var w1 = Math.sin(now * 0.011) * 0.10, w2 = Math.sin(now * 0.017 + 1.3) * 0.12;
+      var len = sc * (0.55 + flut * 0.75);
+      var ribCol = sk.id === "master" ? "255, 222, 120" : sk.aura;
+      ctx.save();
+      var rg = ctx.createLinearGradient(0, -sc * 0.6, -len * 0.9, -sc * 0.2 + len * 0.35);
+      rg.addColorStop(0, "rgba(" + ribCol + ", 0.78)");
+      rg.addColorStop(1, "rgba(" + ribCol + ", 0)");
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(-sc * 0.06, -sc * 0.70);
+      ctx.quadraticCurveTo(-len * 0.55, -sc * (0.62 - air * 0.25) + w1 * sc, -len, -sc * (0.30 - air * 0.55) + w2 * sc);
+      ctx.lineTo(-len * 0.92, -sc * (0.12 - air * 0.50) + w2 * sc * 1.2);
+      ctx.quadraticCurveTo(-len * 0.45, -sc * (0.30 - air * 0.18) + w1 * sc, sc * 0.02, -sc * 0.46);
+      ctx.closePath(); ctx.fill();
+      // second thinner ribbon for flutter depth
+      ctx.globalAlpha = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(-sc * 0.02, -sc * 0.62);
+      ctx.quadraticCurveTo(-len * 0.5, -sc * (0.40 - air * 0.2) - w2 * sc, -len * 0.85, -sc * (0.02 - air * 0.42) - w1 * sc);
+      ctx.lineTo(-len * 0.74, sc * (0.10 + air * 0.36) - w1 * sc);
+      ctx.quadraticCurveTo(-len * 0.4, -sc * (0.18 - air * 0.1) - w2 * sc, sc * 0.04, -sc * 0.40);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    })();
+
     // Skin-specific aura glow
     var auraR = sc * (sk.id === "master" ? 1.25 : 0.98);
     var aura = ctx.createRadialGradient(0, -sc * 0.56, 2, 0, -sc * 0.56, auraR);
@@ -951,19 +1122,74 @@
     aura.addColorStop(1, "rgba(" + sk.aura + ", 0)");
     ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(0, -sc * 0.56, auraR, 0, 6.29); ctx.fill();
 
-    // Skin special back effects (dawn sunbeam rings / master radiant wings)
+    // v9 polish: richer back effects — radiant rose-gold dawn halo / luminous golden twin light-wings
     if (sk.id === "dawn") {
-      ctx.strokeStyle = "rgba(255, 214, 150, 0.55)"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, -sc * 0.62, sc * (0.48 + Math.sin(now * 0.006) * 0.06), 0, 6.29); ctx.stroke();
+      ctx.save();
+      var dpulse = 0.5 + 0.5 * Math.sin(now * 0.004);
+      var dg = ctx.createRadialGradient(0, -sc * 0.66, sc * 0.3, 0, -sc * 0.66, sc * 0.95);
+      dg.addColorStop(0, "rgba(255, 190, 160, 0)");
+      dg.addColorStop(0.7, "rgba(255, 176, 140, " + (0.22 + dpulse * 0.12) + ")");
+      dg.addColorStop(1, "rgba(255, 200, 170, 0)");
+      ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(0, -sc * 0.66, sc * 0.95, 0, 6.29); ctx.fill();
+      // rose-gold halo ring behind the head, slowly rotating with sparkle beads
+      ctx.translate(0, -sc * 0.92);
+      ctx.rotate(now * 0.0008);
+      ctx.scale(1, 0.36);
+      ctx.strokeStyle = "rgba(255, 196, 160, 0.95)"; ctx.lineWidth = Math.max(1.8, sc * 0.05);
+      ctx.shadowColor = "rgba(255, 170, 130, 0.9)"; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(0, 0, sc * 0.36, 0, 6.29); ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(255, 226, 200, 0.7)"; ctx.lineWidth = Math.max(1, sc * 0.02);
+      ctx.beginPath(); ctx.arc(0, 0, sc * 0.43, 0, 6.29); ctx.stroke();
+      for (var db = 0; db < 6; db++) {
+        var da = db * Math.PI / 3 + now * 0.001;
+        ctx.fillStyle = db % 2 ? "#fff1e4" : "#ffc4a8";
+        ctx.beginPath(); ctx.arc(Math.cos(da) * sc * 0.36, Math.sin(da) * sc * 0.36, sc * 0.035, 0, 6.29); ctx.fill();
+      }
+      ctx.restore();
+      // soft dawn rays behind shoulders
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      for (var dr = 0; dr < 7; dr++) {
+        var dra = -Math.PI + (dr + 0.5) * Math.PI / 7;
+        ctx.strokeStyle = "rgba(255, 200, 160, " + (0.18 + 0.1 * Math.sin(now * 0.003 + dr)) + ")";
+        ctx.lineWidth = Math.max(1.5, sc * 0.05);
+        ctx.beginPath(); ctx.moveTo(Math.cos(dra) * sc * 0.42, -sc * 0.66 + Math.sin(dra) * sc * 0.42);
+        ctx.lineTo(Math.cos(dra) * sc * 0.8, -sc * 0.66 + Math.sin(dra) * sc * 0.8); ctx.stroke();
+      }
+      ctx.restore();
     } else if (sk.id === "master") {
-      ctx.fillStyle = "rgba(255, 240, 160, 0.34)";
+      var flap = Math.sin(now * 0.007) * 0.10 + (arcY > 0.05 ? 0.14 : 0);
+      ctx.save();
       [-1, 1].forEach(function (dir) {
-        ctx.beginPath();
-        ctx.moveTo(0, -sc * 0.64);
-        ctx.quadraticCurveTo(dir * sc * 0.68, -sc * (0.98 + wind), dir * sc * 0.82, -sc * 0.42);
-        ctx.quadraticCurveTo(dir * sc * 0.38, -sc * 0.42, 0, -sc * 0.48);
-        ctx.closePath(); ctx.fill();
+        ctx.save(); ctx.scale(dir, 1);
+        // outer luminous wing glow
+        ctx.shadowColor = "rgba(255, 220, 110, 0.95)"; ctx.shadowBlur = 16;
+        var wg = ctx.createLinearGradient(0, -sc * 0.7, sc * 1.15, -sc * 0.9);
+        wg.addColorStop(0, "rgba(255, 250, 225, 0.95)");
+        wg.addColorStop(0.55, "rgba(255, 216, 96, 0.78)");
+        wg.addColorStop(1, "rgba(255, 190, 60, 0.10)");
+        ctx.fillStyle = wg;
+        // three feather layers
+        for (var fw = 0; fw < 3; fw++) {
+          ctx.globalAlpha = 1 - fw * 0.22;
+          ctx.beginPath();
+          ctx.moveTo(sc * 0.04, -sc * (0.66 - fw * 0.07));
+          ctx.quadraticCurveTo(sc * (0.62 + fw * 0.12), -sc * (1.12 + flap + fw * 0.10), sc * (1.18 - fw * 0.10), -sc * (0.70 + flap - fw * 0.16));
+          ctx.quadraticCurveTo(sc * (0.86 - fw * 0.06), -sc * (0.62 - fw * 0.10), sc * 0.50, -sc * (0.46 - fw * 0.06));
+          ctx.quadraticCurveTo(sc * 0.24, -sc * (0.44 - fw * 0.05), sc * 0.04, -sc * (0.52 - fw * 0.06));
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+        // feather vein lines
+        ctx.strokeStyle = "rgba(255, 255, 240, 0.55)"; ctx.lineWidth = Math.max(1, sc * 0.018);
+        for (var fv = 0; fv < 4; fv++) {
+          ctx.beginPath(); ctx.moveTo(sc * 0.12, -sc * 0.60);
+          ctx.quadraticCurveTo(sc * (0.5 + fv * 0.1), -sc * (0.78 + fv * 0.05 + flap * 0.5), sc * (0.78 + fv * 0.1), -sc * (0.62 + flap - fv * 0.07));
+          ctx.stroke();
+        }
+        ctx.restore();
       });
+      ctx.restore();
     }
 
     var swing = Math.sin(ht * Math.PI) * 0.7;
@@ -977,13 +1203,17 @@
     // Flowing cloak silhouette (clean stylized robe/cape, rim-lit in volcanic abyss)
     ctx.fillStyle = sk.cloak;
     ctx.shadowColor = state.theme === "lava" && u < 0.65 ? "rgba(255, 110, 35, 0.85)" : "rgba(" + sk.aura + ", 0.85)";
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = 18;
     ctx.beginPath();
     ctx.moveTo(0, -sc * 0.78);
     ctx.quadraticCurveTo(-sc * (0.34 + wind * 0.5), -sc * 0.46, -sc * (0.30 + wind * 0.7), -sc * 0.12);
     ctx.quadraticCurveTo(0, -sc * 0.06, sc * (0.30 + wind * 0.4), -sc * 0.12);
     ctx.quadraticCurveTo(sc * (0.34 + wind * 0.2), -sc * 0.46, 0, -sc * 0.78);
     ctx.closePath(); ctx.fill();
+    // v9: thin bright rim line for clean separation from the background
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(" + sk.aura + ", 0.55)"; ctx.lineWidth = Math.max(1.2, sc * 0.03);
+    ctx.stroke();
 
     // Cloak trim hem
     ctx.strokeStyle = sk.trim; ctx.lineWidth = Math.max(2, sc * 0.055);
@@ -1006,34 +1236,150 @@
     ctx.strokeStyle = sk.trim; ctx.lineWidth = Math.max(1.8, sc * 0.045);
     ctx.beginPath(); ctx.arc(0, -sc * 0.89, sc * 0.165, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
 
-    // Skin orbiting props: Desert Lantern floating lantern / Emerald floating leaves / Starlight stars
-    if (sk.id === "lantern") {
-      var lx = sc * 0.44 + Math.cos(now * 0.004) * sc * 0.06;
-      var ly = -sc * 0.66 + Math.sin(now * 0.005) * sc * 0.08;
-      var lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, sc * 0.32);
-      lg.addColorStop(0, "rgba(255, 240, 150, 0.95)");
-      lg.addColorStop(1, "rgba(255, 160, 40, 0)");
-      ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly, sc * 0.32, 0, 6.29); ctx.fill();
-      ctx.fillStyle = "#fff5b8"; ctx.beginPath(); ctx.arc(lx, ly, sc * 0.075, 0, 6.29); ctx.fill();
-    } else if (sk.id === "emerald") {
-      for (var lf = 0; lf < 3; lf++) {
-        var la = now * 0.003 + lf * 2.1;
-        var lfx = Math.cos(la) * sc * 0.44, lfy = -sc * 0.56 + Math.sin(la * 1.4) * sc * 0.18;
-        ctx.fillStyle = "#7af5c4";
-        ctx.beginPath(); ctx.ellipse(lfx, lfy, sc * 0.08, sc * 0.04, la, 0, 6.29); ctx.fill();
+    // v9 polish: richer orbiting props per skin
+    if (sk.id === "light") {
+      for (var lo = 0; lo < 3; lo++) {
+        var loa = now * 0.0025 + lo * 2.09;
+        ctx.fillStyle = "rgba(255, 250, 225, " + (0.55 + 0.4 * Math.sin(now * 0.005 + lo)) + ")";
+        ctx.beginPath(); ctx.arc(Math.cos(loa) * sc * 0.46, -sc * 0.56 + Math.sin(loa) * sc * 0.2, sc * 0.035, 0, 6.29); ctx.fill();
+      }
+    } else if (sk.id === "lantern") {
+      // warm glowing brass lantern swinging on a short chain beside the runner
+      var swA = Math.sin(now * 0.004) * 0.22;
+      var ax = sc * 0.40, ay = -sc * 0.70;
+      var lx = ax + Math.sin(swA) * sc * 0.22;
+      var ly = ay + Math.cos(swA) * sc * 0.22;
+      var flick = 0.85 + Math.sin(now * 0.013) * 0.1 + Math.sin(now * 0.031) * 0.05;
+      var lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, sc * 0.55);
+      lg.addColorStop(0, "rgba(255, 226, 130, " + (0.85 * flick) + ")");
+      lg.addColorStop(0.45, "rgba(255, 160, 50, " + (0.35 * flick) + ")");
+      lg.addColorStop(1, "rgba(255, 140, 30, 0)");
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly, sc * 0.55, 0, 6.29); ctx.fill();
+      ctx.save(); ctx.translate(lx, ly); ctx.rotate(swA);
+      ctx.strokeStyle = "#b8862b"; ctx.lineWidth = Math.max(1, sc * 0.022);
+      ctx.beginPath(); ctx.moveTo(0, -sc * 0.25); ctx.lineTo(0, -sc * 0.15); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -sc * 0.15, sc * 0.05, Math.PI, 0); ctx.stroke();
+      // brass cap
+      ctx.fillStyle = "#c9963a";
+      ctx.beginPath(); ctx.moveTo(-sc * 0.09, -sc * 0.10); ctx.lineTo(0, -sc * 0.18); ctx.lineTo(sc * 0.09, -sc * 0.10); ctx.closePath(); ctx.fill();
+      // glass body with warm flame
+      var gl = ctx.createLinearGradient(0, -sc * 0.10, 0, sc * 0.12);
+      gl.addColorStop(0, "#fff3b0"); gl.addColorStop(1, "#ff9d2e");
+      ctx.fillStyle = gl;
+      ctx.beginPath(); ctx.moveTo(-sc * 0.075, -sc * 0.10); ctx.lineTo(sc * 0.075, -sc * 0.10);
+      ctx.lineTo(sc * 0.095, sc * 0.10); ctx.lineTo(-sc * 0.095, sc * 0.10); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(255, 255, 235, " + flick + ")";
+      ctx.beginPath(); ctx.ellipse(0, sc * 0.01, sc * 0.03, sc * 0.055, 0, 0, 6.29); ctx.fill();
+      // brass frame lines + base
+      ctx.strokeStyle = "#8a5f1c"; ctx.lineWidth = Math.max(1, sc * 0.02);
+      ctx.strokeRect(-sc * 0.085, -sc * 0.10, sc * 0.17, sc * 0.20);
+      ctx.fillStyle = "#b8862b"; ctx.fillRect(-sc * 0.11, sc * 0.10, sc * 0.22, sc * 0.035);
+      ctx.restore();
+      // drifting warm sparks
+      for (var lsp = 0; lsp < 4; lsp++) {
+        var lph = ((now * 0.0006 + lsp * 0.25) % 1);
+        ctx.fillStyle = "rgba(255, 210, 110, " + (1 - lph) * 0.9 + ")";
+        ctx.beginPath(); ctx.arc(lx + Math.sin(lsp * 2.3 + now * 0.003) * sc * 0.12, ly - sc * 0.2 - lph * sc * 0.35, sc * 0.022, 0, 6.29); ctx.fill();
       }
     } else if (sk.id === "starlight") {
-      for (var ss = 0; ss < 3; ss++) {
-        var sa = now * 0.0035 + ss * 2.09;
-        var ssx = Math.cos(sa) * sc * 0.46, ssy = -sc * 0.60 + Math.sin(sa) * sc * 0.16;
-        ctx.fillStyle = "#e6f5ff";
-        ctx.beginPath(); ctx.arc(ssx, ssy, sc * 0.045, 0, 6.29); ctx.fill();
+      // twinkling constellation: 5 stars orbiting, joined by faint lines
+      var cst = [];
+      for (var ss = 0; ss < 5; ss++) {
+        var sa = now * 0.0022 + ss * 1.2566;
+        cst.push([Math.cos(sa) * sc * (0.50 + (ss % 2) * 0.06), -sc * 0.58 + Math.sin(sa) * sc * 0.24]);
       }
+      ctx.strokeStyle = "rgba(170, 205, 255, 0.38)"; ctx.lineWidth = Math.max(0.8, sc * 0.014);
+      ctx.beginPath(); cst.forEach(function (c, ci) { if (ci === 0) ctx.moveTo(c[0], c[1]); else ctx.lineTo(c[0], c[1]); }); ctx.closePath(); ctx.stroke();
+      cst.forEach(function (c, ci) {
+        var tw = 0.55 + 0.45 * Math.abs(Math.sin(now * 0.006 + ci * 1.7));
+        var sr2 = sc * (ci % 2 ? 0.045 : 0.065) * (0.8 + tw * 0.4);
+        ctx.save(); ctx.translate(c[0], c[1]);
+        ctx.fillStyle = "rgba(235, 245, 255, " + tw + ")";
+        ctx.shadowColor = "rgba(150, 200, 255, 0.9)"; ctx.shadowBlur = 8;
+        ctx.beginPath();
+        for (var sk2 = 0; sk2 < 8; sk2++) { var rr2 = sk2 % 2 ? sr2 * 0.38 : sr2 * (sk2 % 4 === 0 ? 1.8 : 1.1); var an2 = sk2 * Math.PI / 4; ctx.lineTo(Math.cos(an2) * rr2, Math.sin(an2) * rr2); }
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      });
+    } else if (sk.id === "emerald") {
+      // swirling emerald leaves spiralling around the runner
+      for (var lf = 0; lf < 6; lf++) {
+        var la = now * 0.0035 + lf * 1.0472;
+        var lr = sc * (0.46 + 0.06 * Math.sin(now * 0.004 + lf));
+        var lfx = Math.cos(la) * lr, lfy = -sc * 0.54 + Math.sin(la) * lr * 0.42;
+        var front = Math.sin(la) > 0;
+        ctx.save(); ctx.translate(lfx, lfy); ctx.rotate(la + Math.PI / 2 + Math.sin(now * 0.006 + lf) * 0.5);
+        ctx.globalAlpha = front ? 1 : 0.6;
+        ctx.fillStyle = lf % 2 ? "#7af5c4" : "#3fd69a";
+        ctx.beginPath(); ctx.moveTo(0, -sc * 0.10);
+        ctx.quadraticCurveTo(sc * 0.06, 0, 0, sc * 0.10);
+        ctx.quadraticCurveTo(-sc * 0.06, 0, 0, -sc * 0.10);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(230, 255, 245, 0.7)"; ctx.lineWidth = Math.max(0.7, sc * 0.012);
+        ctx.beginPath(); ctx.moveTo(0, -sc * 0.08); ctx.lineTo(0, sc * 0.08); ctx.stroke();
+        ctx.restore();
+      }
+      // faint swirl trail ring
+      ctx.strokeStyle = "rgba(110, 245, 195, 0.22)"; ctx.lineWidth = Math.max(1, sc * 0.025);
+      ctx.beginPath(); ctx.ellipse(0, -sc * 0.54, sc * 0.50, sc * 0.21, 0, 0, 6.29); ctx.stroke();
     }
     ctx.restore();
   }
 
+  var embersX = [], motesX = [], petalsX = [];
+  for (var ei = 0; ei < 46; ei++) embersX.push({ x: Math.random(), y: Math.random(), s: 0.9 + Math.random() * 2.2, vy: 0.06 + Math.random() * 0.14, ph: Math.random() * 6.28, hot: Math.random() });
+  for (var mi = 0; mi < 40; mi++) motesX.push({ x: Math.random(), y: Math.random(), s: 1.0 + Math.random() * 2.4, vy: 0.02 + Math.random() * 0.05, ph: Math.random() * 6.28 });
+  for (var pi2 = 0; pi2 < 18; pi2++) petalsX.push({ x: Math.random(), y: Math.random(), s: 3 + Math.random() * 3.5, vy: 0.05 + Math.random() * 0.06, vx: 0.02 + Math.random() * 0.04, ph: Math.random() * 6.28, rot: Math.random() * 6.28, col: ["#ffb3cf", "#ffd6e6", "#fff4c2", "#ffffff"][pi2 % 4] });
+
+  function drawExtraArtParticles(dt, now) {
+    if (!BG_ART[THEME_BG[state.theme] || "inferno"]) return;
+    var pA = smooth((state.step - 62) / 38);
+    var darkA = 1 - pA;
+    if (darkA > 0.02) {
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      embersX.forEach(function (e) {
+        e.y -= e.vy * dt * (state.theme === "ice" ? 0.6 : 1);
+        e.x += Math.sin(now * 0.0015 + e.ph) * 0.0006;
+        if (e.y < -0.03) { e.y = 1.03; e.x = Math.random(); }
+        var flick = 0.55 + 0.45 * Math.sin(now * 0.006 + e.ph);
+        var col = state.theme === "lava" ? (e.hot > 0.5 ? "255,120,30" : "255,200,90") : state.theme === "ice" ? "170,230,255" : "210,190,255";
+        var rr = e.s * (state.theme === "lava" ? 2.6 : 2.0);
+        var g = ctx.createRadialGradient(e.x * W, e.y * H, 0, e.x * W, e.y * H, rr);
+        g.addColorStop(0, "rgba(" + col + ", " + (0.85 * flick * darkA) + ")");
+        g.addColorStop(1, "rgba(" + col + ", 0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x * W, e.y * H, rr, 0, 6.29); ctx.fill();
+      });
+      ctx.restore();
+    }
+    if (pA > 0.02) {
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      motesX.forEach(function (m) {
+        m.y -= m.vy * dt; m.x += Math.sin(now * 0.001 + m.ph) * 0.0004;
+        if (m.y < -0.03) { m.y = 1.03; m.x = Math.random(); }
+        var tw = 0.45 + 0.55 * Math.abs(Math.sin(now * 0.0025 + m.ph));
+        var rr = m.s * 3.2;
+        var g = ctx.createRadialGradient(m.x * W, m.y * H, 0, m.x * W, m.y * H, rr);
+        g.addColorStop(0, "rgba(255, 244, 190, " + (0.9 * tw * pA) + ")");
+        g.addColorStop(1, "rgba(255, 220, 120, 0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(m.x * W, m.y * H, rr, 0, 6.29); ctx.fill();
+      });
+      ctx.restore();
+      petalsX.forEach(function (pt) {
+        pt.y += pt.vy * dt; pt.x += (pt.vx + Math.sin(now * 0.0016 + pt.ph) * 0.05) * dt; pt.rot += dt * 1.6;
+        if (pt.y > 1.04) { pt.y = -0.04; pt.x = Math.random(); }
+        if (pt.x > 1.05) pt.x = -0.05;
+        ctx.save();
+        ctx.globalAlpha = 0.85 * pA;
+        ctx.translate(pt.x * W, pt.y * H); ctx.rotate(pt.rot);
+        ctx.fillStyle = pt.col;
+        ctx.beginPath(); ctx.ellipse(0, 0, pt.s, pt.s * 0.5, 0, 0, 6.29); ctx.fill();
+        ctx.restore();
+      });
+    }
+  }
+
   function drawAtmosphere(u, dt, now) {
+    drawExtraArtParticles(dt, now);
     var pT = smooth((u - 0.60) / 0.40);
     var cl = smooth((state.step - 78) / 22);
 
@@ -1083,8 +1429,15 @@
       if (r.life <= 0) return false;
       var sway = state.theme === "rope" ? 0 : Math.sin(r.z * 0.55) * 0.22;
       var pt = proj(sway, 0, r.z - state.camZ);
-      ctx.strokeStyle = r.col; ctx.globalAlpha = clamp(r.life, 0, 1); ctx.lineWidth = 2.6;
+      ctx.strokeStyle = r.col; ctx.globalAlpha = clamp(r.life, 0, 1); ctx.lineWidth = r.col2 ? 3.2 : 2.6;
+      ctx.shadowColor = r.col; ctx.shadowBlur = r.col2 ? 10 : 0;
       ctx.beginPath(); ctx.ellipse(pt.x, pt.y, r.r * 40, r.r * 14, 0, 0, 6.29); ctx.stroke();
+      if (r.col2) {
+        var r2 = Math.max(0, r.r - 0.35);
+        ctx.strokeStyle = r.col2; ctx.globalAlpha = clamp(r.life, 0, 1) * 0.8; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(pt.x, pt.y, r2 * 40, r2 * 14, 0, 0, 6.29); ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
       ctx.globalAlpha = 1; return true;
     });
 
@@ -1093,7 +1446,22 @@
       p.life -= dt; if (p.life <= 0) return false;
       p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt;
       ctx.fillStyle = p.col; ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.sz, 0, 6.29); ctx.fill();
+      if (p.shape === "star") {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.life * 4);
+        ctx.beginPath();
+        for (var sp = 0; sp < 8; sp++) { var sr = sp % 2 ? p.sz * 0.45 : p.sz * 1.7, sa2 = sp * Math.PI / 4; ctx.lineTo(Math.cos(sa2) * sr, Math.sin(sa2) * sr); }
+        ctx.closePath(); ctx.fill(); ctx.restore();
+      } else if (p.shape === "leaf") {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.life * 6 + p.x * 0.01);
+        ctx.beginPath(); ctx.ellipse(0, 0, p.sz * 1.6, p.sz * 0.7, 0, 0, 6.29); ctx.fill(); ctx.restore();
+      } else if (p.shape === "ember") {
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        var eg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.sz * 2.4);
+        eg.addColorStop(0, p.col); eg.addColorStop(1, "rgba(255,120,30,0)");
+        ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(p.x, p.y, p.sz * 2.4, 0, 6.29); ctx.fill(); ctx.restore();
+      } else {
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.sz, 0, 6.29); ctx.fill();
+      }
       ctx.globalAlpha = 1; return true;
     });
 
@@ -1154,6 +1522,7 @@
     openSkins: function () { renderSkins(); $("skinOv").hidden = false; },
     closeSkins: function () { $("skinOv").hidden = true; },
     setStep: function (n) { state.step = clamp(n, 0, GOAL); hudOpen = state.step === 0; state.camZ = Math.max(0, state.step - 1.15); state.hopFrom = state.hopTo = state.step; state.hopT = 1; renderUI(); if (state.step >= GOAL && !state.done) { state.done = true; completeRun(); } },
-    reset: resetRun
+    reset: resetRun,
+    art: function () { var o = {}; BG_NAMES.forEach(function (n) { o[n] = !!BG_ART[n]; }); return o; }
   };
 })();
