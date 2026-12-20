@@ -157,7 +157,7 @@
       bkJourney: "나의 여정", bkWeek1: "1주차 · 첫걸음", bkFurther: "더 읽어보기", bkCare: "학파에 따라 설명이 다를 수 있는 내용이에요. 베타 기간에 커뮤니티(구독자)의 검토를 부탁드려요.", bkOpenAny: "바로 열어 볼 수 있어요", bkBiblio: "참고 문헌", bkBiblioNote: "레슨 내용은 이 책을 바탕으로 앱의 짧은 문체로 다시 썼어요. 책의 사진과 그림은 사용하지 않았어요.", sourcesTitle: "출처와 감수", sourcesBody: "쿠란 영어 번역은 quran.com의 The Clear Quran(Dr. Mustafa Khattab), 하디스는 sunnah.com 번역을 쓰고, 아랍어 본문은 quran.com에서 가져온 그대로예요. 한국어 뜻풀이와 로마자 발음은 비공식이며 감수 중이에요.",
       gmReviewTag: "복습", gmReviewNote: "복습 문제예요 · 티켓은 새 문제에서 받아요", gmLessonBonus: "레슨을 끝까지 읽었어요! 플레이권 +{n}", gmNoTkTitle: "플레이권이 없어요", gmNoTkSuggest: "새 레슨을 끝까지 읽거나 새 퀴즈 문제를 풀면 플레이권을 받아요.", gmReadLesson: "레슨 보러 가기", gmQuizSub: "새 문제를 처음 맞히면 플레이권 {n}장. 복습 문제는 티켓이 없어요.", gmHow: "새 문제 정답 · 레슨 끝까지 읽기 → 플레이권 → 게임",
       qrTab: "꾸란", qrTitle: "꾸란 읽기", qrSub: "114개 수라 · 오프라인 15장 + 아야툴 쿠르시", qrSearch: "수라 번호, 이름, 뜻 검색...", qrAll: "전체 (114)", qrOffline: "추천·오프라인 (15+)", qrBookmarks: "북마크", qrContinue: "이어 읽기", qrKursi: "아야툴 쿠르시 (2:255)", qrKursiSub: "꾸란의 가장 위대한 구절 · 오프라인 지원", qrMecca: "메카", qrMedina: "메디나", qrVerses: "구절", qrOffBadge: "오프라인", qrPronKo: "한글 발음", qrFontSm: "작게", qrFontMd: "보통", qrFontLg: "크게", qrAudio: "암송 듣기 · 미샤리 알아파시", qrAudioPlay: "재생", qrAudioPause: "일시정지", qrBookmark: "북마크", qrBookmarked: "저장됨", qrNoBm: "아직 저장한 구절이 없어요. 읽으면서 별표를 누르면 여기에 모여요.", qrNoRes: "검색 결과가 없어요.", qrLoading: "수라를 불러오는 중...", qrOffFail: "이 수라는 인터넷 연결이 필요해요. 오프라인 탭의 15개 수라와 아야툴 쿠르시는 언제든 읽을 수 있어요.", qrRetry: "다시 시도",
-      gmTitle: "미니게임", gmSub: "퀴즈를 맞히고 게임을 열어요", gmTickets: "플레이권", gmQuizBtn: "퀴즈 3문제 풀기", gmQuizSub: "정답 1개마다 플레이권 1장 (항상 같아요)", gmRule: "무작위 뽑기 없음 · 결제 없음 · 보상은 정답으로만", gmJump: "지크르 100걸음", gmJumpS: "목소리나 터치로 한 걸음씩 100번의 변화를 봐요", gmDhikrDone: "{n}회 완주", gmMasjid: "마스지드 마을", gmMasjidS: "오늘의 퀴즈로 재료를 모아 마스지드를 지어요", gmDefend: "성지키기", gmDefendS: "별빛 밤하늘 요새에서 물줄기와 방풍막으로 지켜요", gmUnlock: "정답 {n}개를 모으면 열려요", gmCost1: "플레이권 1장", gmFree: "플레이권 없이 열려요", gmEarned: "모은 정답 {n}개", gmGot: "플레이권 +{n}", gmQuizDone: "퀴즈 끝!", gmAgain: "3문제 더 풀기", gmToHub: "미니게임으로", gmNeedTk: "플레이권이 없어요. 먼저 퀴즈를 풀어요.", gmNoQ: "아직 풀 수 있는 문제가 없어요.", gmHow: "퀴즈 정답 → 플레이권 → 게임", gmStage: "마스지드 {n}/7단계",
+      gmTitle: "미니게임", gmSub: "퀴즈를 맞히고 게임을 열어요", gmTickets: "플레이권", gmQuizBtn: "퀴즈 3문제 풀기", gmQuizSub: "정답 1개마다 플레이권 1장 (항상 같아요)", gmRule: "무작위 뽑기 없음 · 결제 없음 · 보상은 정답으로만", gmJump: "지크르 100걸음", gmJumpS: "용암 지옥에서 낙원까지 · 스킨 6종 · 33·33·34 콤보", gmDhikrDone: "{n}회 완주", gmMasjid: "오아시스 성채 마을", gmMasjidS: "심즈처럼 마을을 꾸미고 병사 RPG로 20스테이지를 지켜요", gmDefend: "성지키기", gmDefendS: "별빛 밤하늘 요새에서 물줄기와 방풍막으로 지켜요", gmUnlock: "정답 {n}개를 모으면 열려요", gmCost1: "플레이권 1장", gmFree: "플레이권 없이 열려요", gmEarned: "모은 정답 {n}개", gmGot: "플레이권 +{n}", gmQuizDone: "퀴즈 끝!", gmAgain: "3문제 더 풀기", gmToHub: "미니게임으로", gmNeedTk: "플레이권이 없어요. 먼저 퀴즈를 풀어요.", gmNoQ: "아직 풀 수 있는 문제가 없어요.", gmHow: "퀴즈 정답 → 플레이권 → 게임", gmStage: "마스지드 {n}/7단계",
       xtExplore: "더 알아보기", xtGuide: "첫 예배 가이드", xtGuideS: "한 단계씩 따라가요", xtTimes: "기도 시간 · 키블라", xtTimesS: "내 위치 기준, 대략",
       xtGloss: "용어 사전", xtGlossS: "초보자를 위한 쉬운 설명", xtFaq: "새 무슬림 FAQ", xtFaqS: "자주 묻는 질문",
       xtRemind: "오늘의 작은 알림", xtRemindDone: "오늘 레슨을 마쳤어요. 내일 또 한 걸음!", xtRemindTodo: "5분이면 오늘의 레슨을 끝낼 수 있어요.",
@@ -175,7 +175,63 @@
       v5VideoSoonSub: "곧 여기에서 Daud의 짧은 설명을 들을 수 있어요.", v5Watch: "영상 보기", v5Listen: "음성 듣기",
       v5Feedback: "오류 신고 · 의견 보내기", v5FbSubject: "[베타 의견]", v5FbBody: "화면", v5FbHint: "아래에 발견한 오류나 의견을 적어 주세요.",
       v5FbCopied: "받을 주소가 아직 없어요. 의견 내용을 복사해 두었어요.", v5FbFormMissing: "의견 보내기 링크가 아직 준비되지 않았어요.",
-      resetDone: "기록을 지웠어요.", prototype: "프로토타입", lessonDoneSmall: "완료", locked: "잠김", quizReview: "퀴즈 다시", open: "열기", verses: "구절"
+      resetDone: "기록을 지웠어요.", prototype: "프로토타입", lessonDoneSmall: "완료", locked: "잠김", quizReview: "퀴즈 다시", open: "열기", verses: "구절",
+      v8Left: "남음",
+      v8Trust: "광고 없음 · 위치 정보는 기기 안에서만 계산돼요",
+      v8TrustMore: "기도 시간은 앱 안에서 계산하고, 위치는 저장만 하며 서버로 보내지 않아요.",
+      v8MethodAuto: "이 도시의 기본 계산법: {m} (직접 바꿀 수 있어요)",
+      v8Tasbih: "타스비",
+      v8TasbihS: "지크르 세는 카운터",
+      v8Target: "목표 횟수",
+      v8Today: "오늘",
+      v8Life: "전체",
+      v8Rounds: "완료 회차",
+      v8Tap: "탭해서 세기",
+      v8Vibe: "진동",
+      v8On: "켜짐",
+      v8Off: "꺼짐",
+      v8ResetCycle: "이번 회차 초기화",
+      v8CycleDone: "{n}번 완료! 잘하셨어요",
+      v8JumpGo: "지크르 100걸음 도전하기",
+      v8TasbihNote: "횟수는 이 기기에만 저장돼요. 음악은 없어요.",
+      v8Ramadan: "라마단 2027",
+      v8RamadanTitle: "라마단 2027",
+      v8RamIn: "라마단까지 {n}일",
+      v8RamDay: "라마단 {n}일째",
+      v8EidToday: "이드 무바라크!",
+      v8RamOver: "2027 라마단이 지났어요",
+      v8RamStart: "라마단 시작 (예상)",
+      v8Eid: "이드 알피트르 (예상)",
+      v8MoonNote: "북미 피크 위원회(FCNA) 발표 기준이에요. 현지 초승달 관측에 따라 하루 정도 달라질 수 있어요.",
+      v8Timetable: "수후르 · 이프타르 시간표",
+      v8TableNote: "수후르는 파즈르 시작, 이프타르는 마그립 시간이에요. 단식한 날은 체크해 두세요.",
+      v8Date: "날짜",
+      v8Suhoor: "수후르",
+      v8Iftar: "이프타르",
+      v8Fasted: "단식",
+      v8ChangeCity: "도시 · 계산법 바꾸기",
+      v8Recite: "이때 하는 말",
+      v8ListenQuran: "낭송 듣기 · 따라 읽기",
+      v8Play: "재생",
+      v8Pause: "일시정지",
+      v8AudioBy: "미샤리 라시드 알아파시 낭송 · 버튼을 눌러야 재생돼요",
+      v8AudioFail: "오디오를 재생할 수 없어요",
+      v8NoAudio: "이 단계의 말은 확인된 낭송 음원이 아직 없어서, 아랍어와 발음으로 보여 드려요.",
+      v8c_kr: "대한민국",
+      v8c_th: "태국",
+      v8c_id: "인도네시아",
+      v8c_pk: "파키스탄",
+      v8c_bd: "방글라데시",
+      v8c_in: "인도",
+      v8c_my: "말레이시아",
+      v8c_co: "콜롬비아",
+      v8c_tr: "튀르키예",
+      v8c_ae: "아랍에미리트",
+      v8c_sa: "사우디아라비아",
+      v8c_gb: "영국",
+      v8c_us: "미국",
+      v8c_ru: "러시아",
+      v8c_eg: "이집트"
     },
     en: {
       today: "Today", library: "Library", record: "Progress", settings: "Settings",
@@ -212,7 +268,7 @@
       bkJourney: "My journey", bkWeek1: "Week 1 · First steps", bkFurther: "Further reading", bkCare: "Schools of thought may explain this differently. During the beta we ask the community (subscribers) to review it.", bkOpenAny: "Open anytime", bkBiblio: "Bibliography", bkBiblioNote: "Lesson text is rewritten from this book in the app's short style. No photos or images from the book are used.", sourcesTitle: "Sources and review", sourcesBody: "English Qur'an translation: The Clear Quran (Dr. Mustafa Khattab) on quran.com; hadith from sunnah.com translations; Arabic text is taken as-is from quran.com. Korean glosses and transliterations are unofficial and under review.",
       gmReviewTag: "Review", gmReviewNote: "Review question · tickets come from new questions", gmLessonBonus: "You read the lesson to the end! +{n} play tickets", gmNoTkTitle: "No play tickets left", gmNoTkSuggest: "Read a new lesson to the end or answer new quiz questions to earn play tickets.", gmReadLesson: "Go to lessons", gmQuizSub: "{n} play ticket the first time you answer a new question correctly. Review questions give none.", gmHow: "New correct answer · read a lesson to the end → play ticket → game",
       qrTab: "Quran", qrTitle: "Read Quran", qrSub: "All 114 surahs · 15 offline & Ayat al-Kursi", qrSearch: "Search surah number or name...", qrAll: "All (114)", qrOffline: "Offline (15+)", qrBookmarks: "Bookmarks", qrContinue: "Continue Reading", qrKursi: "Ayat al-Kursi (2:255)", qrKursiSub: "The Verse of the Throne · Available offline", qrMecca: "Makki", qrMedina: "Madani", qrVerses: "verses", qrOffBadge: "Offline", qrPronKo: "Korean pron.", qrFontSm: "Small", qrFontMd: "Medium", qrFontLg: "Large", qrAudio: "Recitation · Mishary Alafasy", qrAudioPlay: "Play", qrAudioPause: "Pause", qrBookmark: "Bookmark", qrBookmarked: "Saved", qrNoBm: "No bookmarked verses yet. Tap the star while reading to save a verse here.", qrNoRes: "No matching surahs found.", qrLoading: "Loading surah...", qrOffFail: "This surah needs an internet connection. The 15 offline surahs and Ayat al-Kursi are always available.", qrRetry: "Try again",
-      gmTitle: "Mini-games", gmSub: "Answer quizzes, unlock games", gmTickets: "Play tickets", gmQuizBtn: "Answer 3 quiz questions", gmQuizSub: "1 play ticket for each correct answer (always the same)", gmRule: "No random draws · No payments · Rewards only for correct answers", gmJump: "100 Steps of Dhikr", gmJumpS: "Speak or tap each step and watch 100 transform the world", gmDhikrDone: "{n} completed", gmMasjid: "Masjid Village", gmMasjidS: "Earn materials with the daily quiz and build a masjid", gmDefend: "Protect the Masjid", gmDefendS: "Defend the starlit fortress with water arcs & windbreaks", gmUnlock: "Opens after {n} correct answers", gmCost1: "1 play ticket", gmFree: "No ticket needed", gmEarned: "{n} correct answers so far", gmGot: "+{n} play tickets", gmQuizDone: "Quiz complete!", gmAgain: "3 more questions", gmToHub: "Back to mini-games", gmNeedTk: "No play tickets yet. Answer the quiz first.", gmNoQ: "No questions available yet.", gmHow: "Correct answer → play ticket → game", gmStage: "Masjid stage {n}/7",
+      gmTitle: "Mini-games", gmSub: "Answer quizzes, unlock games", gmTickets: "Play tickets", gmQuizBtn: "Answer 3 quiz questions", gmQuizSub: "1 play ticket for each correct answer (always the same)", gmRule: "No random draws · No payments · Rewards only for correct answers", gmJump: "100 Steps of Dhikr", gmJumpS: "From lava abyss to paradise · 6 skins · 33·33·34 combo", gmDhikrDone: "{n} completed", gmMasjid: "Oasis Citadel Village", gmMasjidS: "Decorate your village Sims-style and defend 20 stages with soldier RPG battles", gmDefend: "Protect the Masjid", gmDefendS: "Defend the starlit fortress with water arcs & windbreaks", gmUnlock: "Opens after {n} correct answers", gmCost1: "1 play ticket", gmFree: "No ticket needed", gmEarned: "{n} correct answers so far", gmGot: "+{n} play tickets", gmQuizDone: "Quiz complete!", gmAgain: "3 more questions", gmToHub: "Back to mini-games", gmNeedTk: "No play tickets yet. Answer the quiz first.", gmNoQ: "No questions available yet.", gmHow: "Correct answer → play ticket → game", gmStage: "Masjid stage {n}/7",
       xtExplore: "Explore", xtGuide: "First prayer guide", xtGuideS: "Follow step by step", xtTimes: "Prayer times · Qiblah", xtTimesS: "For your location, approx.",
       xtGloss: "Glossary", xtGlossS: "Simple terms for beginners", xtFaq: "New Muslim FAQ", xtFaqS: "Common questions",
       xtRemind: "Today's small reminder", xtRemindDone: "Today's lesson is done. One more step tomorrow!", xtRemindTodo: "Five minutes is enough for today's lesson.",
@@ -230,7 +286,63 @@
       v5VideoSoonSub: "Soon you'll be able to hear a short explanation from Daud right here.", v5Watch: "Watch video", v5Listen: "Listen",
       v5Feedback: "Report an error · Send feedback", v5FbSubject: "[Beta feedback]", v5FbBody: "Screen", v5FbHint: "Please write the error you found or your feedback below.",
       v5FbCopied: "No feedback address yet. Your feedback text was copied.", v5FbFormMissing: "The feedback link is not set up yet.",
-      resetDone: "Progress erased.", prototype: "Prototype", lessonDoneSmall: "Done", locked: "Locked", quizReview: "Retake quiz", open: "Open", verses: "verses"
+      resetDone: "Progress erased.", prototype: "Prototype", lessonDoneSmall: "Done", locked: "Locked", quizReview: "Retake quiz", open: "Open", verses: "verses",
+      v8Left: "left",
+      v8Trust: "No ads · Your location is calculated only on this device",
+      v8TrustMore: "Prayer times are calculated inside the app, and your location is only saved on your device, never sent to a server.",
+      v8MethodAuto: "Default method for this city: {m} (you can change it)",
+      v8Tasbih: "Tasbih",
+      v8TasbihS: "Dhikr counter",
+      v8Target: "Target count",
+      v8Today: "Today",
+      v8Life: "Lifetime",
+      v8Rounds: "Rounds done",
+      v8Tap: "Tap to count",
+      v8Vibe: "Vibration",
+      v8On: "On",
+      v8Off: "Off",
+      v8ResetCycle: "Reset this round",
+      v8CycleDone: "{n} completed! Well done",
+      v8JumpGo: "Try the 100 Steps of Dhikr",
+      v8TasbihNote: "Counts are saved only on this device. No music.",
+      v8Ramadan: "Ramadan 2027",
+      v8RamadanTitle: "Ramadan 2027",
+      v8RamIn: "{n} days until Ramadan",
+      v8RamDay: "Ramadan day {n}",
+      v8EidToday: "Eid Mubarak!",
+      v8RamOver: "Ramadan 2027 has passed",
+      v8RamStart: "Ramadan begins (expected)",
+      v8Eid: "Eid al-Fitr (expected)",
+      v8MoonNote: "Based on the Fiqh Council of North America (FCNA) announcement. Local moon sighting may shift dates by about a day.",
+      v8Timetable: "Suhoor & Iftar timetable",
+      v8TableNote: "Suhoor ends at Fajr; Iftar is at Maghrib. Tick the days you fasted.",
+      v8Date: "Date",
+      v8Suhoor: "Suhoor",
+      v8Iftar: "Iftar",
+      v8Fasted: "Fasted",
+      v8ChangeCity: "Change city · method",
+      v8Recite: "Words said here",
+      v8ListenQuran: "Listen & follow the recitation",
+      v8Play: "Play",
+      v8Pause: "Pause",
+      v8AudioBy: "Recited by Mishary Rashid Alafasy · plays only when you tap",
+      v8AudioFail: "Couldn't play the audio",
+      v8NoAudio: "No verified recitation audio for this step yet, so the Arabic and pronunciation are shown.",
+      v8c_kr: "South Korea",
+      v8c_th: "Thailand",
+      v8c_id: "Indonesia",
+      v8c_pk: "Pakistan",
+      v8c_bd: "Bangladesh",
+      v8c_in: "India",
+      v8c_my: "Malaysia",
+      v8c_co: "Colombia",
+      v8c_tr: "Türkiye",
+      v8c_ae: "United Arab Emirates",
+      v8c_sa: "Saudi Arabia",
+      v8c_gb: "United Kingdom",
+      v8c_us: "United States",
+      v8c_ru: "Russia",
+      v8c_eg: "Egypt"
     }
   };
 
@@ -434,6 +546,7 @@
     var tod = st.lang === "ko" ? (hr < 5 ? "고요한 밤이에요" : hr < 12 ? "좋은 아침이에요" : hr < 18 ? "좋은 오후예요" : "좋은 저녁이에요") : isXL() ? (hr < 5 ? t("xNight") : hr < 12 ? t("xMorning") : hr < 18 ? t("xAfternoon") : t("xEvening")) : (hr < 5 ? "Peaceful night" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening");
     h += '<div class="top"><div><div class="hi">' + esc(tod) + " · " + esc(greet) + "</div><h1>" + esc(t("hello")) + '</h1></div><div class="topright">' + betaBadge() + '<div class="streak" title="' + esc(t("streak")) + '">' + ic("moon") + "<span>" + sc + "</span></div></div></div>";
     var la = lastActive(), gap = la && la < addDays(today(), -1) && cd <= TOTAL;
+    h += homePrayerCard();
     if (gap) h += '<div class="notice" style="margin-bottom:14px"><b>' + esc(t("welcomeBack")) + "</b><br>" + esc(t("welcomeBackSub")(cd)) + "</div>";
     var wk = TOTAL > WEEK1 && cd === WEEK1 + 1;
     if (wk) {
@@ -453,6 +566,7 @@
     h += '<button class="remind" style="width:100%;text-align:left" data-act="' + (cd > TOTAL ? "tab" : "lesson") + '" data-v="' + (cd > TOTAL ? "library" : Math.min(cd, TOTAL)) + '"><img class="rimg" src="art/feat-faq.webp" alt=""><span class="grow"><b>' + esc(t("xtRemind")) + "</b><p>" + esc(dt ? t("xtRemindDone") : t("xtRemindTodo")) + '</p></span><span class="go">' + ic("arrow") + "</span></button>";
     h += quranBanner();
     h += gamesBanner();
+    h += homeTools8();
     /* explore */
     h += '<div class="sect"><div class="sect-h"><h3>' + esc(t("xtExplore")) + '</h3></div><div class="fgrid">' +
       [["guide", "feat-guide", "xtGuide", "xtGuideS", "steps"], ["times", "feat-times", "xtTimes", "xtTimesS", "clock"], ["glossary", "feat-glossary", "xtGloss", "xtGlossS", "book"], ["faq", "feat-faq", "xtFaq", "xtFaqS", "chat"]].map(function (x) {
@@ -556,6 +670,7 @@
     h += '<div class="fgrid" style="margin-top:0">' +
       [["guide", "feat-guide", "xtGuide", "xtGuideS", "steps"], ["times", "feat-times", "xtTimes", "xtTimesS", "clock"], ["glossary", "feat-glossary", "xtGloss", "xtGlossS", "book"], ["faq", "feat-faq", "xtFaq", "xtFaqS", "chat"]].map(function (x) {
         return '<button class="ftile" data-act="nav" data-v="' + x[0] + '"><img src="art/' + x[1] + '.webp" alt="" loading="lazy"><span class="fic">' + ic(x[4]) + "</span><b>" + esc(t(x[2])) + "</b><span>" + esc(t(x[3])) + "</span></button>"; }).join("") + "</div>";
+    h += homeTools8();
     h += '<div class="sect"><div class="sect-h"><h3>' + esc(t("finished")) + '</h3><span class="pill">' + doneCount() + "/" + TOTAL + '</span></div><div class="list">';
     var lastCh = null;
     DAYS.forEach(function (d) {
@@ -582,6 +697,7 @@
     return "<h1>" + esc(t("settings")) + '</h1><div class="sect card"><h3 style="margin-bottom:8px">' + esc(t("language")) + '</h3><div class="seg langpick">' + ALL_LANGS.map(function (lg) { return '<button data-act="lang" data-v="' + lg + '" aria-pressed="' + (st.lang === lg) + '">' + LANG_NAMES[lg] + "</button>"; }).join("") + '</div>' +
       '<h3 style="margin:18px 0 8px">' + esc(t("appearance")) + '</h3><div class="seg">' + [["auto", "thAuto"], ["light", "thLight"], ["dark", "thDark"]].map(function (x) { return '<button data-act="theme" data-v="' + x[0] + '" aria-pressed="' + ((st.theme || "auto") === x[0]) + '">' + esc(t(x[1])) + "</button>"; }).join("") + "</div>" +
       '<h3 style="margin:18px 0 8px">' + esc(t("textSize")) + '</h3><div class="seg">' + [["s", "sizeS"], ["m", "sizeM"], ["l", "sizeL"]].map(function (x) { return '<button data-act="size" data-v="' + x[0] + '" aria-pressed="' + (st.size === x[0]) + '">' + esc(t(x[1])) + "</button>"; }).join("") + "</div></div>" +
+      '<div class="sect card trust-card">' + trustHTML() + '<p class="small muted" style="margin-top:6px">' + esc(t("v8TrustMore")) + "</p></div>" +
       '<div class="sect card"><h3>' + esc(t("sourcesTitle")) + '</h3><p class="small muted" style="margin-top:6px">' + esc(t("sourcesBody")) + '</p><p class="small muted" style="margin-top:8px">' + esc(t("disclaimer")) + "</p></div>" +
       bibliographyHTML() + '<div class="sect stack"><button class="btn ghost" data-act="replay">' + esc(t("replayIntro")) + '</button><button class="btn ghost danger" data-act="resetask">' + esc(t("reset")) + "</button></div>" +
       betaLineHTML() + betaTransHTML() + feedbackLinkHTML("settings") + '<p class="center small muted" style="margin-top:22px"><b>' + esc(appName()) + "</b> · " + esc(t("prototype")) + " " + esc(CFG.version) + "<br>" + esc(t("working")) + "</p>";
@@ -621,7 +737,6 @@
     return [
       { id: "jump", img: "art/game-jump.webp", t: "gmJump", s: "gmJumpS", need: 0, cost: 0 },
       { id: "masjid", img: "art/game-masjid.webp", t: "gmMasjid", s: "gmMasjidS", need: gcfg("masjidUnlockCorrect", 0), cost: 0 },
-      { id: "defend", img: "art/game-defend.webp", t: "gmDefend", s: "gmDefendS", need: gcfg("defendUnlockCorrect", 0), cost: 1 }
     ];
   }
   function gstate() { var needSave = !st.games || st.games.tk == null; var g = st.games || {}; if (g.tk == null) g.tk = gcfg("starterTickets", 1); if (g.earned == null) g.earned = 0;
@@ -909,11 +1024,13 @@
   };
   function drawGuide() {
     var g = X.guide[GS.i], n = X.guide.length, box = gid("gbox"); if (!box) return;
+    stopGuideAudio();
     var steps = document.querySelectorAll("#gsteps i"); steps.forEach(function (el, k) { el.classList.toggle("on", k <= GS.i); });
     var pose = /^art\/pose-/.test(g.img);
     var h = '<div class="gcard' + (GS.dir === "back" ? " back" : "") + '"><div class="gimg' + (pose ? " pose" : "") + '"><img src="' + g.img + '" alt=""><span class="pill glass stepno">' + (GS.i + 1) + " / " + n + '</span></div><div class="gtxt">' +
       '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">' + (g.review ? tag() : "") + "</div><h2>" + esc(L(g.t)) + "</h2><p>" + esc(L(g.p)) + "</p>";
-    if (g.verse) { var v = findVerse(g.verse); if (v) h += verseHTML(v); }
+    if (g.verse && !(V8D.guideRec[g.k] && g.k === "recite")) { var v = findVerse(g.verse); if (v) h += verseHTML(v); }
+    h += guideRecHTML(g.k);
     if (g.src) h += '<p class="small" style="margin-top:10px">' + esc(t("source")) + ": " + srcLink(g.src) + "</p>";
     if (g.k === "intro" || g.k === "done") h += '<div class="note">' + esc(t("xtGuideNote")) + "</div>";
     if (g.k === "ready") h += '<p style="margin-top:10px"><button class="btn sm ghost" data-act="nav" data-v="times">' + ic("compass") + " " + esc(t("xtQibla")) + "</button></p>";
@@ -936,23 +1053,43 @@
     Egypt: { n: "Egyptian General Authority", fajr: 19.5, isha: 17.5 },
     Karachi: { n: "Univ. of Islamic Sciences, Karachi", fajr: 18, isha: 18 },
     Makkah: { n: "Umm al-Qura, Makkah", fajr: 18.5, ishaMin: 90 },
-    Tehran: { n: "Tehran (Geophysics Inst.)", fajr: 17.7, isha: 14, maghrib: 4.5 }
+    Tehran: { n: "Tehran (Geophysics Inst.)", fajr: 17.7, isha: 14, maghrib: 4.5 },
+    Singapore: { n: "Singapore / JAKIM / Kemenag (20° / 18°)", fajr: 20, isha: 18 },
+    Dubai: { n: "Dubai (GAIAE)", fajr: 18.2, isha: 18.2 }
   };
   var CITIES = [
-    { n: { ko: "서울", en: "Seoul" }, lat: 37.5665, lng: 126.978, tz: "Asia/Seoul" },
-    { n: { ko: "수원", en: "Suwon" }, lat: 37.2636, lng: 127.0286, tz: "Asia/Seoul" },
-    { n: { ko: "방콕", en: "Bangkok" }, lat: 13.7563, lng: 100.5018, tz: "Asia/Bangkok" },
-    { n: { ko: "쿠알라룸푸르", en: "Kuala Lumpur" }, lat: 3.139, lng: 101.6869, tz: "Asia/Kuala_Lumpur" },
-    { n: { ko: "자카르타", en: "Jakarta" }, lat: -6.2088, lng: 106.8456, tz: "Asia/Jakarta" },
-    { n: { ko: "리야드", en: "Riyadh" }, lat: 24.7136, lng: 46.6753, tz: "Asia/Riyadh" },
-    { n: { ko: "마카", en: "Makkah" }, lat: 21.4225, lng: 39.8262, tz: "Asia/Riyadh" },
-    { n: { ko: "두바이", en: "Dubai" }, lat: 25.2048, lng: 55.2708, tz: "Asia/Dubai" },
-    { n: { ko: "이스탄불", en: "Istanbul" }, lat: 41.0082, lng: 28.9784, tz: "Europe/Istanbul" },
-    { n: { ko: "런던", en: "London" }, lat: 51.5074, lng: -0.1278, tz: "Europe/London" },
-    { n: { ko: "뉴욕", en: "New York" }, lat: 40.7128, lng: -74.006, tz: "America/New_York" },
-    { n: { ko: "다카", en: "Dhaka" }, lat: 23.8103, lng: 90.4125, tz: "Asia/Dhaka" },
-    { n: { ko: "카라치", en: "Karachi" }, lat: 24.8607, lng: 67.0011, tz: "Asia/Karachi" },
-    { n: { ko: "카이로", en: "Cairo" }, lat: 30.0444, lng: 31.2357, tz: "Africa/Cairo" }
+    { c: "kr", n: { ko: "서울", en: "Seoul" }, lat: 37.5665, lng: 126.978, tz: "Asia/Seoul", m: "MWL" },
+    { c: "kr", n: { ko: "수원", en: "Suwon" }, lat: 37.2636, lng: 127.0286, tz: "Asia/Seoul", m: "MWL" },
+    { c: "kr", n: { ko: "부산", en: "Busan" }, lat: 35.1796, lng: 129.0756, tz: "Asia/Seoul", m: "MWL" },
+    { c: "kr", n: { ko: "인천", en: "Incheon" }, lat: 37.4563, lng: 126.7052, tz: "Asia/Seoul", m: "MWL" },
+    { c: "th", n: { ko: "방콕", en: "Bangkok" }, lat: 13.7563, lng: 100.5018, tz: "Asia/Bangkok", m: "MWL" },
+    { c: "id", n: { ko: "자카르타", en: "Jakarta" }, lat: -6.2088, lng: 106.8456, tz: "Asia/Jakarta", m: "Singapore" },
+    { c: "id", n: { ko: "수라바야", en: "Surabaya" }, lat: -7.2575, lng: 112.7521, tz: "Asia/Jakarta", m: "Singapore" },
+    { c: "id", n: { ko: "반둥", en: "Bandung" }, lat: -6.9175, lng: 107.6191, tz: "Asia/Jakarta", m: "Singapore" },
+    { c: "id", n: { ko: "메단", en: "Medan" }, lat: 3.5952, lng: 98.6722, tz: "Asia/Jakarta", m: "Singapore" },
+    { c: "pk", n: { ko: "카라치", en: "Karachi" }, lat: 24.8607, lng: 67.0011, tz: "Asia/Karachi", m: "Karachi" },
+    { c: "pk", n: { ko: "라호르", en: "Lahore" }, lat: 31.5204, lng: 74.3587, tz: "Asia/Karachi", m: "Karachi" },
+    { c: "pk", n: { ko: "이슬라마바드", en: "Islamabad" }, lat: 33.6844, lng: 73.0479, tz: "Asia/Karachi", m: "Karachi" },
+    { c: "bd", n: { ko: "다카", en: "Dhaka" }, lat: 23.8103, lng: 90.4125, tz: "Asia/Dhaka", m: "Karachi" },
+    { c: "bd", n: { ko: "치타공", en: "Chattogram" }, lat: 22.3569, lng: 91.7832, tz: "Asia/Dhaka", m: "Karachi" },
+    { c: "bd", n: { ko: "실렛", en: "Sylhet" }, lat: 24.8949, lng: 91.8687, tz: "Asia/Dhaka", m: "Karachi" },
+    { c: "in", n: { ko: "델리", en: "Delhi" }, lat: 28.6139, lng: 77.209, tz: "Asia/Kolkata", m: "Karachi" },
+    { c: "in", n: { ko: "뭄바이", en: "Mumbai" }, lat: 19.076, lng: 72.8777, tz: "Asia/Kolkata", m: "Karachi" },
+    { c: "in", n: { ko: "하이데라바드", en: "Hyderabad" }, lat: 17.385, lng: 78.4867, tz: "Asia/Kolkata", m: "Karachi" },
+    { c: "in", n: { ko: "콜카타", en: "Kolkata" }, lat: 22.5726, lng: 88.3639, tz: "Asia/Kolkata", m: "Karachi" },
+    { c: "my", n: { ko: "쿠알라룸푸르", en: "Kuala Lumpur" }, lat: 3.139, lng: 101.6869, tz: "Asia/Kuala_Lumpur", m: "Singapore" },
+    { c: "co", n: { ko: "보고타", en: "Bogota" }, lat: 4.711, lng: -74.0721, tz: "America/Bogota", m: "ISNA" },
+    { c: "co", n: { ko: "메데인", en: "Medellin" }, lat: 6.2442, lng: -75.5812, tz: "America/Bogota", m: "ISNA" },
+    { c: "tr", n: { ko: "이스탄불", en: "Istanbul" }, lat: 41.0082, lng: 28.9784, tz: "Europe/Istanbul", m: "MWL" },
+    { c: "ae", n: { ko: "두바이", en: "Dubai" }, lat: 25.2048, lng: 55.2708, tz: "Asia/Dubai", m: "Dubai" },
+    { c: "sa", n: { ko: "리야드", en: "Riyadh" }, lat: 24.7136, lng: 46.6753, tz: "Asia/Riyadh", m: "Makkah" },
+    { c: "sa", n: { ko: "마카", en: "Makkah" }, lat: 21.4225, lng: 39.8262, tz: "Asia/Riyadh", m: "Makkah" },
+    { c: "sa", n: { ko: "마디나", en: "Madinah" }, lat: 24.5247, lng: 39.5692, tz: "Asia/Riyadh", m: "Makkah" },
+    { c: "gb", n: { ko: "런던", en: "London" }, lat: 51.5074, lng: -0.1278, tz: "Europe/London", m: "MWL" },
+    { c: "us", n: { ko: "뉴욕", en: "New York" }, lat: 40.7128, lng: -74.006, tz: "America/New_York", m: "ISNA" },
+    { c: "us", n: { ko: "로스앤젤레스", en: "Los Angeles" }, lat: 34.0522, lng: -118.2437, tz: "America/Los_Angeles", m: "ISNA" },
+    { c: "ru", n: { ko: "모스크바", en: "Moscow" }, lat: 55.7558, lng: 37.6173, tz: "Europe/Moscow", m: "MWL" },
+    { c: "eg", n: { ko: "카이로", en: "Cairo" }, lat: 30.0444, lng: 31.2357, tz: "Africa/Cairo", m: "Egypt" },
   ];
   function D2R(d) { return d * Math.PI / 180; } function R2D(r) { return r * 180 / Math.PI; }
   function fixA(a) { a = a % 360; return a < 0 ? a + 360 : a; }
@@ -1006,6 +1143,14 @@
     } catch (e) { return -date.getTimezoneOffset() / 60; }
   }
   function curLoc() {
+    /* v8: the city list was reordered/expanded; re-match a saved city index by its coordinates */
+    if (st.loc && typeof st.loc.lat === "number" && st.loc.city != null) {
+      var cc = CITIES[st.loc.city];
+      if (!cc || Math.abs(cc.lat - st.loc.lat) > 0.01 || Math.abs(cc.lng - st.loc.lng) > 0.01) {
+        var fx = null; CITIES.forEach(function (c, i) { if (fx == null && Math.abs(c.lat - st.loc.lat) < 0.01 && Math.abs(c.lng - st.loc.lng) < 0.01) fx = i; });
+        st.loc.city = fx; save();
+      }
+    }
     if (st.loc && typeof st.loc.lat === "number") return st.loc;
     var dev = -new Date().getTimezoneOffset() / 60, best = 0;
     CITIES.forEach(function (c, i) { if (zoneOffset(c.tz, new Date()) === dev && Math.abs(c.lng - CITIES[best].lng) >= 0 && zoneOffset(CITIES[best].tz, new Date()) !== dev) best = i; });
@@ -1026,14 +1171,17 @@
     if (!next) { var tm = new Date(now.getTime() + 86400000); var p2 = prayerTimes(tm, loc.lat, loc.lng, tz, st.method || "MWL"); nextT = p2.fajr == null ? null : p2.fajr + 24; }
     var left = nextT == null ? "" : (function () { var d = Math.max(0, nextT - nowH), hh = Math.floor(d), mm = Math.floor((d - hh) * 60); return (st.lang === "ko" ? hh + "시간 " + mm + "분 " + t("xtIn") : isXL() ? hh + " " + t("xHour") + " " + mm + " " + t("xMin") + " " + t("xtIn") : hh + "h " + mm + "m " + t("xtIn")); })();
     var locName = loc.city != null && CITIES[loc.city] ? L(CITIES[loc.city].n) : (loc.name || "");
-    var h = '<div class="now-card"><img src="art/feat-times.webp" alt=""><div class="nk">' + esc(t("xtNext")) + " · " + esc(locName) + '</div><div class="nn">' + esc(nextName) + " · " + fmtH(nextT) + '</div><div class="nc">' + esc(left) + "</div></div>";
+    var h = '<div class="now-card"><img src="art/feat-times.webp" alt=""><div class="nk">' + esc(t("xtNext")) + " · " + esc(locName) + '</div><div class="nn">' + esc(nextName) + " · " + fmtH(nextT) + '</div><div class="nc"><span id="tbodyCd">' + (nextT == null ? "" : hms(nextT - nowH)) + "</span> · " + esc(left) + "</div></div>";
     h += '<div class="plist">' + PKEYS.map(function (k) {
       return '<div class="prow' + (k === next ? " next" : "") + '"><span class="pi">' + ic(PIC[k]) + "</span><b>" + esc(t("xt" + k.charAt(0).toUpperCase() + k.slice(1))) + "</b><time>" + fmtH(pt[k]) + "</time></div>"; }).join("") + "</div>";
     h += '<div class="loc"><button class="btn sm ghost" data-act="geo">' + ic("pin") + " " + esc(t("xtUseLoc")) + '</button><select data-act="city" aria-label="' + esc(t("xtCityPick")) + '">' +
       '<option value=""' + (loc.city == null ? " selected" : "") + ">" + esc(loc.city == null ? (loc.name || "") : t("xtCityPick")) + "</option>" +
-      CITIES.map(function (c, i) { return '<option value="' + i + '"' + (loc.city === i ? " selected" : "") + ">" + esc(L(c.n)) + "</option>"; }).join("") + "</select></div>";
+      cityOptions(loc) + "</select></div>";
     h += '<div class="loc"><span class="small muted">' + esc(t("xtMethod")) + '</span><select data-act="method" aria-label="' + esc(t("xtMethod")) + '">' + Object.keys(METHODS).map(function (k) { return '<option value="' + k + '"' + ((st.method || "MWL") === k ? " selected" : "") + ">" + esc(METHODS[k].n) + "</option>"; }).join("") + "</select></div>";
     h += '<div class="approx">' + ic("clock") + "<span>" + esc(t("xtApprox")) + " " + tag() + "</span></div>";
+    if (loc.city != null && CITIES[loc.city] && CITIES[loc.city].m) h += '<p class="small muted center" style="margin-top:6px">' + esc(v8tpl("v8MethodAuto", { m: METHODS[CITIES[loc.city].m].n })) + "</p>";
+    h += trustHTML();
+    h += '<div class="tools8 two"><button class="tool8" data-act="nav" data-v="ramadan"><span class="t8i">' + ic("moon") + "</span><b>" + esc(t("v8Ramadan")) + "</b><span>" + esc(t("v8Timetable")) + '</span></button><button class="tool8" data-act="nav" data-v="tasbih"><span class="t8i beads8" aria-hidden="true"><i></i><i></i><i></i></span><b>' + esc(t("v8Tasbih")) + "</b><span>" + esc(t("v8TasbihS")) + "</span></button></div>";
     /* qibla */
     var qb = qiblaBearing(loc.lat, loc.lng);
     var ticks = ""; for (var k = 0; k < 72; k++) ticks += '<i class="tick" style="transform:rotate(' + (k * 5) + "deg)" + (k % 18 === 0 ? ";height:16px;width:3px;background:var(--accent)" : (k % 6 === 0 ? ";height:11px" : "")) + '"></i>';
@@ -1098,12 +1246,246 @@
     return '<div class="dslot soon"><span class="dthumb"><img src="' + heroImg(day) + '" alt=""><span class="dplay">' + ic(voice ? "mic" : "play", voice ? "" : "fill") + '</span></span><span class="grow"><small>' + esc(t("v5VideoTitle")) + "</small><b>" + esc(voice ? t("v5VoiceSoon") : t("v5VideoSoon")) + "</b><span class=\"dsub\">" + esc(t("v5VideoSoonSub")) + "</span></span></div>";
   }
 
+
+  /* ------------------------------------------------------------ v8: daily utilities (prayer card, tasbih, Ramadan 2027, guide audio) */
+  var V8D = window.V8 || { tasbih: [], ramadan: { start: "2027-02-08", eid: "2027-03-09", days: 30 }, guideRec: {} };
+  function v8num(n) { return st.lang === "bn" ? bnNum(n) : String(n); }
+  function v8tpl(k, map) { var s = String(t(k)); Object.keys(map).forEach(function (m) { s = s.split("{" + m + "}").join(map[m]); }); return s; }
+  function trustHTML() { return '<p class="trust8">' + ic("shield") + "<span>" + esc(t("v8Trust")) + "</span></p>"; }
+
+  /* location helpers: prayer times are shown in the selected city's clock (GPS uses the device clock) */
+  function locZone(loc) { return loc.city != null && CITIES[loc.city] ? CITIES[loc.city].tz : null; }
+  function zoneClock(zone, now) {
+    var devTz = -now.getTimezoneOffset() / 60, tz = devTz, y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+    var hh = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+    if (zone) {
+      try {
+        var parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(now);
+        var o = {}; parts.forEach(function (p) { o[p.type] = p.value; });
+        y = +o.year; m = +o.month; d = +o.day; hh = ((+o.hour) % 24) + (+o.minute) / 60 + (+o.second) / 3600;
+        tz = zoneOffset(zone, now);
+      } catch (e) {}
+    }
+    return { tz: tz, nowH: hh, ymd: y + "-" + pad(m) + "-" + pad(d), date: new Date(y, m - 1, d, 12) };
+  }
+  function locName(loc) { return loc.city != null && CITIES[loc.city] ? L(CITIES[loc.city].n) : (loc.name || ""); }
+  function nextPrayer(loc, now) {
+    var z = zoneClock(locZone(loc), now), M = st.method || "MWL";
+    var pt = prayerTimes(z.date, loc.lat, loc.lng, z.tz, M);
+    var keys = ["fajr", "dhuhr", "asr", "maghrib", "isha"], next = null;
+    keys.forEach(function (k) { if (next == null && pt[k] != null && pt[k] > z.nowH) next = k; });
+    var at = next ? pt[next] : null;
+    if (!next) { next = "fajr"; var p2 = prayerTimes(new Date(z.date.getTime() + 86400000), loc.lat, loc.lng, z.tz, M); at = p2.fajr == null ? null : p2.fajr + 24; }
+    return { key: next, at: at, left: at == null ? null : Math.max(0, at - z.nowH), pt: pt, z: z };
+  }
+  function hms(hours) { if (hours == null) return "—"; var s = Math.round(hours * 3600); return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60); }
+  function pName(k) { return t("xt" + k.charAt(0).toUpperCase() + k.slice(1)); }
+
+  /* Hijri date on device: Intl islamic-umalqura, with a tabular fallback */
+  var hijriOK = null;
+  function hijriTabular(y, m, d) {
+    var jd = Math.floor(julian(y, m, d) + 0.5), l = jd - 1948440 + 10632, n = Math.floor((l - 1) / 10631);
+    l = l - 10631 * n + 354; var j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) + Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+    l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+    var mo = Math.floor((24 * l) / 709), dy = l - Math.floor((709 * mo) / 24), yr = 30 * n + j - 30;
+    return { y: yr, m: mo, d: dy };
+  }
+  var HMON = {
+    ko: ["무하람", "사파르", "라비 알아우왈", "라비 앗사니", "주마다 알아우왈", "주마다 앗사니", "라잡", "샤아반", "라마단", "샤우왈", "둘카으다", "둘힛자"],
+    en: ["Muharram", "Safar", "Rabi' al-Awwal", "Rabi' al-Thani", "Jumada al-Awwal", "Jumada al-Thani", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu al-Qi'dah", "Dhu al-Hijjah"]
+  };
+  function hijriParts(date) {
+    if (hijriOK === null) { try { hijriOK = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura").resolvedOptions().calendar === "islamic-umalqura"; } catch (e) { hijriOK = false; } }
+    if (hijriOK) {
+      try {
+        var ps = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric" }).formatToParts(date), o = {};
+        ps.forEach(function (p) { o[p.type] = p.value; });
+        var r = { y: parseInt(o.year, 10), m: parseInt(o.month, 10), d: parseInt(o.day, 10) };
+        if (r.y && r.m >= 1 && r.m <= 12 && r.d) return r;
+      } catch (e) {}
+    }
+    return hijriTabular(date.getFullYear(), date.getMonth() + 1, date.getDate());
+  }
+  function hijriText(date) {
+    var h = hijriParts(date), lg = st.lang;
+    if (isXL() && hijriOK) {
+      try { return new Intl.DateTimeFormat(lg + "-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(date); } catch (e) {}
+    }
+    var mon = (HMON[lg] || HMON.en)[h.m - 1];
+    if (lg === "ko") return h.y + "년 " + mon + " " + h.d + "일";
+    if (lg === "bn") return bnNum(h.d) + " " + mon + ", " + bnNum(h.y);
+    return h.d + " " + mon + " " + h.y + " AH";
+  }
+  /* Islamic day begins at Maghrib: after Maghrib show the next Hijri day */
+  function hijriForLoc(loc, now) {
+    var np = nextPrayer(loc, now), d = new Date(np.z.date.getTime());
+    if (np.pt.maghrib != null && np.z.nowH >= np.pt.maghrib) d.setDate(d.getDate() + 1);
+    return hijriText(d);
+  }
+
+  function homePrayerCard() {
+    var loc = curLoc(), np = nextPrayer(loc, new Date());
+    return '<button class="pcard8" data-act="nav" data-v="times" aria-label="' + esc(t("xtTimes")) + '">' +
+      '<span class="pc8-top"><span class="pc8-city">' + ic("pin") + esc(locName(loc)) + '</span><span class="pc8-hij" id="pc8hij">' + esc(hijriForLoc(loc, new Date())) + "</span></span>" +
+      '<span class="pc8-main"><span class="pc8-l"><small>' + esc(t("xtNext")) + "</small><b>" + esc(pName(np.key)) + ' <time id="pc8at">' + fmtH(np.at) + "</time></b></span>" +
+      '<span class="pc8-r"><small>' + esc(t("v8Left")) + '</small><b id="pc8cd">' + hms(np.left) + "</b></span></span>" +
+      '<span class="pc8-go">' + esc(t("xtTimes")) + " " + ic("arrow") + "</span></button>";
+  }
+  function daysBetween(a, b) { return Math.round((parse(b) - parse(a)) / 86400000); }
+  function ramadanStatus(todayStr) {
+    var R = V8D.ramadan, ds = daysBetween(todayStr, R.start), de = daysBetween(todayStr, R.eid);
+    if (ds > 0) return { phase: "before", n: ds };
+    if (de > 0) return { phase: "during", n: daysBetween(R.start, todayStr) + 1, left: de };
+    if (de === 0) return { phase: "eid", n: 0 };
+    return { phase: "after", n: 0 };
+  }
+  function ramadanLine(s) {
+    if (s.phase === "before") return v8tpl("v8RamIn", { n: v8num(s.n) });
+    if (s.phase === "during") return v8tpl("v8RamDay", { n: v8num(s.n) });
+    if (s.phase === "eid") return t("v8EidToday");
+    return t("v8RamOver");
+  }
+  function homeTools8() {
+    var ts = tasbihState(), rs = ramadanStatus(today());
+    return '<div class="tools8">' +
+      '<button class="tool8" data-act="nav" data-v="tasbih"><span class="t8i beads8" aria-hidden="true"><i></i><i></i><i></i></span><b>' + esc(t("v8Tasbih")) + "</b><span>" + esc(t("v8Today")) + " · " + v8num(ts.today) + "</span></button>" +
+      '<button class="tool8 ram" data-act="nav" data-v="ramadan"><span class="t8i">' + ic("moon") + "</span><b>" + esc(t("v8Ramadan")) + "</b><span>" + esc(ramadanLine(rs)) + "</span></button></div>";
+  }
+
+  /* ---------------- tasbih ---------------- */
+  var TASBIH_KEY = "fs-tasbih-v1";
+  function tasbihState() {
+    var s; try { s = JSON.parse(localStorage.getItem(TASBIH_KEY) || "null"); } catch (e) { s = null; }
+    s = s || {};
+    if (typeof s.life !== "number") s.life = 0;
+    if (typeof s.today !== "number") s.today = 0;
+    if ([33, 99, 100].indexOf(s.target) < 0) s.target = 33;
+    if (typeof s.phrase !== "number" || !V8D.tasbih[s.phrase]) s.phrase = 0;
+    if (typeof s.vib !== "boolean") s.vib = true;
+    var td = today(); if (s.date !== td) { s.date = td; s.today = 0; }
+    return s;
+  }
+  function tasbihSave(s) { try { localStorage.setItem(TASBIH_KEY, JSON.stringify(s)); } catch (e) {} }
+  function tasbihRing(s) {
+    var inCycle = s.life % s.target, R = 104, C = 2 * Math.PI * R, beads = "", n = s.target === 33 ? 33 : 33;
+    for (var i = 0; i < n; i++) {
+      var a = -Math.PI / 2 + (i / n) * 2 * Math.PI, x = 120 + 104 * Math.cos(a), y = 120 + 104 * Math.sin(a);
+      var lit = s.target === 33 ? i < inCycle : i < Math.round(inCycle / s.target * 33);
+      beads += '<circle class="bd' + (lit ? " on" : "") + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (i % 11 === 10 ? 6.2 : 5) + '"/>';
+    }
+    return '<svg class="tring" viewBox="0 0 240 240" aria-hidden="true"><circle class="ttrack" cx="120" cy="120" r="104"/>' + beads + "</svg>";
+  }
+  function tasbihPhraseHTML(s) {
+    var p = V8D.tasbih[s.phrase];
+    return '<div class="tar" dir="rtl" lang="ar">' + p.ar + "</div>" + (st.lang === "ko" ? '<div class="tkpr">(' + esc(p.kpr) + ")</div>" : "") +
+      (st.lang === "ar" ? "" : '<div class="tmn">' + esc(L(p.m)) + "</div>");
+  }
+  VIEWS.tasbih = function () {
+    var s = tasbihState(); tasbihSave(s);
+    var inCycle = s.life % s.target;
+    var h = subHead(t("v8Tasbih"));
+    h += '<div class="tphr" role="tablist">' + V8D.tasbih.map(function (p, i) { return '<button class="tchip' + (i === s.phrase ? " on" : "") + '" data-act="tphrase" data-v="' + i + '" role="tab" aria-selected="' + (i === s.phrase) + '"><span dir="rtl" lang="ar">' + p.ar + "</span></button>"; }).join("") + "</div>";
+    h += '<div class="tphrase card" id="tphrase">' + tasbihPhraseHTML(s) + "</div>";
+    h += '<div class="seg ttarget" role="group" aria-label="' + esc(t("v8Target")) + '">' + [33, 99, 100].map(function (n) { return '<button data-act="ttarget" data-v="' + n + '" aria-pressed="' + (s.target === n) + '">' + v8num(n) + "</button>"; }).join("") + "</div>";
+    h += '<button class="tring-btn" id="tringBtn" data-act="ttap" aria-label="' + esc(t("v8Tap")) + '">' + tasbihRing(s) +
+      '<span class="tcount"><b id="tcycle">' + v8num(inCycle) + '</b><small id="ttgt">/ ' + v8num(s.target) + "</small><em>" + esc(t("v8Tap")) + "</em></span></button>";
+    h += '<div class="tstats"><div><small>' + esc(t("v8Today")) + '</small><b id="ttoday">' + v8num(s.today) + '</b></div><div><small>' + esc(t("v8Life")) + '</small><b id="tlife">' + v8num(s.life) + '</b></div><div><small>' + esc(t("v8Rounds")) + '</small><b id="trounds">' + v8num(Math.floor(s.life / s.target)) + "</b></div></div>";
+    h += '<div class="tacts"><button class="btn sm ghost" data-act="tvib" aria-pressed="' + s.vib + '">' + esc(t("v8Vibe")) + " · " + esc(s.vib ? t("v8On") : t("v8Off")) + '</button><button class="btn sm ghost" data-act="treset">' + ic("redo") + " " + esc(t("v8ResetCycle")) + "</button></div>";
+    h += '<button class="remind jump8" style="width:100%;text-align:left" data-act="game" data-v="jump"><img class="rimg" src="art/game-jump.webp" alt=""><span class="grow"><b>' + esc(t("v8JumpGo")) + "</b><p>" + esc(t("gmJumpS")) + '</p></span><span class="go">' + ic("arrow") + "</span></button>";
+    h += '<p class="small muted center" style="margin-top:12px">' + esc(t("v8TasbihNote")) + "</p>";
+    return h;
+  };
+  function tasbihRefresh(s, pop) {
+    var btn = gid("tringBtn"); if (!btn) return;
+    var svg = btn.querySelector(".tring"); if (svg) svg.outerHTML = tasbihRing(s);
+    var c = gid("tcycle"); if (c) { c.textContent = v8num(s.life % s.target); if (pop) { c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); } }
+    var g = gid("ttgt"); if (g) g.textContent = "/ " + v8num(s.target);
+    var a = gid("ttoday"); if (a) a.textContent = v8num(s.today);
+    var b = gid("tlife"); if (b) b.textContent = v8num(s.life);
+    var r = gid("trounds"); if (r) r.textContent = v8num(Math.floor(s.life / s.target));
+  }
+
+  /* ---------------- Ramadan 2027 ---------------- */
+  var RAM_KEY = "fs-ramadan-2027";
+  function ramChecks() { try { return JSON.parse(localStorage.getItem(RAM_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function ramSave(o) { try { localStorage.setItem(RAM_KEY, JSON.stringify(o)); } catch (e) {} }
+  function ramDate(i) { return addDays(V8D.ramadan.start, i); }
+  function dateLabel(ymd) {
+    var d = parse(ymd), lg = st.lang === "bn" ? "bn-BD" : st.lang === "id" ? "id-ID" : st.lang === "ur" ? "ur" : st.lang === "ar" ? "ar" : st.lang;
+    try { return new Intl.DateTimeFormat(lg, { month: "short", day: "numeric", weekday: "short" }).format(d); } catch (e) { return ymd; }
+  }
+  VIEWS.ramadan = function () {
+    var R = V8D.ramadan, loc = curLoc(), now = new Date(), zone = locZone(loc), z = zoneClock(zone, now), M = st.method || "MWL";
+    var rs = ramadanStatus(today()), checks = ramChecks(), done = 0;
+    var h = subHead(t("v8RamadanTitle"));
+    h += '<div class="ram-hero"><div class="rh-k">' + ic("moon") + " " + esc(t("v8RamadanTitle")) + " · " + v8num(R.year) + " AH</div>" +
+      '<div class="rh-n">' + esc(ramadanLine(rs)) + "</div>" +
+      '<div class="rh-row"><span><small>' + esc(t("v8RamStart")) + "</small><b>" + esc(dateLabel(R.start)) + ", 2027</b></span><span><small>" + esc(t("v8Eid")) + "</small><b>" + esc(dateLabel(R.eid)) + ", 2027</b></span></div>" +
+      '<div class="rh-city">' + ic("pin") + esc(locName(loc)) + " · " + esc(METHODS[M].n) + "</div></div>";
+    h += '<p class="small muted ram-note">' + esc(t("v8MoonNote")) + (R.src ? " " + srcLink(R.src) : "") + "</p>";
+    h += '<div class="sect"><div class="sect-h"><h3>' + esc(t("v8Timetable")) + '</h3><span class="pill" id="ramDone"></span></div><p class="small muted" style="margin-bottom:8px">' + esc(t("v8TableNote")) + "</p>";
+    h += '<div class="rtable" role="table"><div class="rrow rh" role="row"><span>#</span><span>' + esc(t("v8Date")) + "</span><span>" + esc(t("v8Suhoor")) + "</span><span>" + esc(t("v8Iftar")) + "</span><span>" + esc(t("v8Fasted")) + "</span></div>";
+    var td = today();
+    for (var i = 0; i < R.days; i++) {
+      var ymd = ramDate(i), dd = parse(ymd), pt = prayerTimes(dd, loc.lat, loc.lng, zone ? zoneOffset(zone, dd) : -dd.getTimezoneOffset() / 60, M);
+      var on = !!checks[ymd]; if (on) done++;
+      h += '<div class="rrow' + (ymd === td ? " now" : "") + (on ? " ok" : "") + '" role="row"><span>' + v8num(i + 1) + "</span><span>" + esc(dateLabel(ymd)) + "</span><time>" + fmtH(pt.fajr) + "</time><time>" + fmtH(pt.maghrib) + "</time>" +
+        '<span><button class="rchk" data-act="ramchk" data-v="' + ymd + '" aria-pressed="' + on + '" aria-label="' + esc(t("v8Fasted")) + " " + (i + 1) + '">' + ic("check") + "</button></span></div>";
+    }
+    h += "</div></div>";
+    h += '<div class="loc" style="margin-top:14px"><button class="btn sm ghost" data-act="nav" data-v="times">' + ic("pin") + " " + esc(t("v8ChangeCity")) + "</button></div>";
+    h += trustHTML();
+    setTimeout(function () { var e = gid("ramDone"); if (e) e.textContent = v8num(done) + " / " + R.days; }, 0);
+    return h;
+  };
+
+  /* ---------------- guide recitations + verified Quran audio ---------------- */
+  function guideRecHTML(k) {
+    var list = V8D.guideRec[k]; if (!list || !list.length) return "";
+    var h = '<div class="grec"><div class="grec-h">' + esc(k === "recite" ? t("v8ListenQuran") : t("v8Recite")) + "</div>";
+    list.forEach(function (p, i) {
+      if (p.surah) {
+        var Q = qCore(), vs = Q && Q.surahs && Q.surahs[p.surah] ? Q.surahs[p.surah].verses : [];
+        h += '<div class="gsurah"><b>' + esc(L(p.label)) + "</b>" + vs.map(function (v) {
+          return '<div class="gav"><span class="gan">' + v8num(v.n) + '</span><div class="ar" dir="rtl" lang="ar">' + v.ar + "</div>" + (st.lang === "ko" && v.pron_ko ? '<div class="tr kpr">(' + esc(v.pron_ko) + ")</div>" : "") + "</div>";
+        }).join("");
+        if (p.audio) h += '<div class="gaud"><button class="btn sm gold" data-act="gaudio" data-v="' + k + i + '">' + ic("play", "fill") + ' <span>' + esc(t("v8Play")) + '</span></button><small>' + esc(t("v8AudioBy")) + '</small><audio id="gaud' + k + i + '" preload="none" src="' + esc(p.audio) + '"></audio></div>';
+        h += "</div>";
+      } else {
+        h += '<div class="verse phrase">' + (p.parts || [p.ar]).map(function (a) { return '<div class="ar" dir="rtl" lang="ar">' + a + "</div>"; }).join("") +
+          (st.lang === "ko" ? '<div class="tr kpr">(' + esc(p.kpr) + ")</div>" : "") + (st.lang === "ar" ? "" : '<div class="mn">' + esc(L(p.m)) + "</div>") + "</div>";
+      }
+    });
+    if (k !== "recite") h += '<p class="small muted gnoaud">' + esc(t("v8NoAudio")) + "</p>";
+    return h + "</div>";
+  }
+  function stopGuideAudio() { document.querySelectorAll("audio[id^='gaud']").forEach(function (a) { try { a.pause(); } catch (e) {} }); }
+
+  /* live countdown tick (home card + times screen) */
+  var tick8 = null;
+  function tickStart() {
+    if (tick8) clearInterval(tick8);
+    tick8 = setInterval(function () {
+      if (route.name !== "home" && route.name !== "times") { clearInterval(tick8); tick8 = null; return; }
+      var cd = gid("pc8cd");
+      if (cd) { var loc = curLoc(), np = nextPrayer(loc, new Date()); cd.textContent = hms(np.left); var at = gid("pc8at"); if (at) at.textContent = fmtH(np.at); var hj = gid("pc8hij"); if (hj) hj.textContent = hijriForLoc(loc, new Date()); }
+      var tc = gid("tbodyCd"); if (tc) { var l2 = curLoc(), n2 = nextPrayer(l2, new Date()); tc.textContent = hms(n2.left); }
+    }, 1000);
+  }
+  function cityOptions(loc) {
+    var order = [], groups = {};
+    CITIES.forEach(function (c, i) { if (!groups[c.c]) { groups[c.c] = []; order.push(c.c); } groups[c.c].push(i); });
+    return order.map(function (cc) {
+      return '<optgroup label="' + esc(t("v8c_" + cc)) + '">' + groups[cc].map(function (i) { return '<option value="' + i + '"' + (loc.city === i ? " selected" : "") + ">" + esc(L(CITIES[i].n)) + "</option>"; }).join("") + "</optgroup>";
+    }).join("");
+  }
   /* ------------------------------------------------------------ router */
   var route = { name: "home", params: {} };
   /* v5: look up elements inside the current screen only (an outgoing screen can linger ~330ms during transitions) */
   function gid(id) { var cur = $view.lastElementChild; var e = cur && cur.querySelector("#" + id); return e || (cur ? null : document.getElementById(id)); }
   function go(name, params, dir) {
     if (route.name === "times" && name !== "times") stopCompass();
+    if (route.name === "guide" && name !== "guide") stopGuideAudio();
     route = { name: name, params: params || {} };
     var el = document.createElement("section"); el.className = "screen in-" + (dir || "fade"); el.setAttribute("data-view", name);
     el.innerHTML = VIEWS[name](route.params);
@@ -1119,6 +1501,7 @@
     if (name === "lesson") drawCard(null);
     if (name === "quiz") drawQ();
     if (name === "guide") drawGuide();
+    if (name === "home" || name === "times") tickStart();
     if (name === "surah") { var Q0 = qCore(); if (QR.surahId !== "kursi" && !(Q0 && Q0.surahs && Q0.surahs[QR.surahId])) fetchLiveSurah(QR.surahId); else drawSurah(); }
     var ring = el.querySelector(".ring .val");
     if (ring) setTimeout(function () { ring.style.strokeDashoffset = ring.getAttribute("data-to"); }, 250);
@@ -1216,6 +1599,29 @@
         else startC();
         break; }
       case "feedback": openFeedback(v); break;
+      case "ttap": {
+        var ts = tasbihState(); ts.life++; ts.today++; tasbihSave(ts);
+        var cyc = ts.life % ts.target === 0;
+        if (ts.vib && navigator.vibrate) { try { navigator.vibrate(cyc ? [30, 40, 30] : 12); } catch (e) {} }
+        tasbihRefresh(ts, true); if (cyc) toast(v8tpl("v8CycleDone", { n: v8num(ts.target) }));
+        break; }
+      case "tphrase": { var tp = tasbihState(); tp.phrase = +v; tasbihSave(tp); go("tasbih", {}, "fade"); break; }
+      case "ttarget": { var tt = tasbihState(); tt.target = +v; tasbihSave(tt); go("tasbih", {}, "fade"); break; }
+      case "tvib": { var tv = tasbihState(); tv.vib = !tv.vib; tasbihSave(tv); go("tasbih", {}, "fade"); break; }
+      case "treset": { var tr = tasbihState(); tr.life -= tr.life % tr.target; tasbihSave(tr); tasbihRefresh(tr, false); break; }
+      case "ramchk": { var rc = ramChecks(); if (rc[v]) delete rc[v]; else rc[v] = 1; ramSave(rc); var sy = document.querySelector(".screen[data-view]"); var top0 = sy ? sy.scrollTop : 0; go("ramadan", {}, "fade");
+        var sy2 = document.querySelector(".screen[data-view]"); if (sy2) sy2.scrollTop = top0; break; }
+      case "gaudio": {
+        var ga = gid("gaud" + v); if (!ga) break;
+        document.querySelectorAll("audio[id^='gaud']").forEach(function (o) { if (o !== ga) { o.pause(); } });
+        document.querySelectorAll('[data-act="gaudio"] span').forEach(function (sp) { sp.textContent = t("v8Play"); });
+        var spn = b.querySelector("span");
+        if (ga.paused) {
+          if (ga.ended) ga.currentTime = 0;
+          ga.play().then(function () { if (spn) spn.textContent = t("v8Pause"); }).catch(function () { toast(t("v8AudioFail")); });
+          ga.onended = function () { if (spn) spn.textContent = t("v8Play"); };
+        } else { ga.pause(); if (spn) spn.textContent = t("v8Play"); }
+        break; }
       case "resetask": { var m = document.createElement("div"); m.className = "modal"; m.id = "modal"; m.innerHTML = '<div class="card center"><h2>' + esc(t("resetAsk")) + '</h2><p class="muted" style="margin:8px 0 16px">' + esc(t("resetBody")) + '</p><div class="stack"><button class="btn ghost" data-act="modalno">' + esc(t("cancel")) + '</button><button class="btn danger" style="background:var(--wrong)" data-act="resetyes">' + esc(t("confirm")) + "</button></div></div>"; document.querySelector(".phone").appendChild(m); break; }
       case "modalno": document.getElementById("modal").remove(); break;
       case "resetyes": { var keep = { lang: st.lang, size: st.size, theme: st.theme }; st = defaults(); st.lang = keep.lang; st.size = keep.size; st.theme = keep.theme; st.onboarded = true; save(); document.getElementById("modal").remove(); go("settings", {}, "fade"); toast(t("resetDone")); break; }
@@ -1226,7 +1632,7 @@
   });
   document.addEventListener("change", function (e) {
     var el = e.target, a = el && el.getAttribute && el.getAttribute("data-act");
-    if (a === "city" && el.value !== "") { var c = CITIES[+el.value]; st.loc = { lat: c.lat, lng: c.lng, name: L(c.n), city: +el.value }; save(); refreshTimes(); }
+    if (a === "city" && el.value !== "") { var c = CITIES[+el.value]; st.loc = { lat: c.lat, lng: c.lng, name: L(c.n), city: +el.value }; if (c.m && METHODS[c.m]) st.method = c.m; save(); refreshTimes(); }
     if (a === "method") { st.method = el.value; save(); refreshTimes(); }
   });
   /* swipe between lesson cards */

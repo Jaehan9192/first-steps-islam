@@ -696,3 +696,105 @@ html[dir="rtl"] .gban, html[dir="rtl"] .gcard{text-align:right}
 .qayah .kpr{font-size:13px;font-weight:600;color:var(--accent);margin:4px 0 6px;line-height:1.5}
 .qayah .mn{font-size:14.5px;color:var(--ink);line-height:1.6}
 .qr-attr{text-align:center;font-size:11.5px;color:var(--muted);margin:14px 0 6px}
+
+/* ===================== v8: prayer card, tasbih, Ramadan, trust line, guide audio ===================== */
+.pcard8{display:block;width:100%;text-align:left;position:relative;overflow:hidden;margin:2px 0 16px;padding:14px 16px 12px;border-radius:24px;color:#fbf7ee;background:radial-gradient(120% 140% at 100% 0%,#1d6b5b 0%,#0f4a3f 45%,#0a332c 100%);box-shadow:var(--shadow-2)}
+.pcard8::before{content:"";position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;border:1px solid rgba(240,215,156,.22);box-shadow:0 0 0 18px rgba(240,215,156,.05),0 0 0 40px rgba(240,215,156,.03)}
+.pcard8>*{position:relative}
+.pc8-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.76rem;color:rgba(251,247,238,.82)}
+.pc8-city{display:inline-flex;align-items:center;gap:4px;font-weight:650}
+.pc8-city svg{width:14px;height:14px}
+.pc8-hij{color:#f0d79c;font-weight:650;text-align:right}
+.pc8-main{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:10px}
+.pc8-main small{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(251,247,238,.7);font-weight:700}
+.pc8-l b{display:block;font-family:var(--font-display);font-size:1.55rem;line-height:1.15;margin-top:2px}
+.pc8-l time{font-variant-numeric:tabular-nums;font-weight:600;opacity:.92}
+.pc8-r{text-align:right}
+.pc8-r b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:#f0d79c;margin-top:2px}
+.pc8-go{display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-size:.76rem;color:rgba(251,247,238,.78)}
+.pc8-go svg{width:14px;height:14px}
+[dir="rtl"] .pcard8{text-align:right}
+[dir="rtl"] .pc8-r,[dir="rtl"] .pc8-hij{text-align:left}
+.tools8{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:var(--s4)}
+.tool8{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-1);transition:transform .18s var(--ease)}
+.tool8:active{transform:scale(.97)}
+.tool8 b{font-size:.95rem;font-weight:700;margin-top:6px}
+.tool8 span:not(.t8i){font-size:.76rem;color:var(--muted);line-height:1.35}
+[dir="rtl"] .tool8{text-align:right;align-items:flex-end}
+.t8i{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary)}
+.t8i svg{width:20px;height:20px}
+.tool8.ram .t8i{background:var(--accent-soft);color:var(--accent-ink)}
+.beads8{display:flex!important;align-items:center;justify-content:center;gap:3px}
+.beads8 i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.85}
+.beads8 i:nth-child(2){width:10px;height:10px}
+.trust8{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;font-size:.78rem;color:var(--muted);text-align:center}
+.trust8 svg{width:15px;height:15px;color:var(--ok);flex:none}
+.trust-card .trust8{justify-content:flex-start;margin-top:0;color:var(--text);font-weight:650;font-size:.9rem}
+[dir="rtl"] .trust-card .trust8{justify-content:flex-start}
+/* tasbih */
+.tphr{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.tchip{flex:none;padding:8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line-2);color:var(--text-2)}
+.tchip span{font-family:"Noto Naskh Arabic",serif;font-size:1.1rem}
+.tchip.on{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.tphrase{text-align:center;padding:16px 14px;margin-top:4px}
+.tar{font-family:"Noto Naskh Arabic",serif;font-size:2.2rem;line-height:1.8;color:var(--primary)}
+.tkpr{font-size:.95rem;color:var(--accent-ink);margin-top:2px}
+.tmn{font-size:.88rem;color:var(--muted);margin-top:4px}
+.ttarget{margin:14px auto 0;max-width:260px}
+.tring-btn{position:relative;display:block;width:min(78vw,300px);aspect-ratio:1;margin:18px auto 6px;border-radius:50%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tring-btn:active .tring{transform:scale(.965)}
+.tring{width:100%;height:100%;transition:transform .12s var(--ease);filter:drop-shadow(0 10px 18px rgba(10,50,42,.18))}
+.ttrack{fill:var(--surface);stroke:var(--line-2);stroke-width:1}
+.tring .bd{fill:var(--surface-2);stroke:var(--line-2);stroke-width:1;transition:fill .2s}
+.tring .bd.on{fill:var(--accent);stroke:#9a7430}
+.tcount{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.tcount b{font-family:var(--font-display);font-size:4rem;line-height:1;color:var(--primary);font-variant-numeric:tabular-nums}
+.tcount b.pop{animation:tpop .25s var(--spring)}
+@keyframes tpop{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
+.tcount small{font-size:1rem;color:var(--muted);margin-top:4px}
+.tcount em{font-style:normal;font-size:.76rem;color:var(--muted);margin-top:8px}
+.tstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tstats div{text-align:center;padding:10px 6px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.tstats small{display:block;font-size:.72rem;color:var(--muted)}
+.tstats b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.tacts{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+/* ramadan */
+.ram-hero{position:relative;overflow:hidden;border-radius:26px;padding:20px;color:#fbf7ee;background:radial-gradient(120% 120% at 0% 0%,#23355e 0%,#14213f 55%,#0c1529 100%);box-shadow:var(--shadow-2)}
+.rh-k{display:flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;color:#f0d79c;letter-spacing:.06em}
+.rh-k svg{width:16px;height:16px}
+.rh-n{font-family:var(--font-display);font-size:1.9rem;font-weight:700;margin-top:6px;line-height:1.2}
+.rh-row{display:flex;gap:18px;margin-top:14px;flex-wrap:wrap}
+.rh-row small{display:block;font-size:.7rem;color:rgba(251,247,238,.7)}
+.rh-row b{font-size:.95rem}
+.rh-city{display:flex;align-items:center;gap:4px;margin-top:12px;font-size:.78rem;color:rgba(251,247,238,.8)}
+.rh-city svg{width:14px;height:14px}
+.ram-note{margin-top:10px;line-height:1.5}
+.rtable{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.rrow{display:grid;grid-template-columns:28px 1.5fr 1fr 1fr 44px;align-items:center;gap:4px;padding:8px 10px;border-top:1px solid var(--line);font-size:.86rem;font-variant-numeric:tabular-nums}
+.rrow:first-child{border-top:0}
+.rrow.rh{background:var(--surface-2);font-size:.72rem;font-weight:700;color:var(--muted)}
+.rrow time{font-weight:700}
+.rrow.now{background:var(--accent-soft)}
+.rrow.ok>span:nth-child(2){color:var(--ok)}
+.rchk{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line-2);color:transparent;background:transparent}
+.rchk svg{width:17px;height:17px}
+.rchk[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+/* guide recitations */
+.grec{margin-top:14px;display:grid;gap:10px}
+.grec-h{font-size:.78rem;font-weight:700;letter-spacing:.06em;color:var(--accent-ink);text-transform:uppercase}
+.grec .phrase{margin:0}
+.gnoaud{line-height:1.45}
+.gsurah{padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.gsurah>b{display:block;margin-bottom:6px}
+.gav{display:grid;grid-template-columns:26px 1fr;gap:6px;padding:6px 0;border-top:1px dashed var(--line)}
+.gav .ar{grid-column:2;font-family:"Noto Naskh Arabic",serif;font-size:1.5rem;line-height:1.9;direction:rtl;text-align:right;color:var(--primary)}
+.gav .kpr{grid-column:2;font-size:.85rem;color:var(--accent-ink);text-align:right}
+.gan{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;background:var(--accent-soft);color:var(--accent-ink)}
+.gaud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.gaud small{font-size:.74rem;color:var(--muted);flex:1;min-width:140px}
+/* v8: restore the first-prayer guide card layout (v6 hub reused the .gcard class for its game list rows) */
+.screen[data-view="guide"] .gcard{display:block;align-items:stretch;gap:0;text-align:start;padding:0;border-radius:30px;box-shadow:var(--shadow-2)}
+.screen[data-view="guide"] .gcard:active{transform:none}
+.screen[data-view="guide"] .gcard img{width:100%;height:100%;border-radius:0;image-rendering:auto;background:transparent}
+html[dir="rtl"] .screen[data-view="guide"] .gcard{text-align:right}
+[dir="rtl"] .tcount small,[dir="rtl"] .pc8-r b,[dir="rtl"] #tbodyCd,[dir="rtl"] .rrow time{direction:ltr;unicode-bidi:isolate}
