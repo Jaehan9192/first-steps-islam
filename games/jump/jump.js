@@ -176,6 +176,17 @@
   for (var eb = 0; eb < 12; eb++) extraButterflies.push({ x: Math.random(), y: 0.25 + Math.random() * 0.5, ph: Math.random() * 6.28, spd: 0.025 + Math.random() * 0.05, col: eb % 3 === 0 ? "#ffffff" : eb % 2 ? "#ffd36b" : "#ffb3d1" });
   for (var b = 0; b < 12; b++) butterflies.push({ x: Math.random(), y: 0.22 + Math.random() * 0.45, ph: Math.random() * 6.28, spd: 0.03 + Math.random() * 0.05, col: b % 2 ? "#ffe57f" : "#ff9ec4" });
 
+  /* v10: 3D blazing hellfire, cooling dhikr waves, ash & mist */
+  var coolWaves = [], coolPulse = 0, ashFlakes = [], heatMist = [];
+  for (var af = 0; af < 30; af++) ashFlakes.push({ x: Math.random(), y: Math.random(), vy: 0.08 + Math.random() * 0.14, vx: (Math.random() - 0.5) * 0.06, sz: 1.5 + Math.random() * 2.6, rot: Math.random() * 6.28, ph: Math.random() * 6.28 });
+  for (var hm = 0; hm < 16; hm++) heatMist.push({ x: Math.random(), y: 0.45 + Math.random() * 0.55, r: 28 + Math.random() * 44, vy: 0.03 + Math.random() * 0.05, ph: Math.random() * 6.28 });
+  function fireIntensity() {
+    if (state.theme !== "lava") return 0;
+    // Strongest at steps 0..25, smoothly extinguishing step-by-step through 65
+    var base = 1 - smooth((state.step - 6) / 58);
+    return clamp(base * (1 - coolPulse * 0.34), 0, 1);
+  }
+
   /* ---------- color & math helpers ---------- */
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function lerp(a, b, u) { return a + (b - a) * u; }
@@ -379,6 +390,15 @@
     var fx = SKIN_FX[sk.id] || SKIN_FX.light;
     var pCol = fx.ring;
     rings.push({ z: state.step, r: 0, life: 1, col: pCol, col2: fx.ring2, skin: sk.id });
+    coolPulse = 1;
+    coolWaves.push({ z: state.step, r: 0, life: 1, isLava: state.theme === "lava" && state.step < 66 });
+    if (state.theme === "lava" && state.step < 62) {
+      for (var ei2 = 0; ei2 < 10; ei2++) {
+        var ea = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+        var es = 55 + Math.random() * 125;
+        parts.push({ x: W * 0.5 + (Math.random() - 0.5) * 44, y: H * 0.67, vx: Math.cos(ea) * es, vy: Math.sin(ea) * es - 45, life: 0.65 + Math.random() * 0.5, max: 1.15, sz: 2.2 + Math.random() * 3.0, col: ei2 % 3 === 0 ? "#fff2a8" : ei2 % 2 ? "#ff9028" : "#ff4510", shape: "ember" });
+      }
+    }
     var burstN = state.step % 10 === 0 ? 22 : 10;
     for (var i = 0; i < burstN; i++) {
       var a = Math.random() * 6.28, spd = 35 + Math.random() * 88;
@@ -591,6 +611,118 @@
     if (dy > 0) dy = 0;
     ctx.drawImage(img, dx, dy, dw, dh);
   }
+  /* v10: multi-layered 3D roaring hellfire & boiling molten lava river behind the platforms */
+  function drawFlamePlume(x, baseY, width, height, phase, alpha, now) {
+    var t1 = now * 0.0075 + phase;
+    var t2 = now * 0.013 + phase * 1.7;
+    var sway = Math.sin(t1) * width * 0.28 + Math.sin(t2) * width * 0.14;
+    var tipY = baseY - height * (0.86 + 0.14 * Math.sin(t2 * 0.9));
+
+    // Outer deep crimson-orange plume
+    var g1 = ctx.createLinearGradient(x, baseY, x + sway * 0.5, tipY);
+    g1.addColorStop(0, "rgba(255, 52, 8, " + (0.72 * alpha) + ")");
+    g1.addColorStop(0.45, "rgba(255, 110, 18, " + (0.48 * alpha) + ")");
+    g1.addColorStop(0.82, "rgba(255, 165, 35, " + (0.18 * alpha) + ")");
+    g1.addColorStop(1, "rgba(255, 60, 0, 0)");
+    ctx.fillStyle = g1;
+    ctx.beginPath();
+    ctx.moveTo(x - width * 0.54, baseY);
+    ctx.bezierCurveTo(x - width * 0.66, baseY - height * 0.36, x - width * 0.22 + sway * 0.5, baseY - height * 0.72, x + sway, tipY);
+    ctx.bezierCurveTo(x + width * 0.28 + sway * 0.5, baseY - height * 0.68, x + width * 0.66, baseY - height * 0.32, x + width * 0.54, baseY);
+    ctx.quadraticCurveTo(x, baseY + height * 0.14, x - width * 0.54, baseY);
+    ctx.closePath(); ctx.fill();
+
+    // Inner incandescent gold-white core tongue
+    var g2 = ctx.createLinearGradient(x, baseY, x + sway * 0.4, baseY - height * 0.68);
+    g2.addColorStop(0, "rgba(255, 246, 175, " + (0.76 * alpha) + ")");
+    g2.addColorStop(0.5, "rgba(255, 180, 48, " + (0.40 * alpha) + ")");
+    g2.addColorStop(1, "rgba(255, 100, 15, 0)");
+    ctx.fillStyle = g2;
+    ctx.beginPath();
+    ctx.moveTo(x - width * 0.26, baseY);
+    ctx.bezierCurveTo(x - width * 0.30, baseY - height * 0.24, x - width * 0.08 + sway * 0.3, baseY - height * 0.48, x + sway * 0.55, baseY - height * 0.68);
+    ctx.bezierCurveTo(x + width * 0.14 + sway * 0.3, baseY - height * 0.44, x + width * 0.30, baseY - height * 0.22, x + width * 0.26, baseY);
+    ctx.quadraticCurveTo(x, baseY + height * 0.08, x - width * 0.26, baseY);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function drawHellfireBackdrop(fi, now) {
+    var hy = H * 0.41;
+    var pulse = 0.82 + 0.18 * Math.sin(now * 0.0055) + 0.08 * Math.sin(now * 0.013);
+    ctx.save();
+
+    // 1. Pulsing volcanic abyss bloom from deep chasm center
+    ctx.globalCompositeOperation = "lighter";
+    var abyssG = ctx.createRadialGradient(W * 0.5, H * 0.62, 6, W * 0.5, H * 0.62, W * 0.92);
+    abyssG.addColorStop(0, "rgba(255, 128, 28, " + (0.38 * fi * pulse) + ")");
+    abyssG.addColorStop(0.45, "rgba(255, 58, 10, " + (0.22 * fi * pulse) + ")");
+    abyssG.addColorStop(1, "rgba(180, 18, 0, 0)");
+    ctx.fillStyle = abyssG; ctx.fillRect(0, 0, W, H);
+
+    // 2. Boiling animated molten lava river churning across the lower abyss
+    var riverTop = H * 0.50;
+    for (var rv = 0; rv < 7; rv++) {
+      var frac = rv / 6;
+      var ry = lerp(riverTop, H * 1.02, frac * frac);
+      var rw = lerp(W * 0.18, W * 1.15, frac);
+      var wave = Math.sin(now * 0.0032 + rv * 1.4) * (10 + frac * 18);
+      var rg = ctx.createRadialGradient(W * 0.5 + wave, ry, 2, W * 0.5 + wave, ry, rw * 0.55);
+      rg.addColorStop(0, "rgba(255, 240, 150, " + (0.42 * fi * (0.5 + 0.5 * frac)) + ")");
+      rg.addColorStop(0.35, "rgba(255, 118, 22, " + (0.36 * fi) + ")");
+      rg.addColorStop(0.75, "rgba(220, 38, 6, " + (0.16 * fi) + ")");
+      rg.addColorStop(1, "rgba(180, 15, 0, 0)");
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.ellipse(W * 0.5 + wave, ry, rw * 0.55, 12 + frac * 34, 0, 0, 6.29); ctx.fill();
+    }
+
+    // Popping molten lava bubbles in the lower chasm
+    lavaBubbles.forEach(function (b) {
+      var cycle = (now * 0.0011 * b.spd + b.ph) % 1;
+      var bx = (0.18 + b.x * 0.64) * W;
+      var by = lerp(H * 0.56, H * 0.96, (b.y - 0.48) * 2);
+      var br = b.r * (0.4 + cycle * 0.9);
+      var ba = Math.sin(cycle * Math.PI) * fi * 0.58;
+      if (ba > 0.02) {
+        ctx.strokeStyle = "rgba(255, 225, 120, " + ba + ")";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(bx, by, br, br * 0.36, 0, 0, 6.29); ctx.stroke();
+      }
+    });
+
+    // 3. Roaring volumetric fire plumes leaping up along left & right canyon cliffs
+    var sidePlumes = [
+      { x: W * 0.03, y: H + 26, w: 76, h: H * 0.46, ph: 0.4 },
+      { x: W * 0.14, y: H + 28, w: 62, h: H * 0.36, ph: 2.1 },
+      { x: W * 0.05, y: H * 0.76, w: 42, h: H * 0.24, ph: 3.7 },
+      { x: W * 0.97, y: H + 26, w: 76, h: H * 0.46, ph: 1.5 },
+      { x: W * 0.86, y: H + 28, w: 62, h: H * 0.36, ph: 4.3 },
+      { x: W * 0.95, y: H * 0.76, w: 42, h: H * 0.24, ph: 5.2 },
+      { x: W * 0.28, y: H + 28, w: 58, h: H * 0.28, ph: 2.9 },
+      { x: W * 0.72, y: H + 28, w: 58, h: H * 0.28, ph: 0.9 }
+    ];
+    for (var sp = 0; sp < sidePlumes.length; sp++) {
+      var pl = sidePlumes[sp];
+      drawFlamePlume(pl.x, pl.y, pl.w * (0.75 + 0.25 * fi), pl.h * (0.45 + 0.55 * fi), pl.ph, fi * 0.92, now);
+    }
+
+    // 4. Rising heat-shimmer bands in the canyon air
+    for (var hs = 0; hs < 4; hs++) {
+      var hy2 = H * (0.46 + hs * 0.11) - ((now * 0.028 + hs * 38) % (H * 0.16));
+      var shA = fi * 0.09 * Math.sin(((now * 0.002 + hs) % 1) * Math.PI);
+      if (shA > 0.005) {
+        ctx.strokeStyle = "rgba(255, 195, 110, " + shA + ")";
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        for (var sx = 0; sx <= W; sx += 28) {
+          var sy = hy2 + Math.sin(sx * 0.03 + now * 0.006 + hs) * 5;
+          if (sx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
   /* returns true when the painted art was drawn (so the flat vector backdrop can be skipped) */
   function drawPaintedBackdrop(now) {
     var dark = BG_ART[THEME_BG[state.theme] || "inferno"];
@@ -607,18 +739,15 @@
     if (pA < 1) {
       drawCoverArt(dark, 1.05 + (cam / GOAL) * 0.05, drift);
       // deepen the mood at the edges so the path & runner read clearly
-      var vg = ctx.createRadialGradient(W * 0.5, H * 0.55, Math.min(W, H) * 0.28, W * 0.5, H * 0.55, Math.max(W, H) * 0.78);
+      var vg = ctx.createRadialGradient(W * 0.5, H * 0.55, Math.min(W, H) * 0.26, W * 0.5, H * 0.55, Math.max(W, H) * 0.80);
       vg.addColorStop(0, "rgba(0,0,0,0)");
-      vg.addColorStop(1, state.theme === "lava" ? "rgba(10,0,2,0.42)" : "rgba(0,2,10,0.40)");
+      vg.addColorStop(1, state.theme === "lava" ? "rgba(14,1,2,0.46)" : "rgba(0,2,10,0.40)");
       ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
       if (state.theme === "lava") {
-        var pulse = 0.8 + Math.sin(now * 0.0035) * 0.2;
-        ctx.save(); ctx.globalCompositeOperation = "lighter";
-        var lg = ctx.createRadialGradient(W * 0.5, H * 0.42, 4, W * 0.5, H * 0.42, W * 0.7);
-        lg.addColorStop(0, "rgba(255, 90, 20, " + (0.16 * pulse) + ")");
-        lg.addColorStop(1, "rgba(255, 60, 10, 0)");
-        ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
-        ctx.restore();
+        var fi = fireIntensity();
+        if (fi > 0.01) {
+          drawHellfireBackdrop(fi, now);
+        }
       }
     }
     if (pA > 0) {
@@ -635,6 +764,40 @@
       ctx.fillStyle = bg2; ctx.fillRect(0, 0, W, H);
       ctx.restore();
     }
+    // v10: rising cooling silver-gold mist as fire extinguishes (steps 52..74)
+    var mistA = smooth((step - 50) / 10) * (1 - smooth((step - 68) / 10));
+    if (mistA > 0.01) {
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      heatMist.forEach(function (m) {
+        var my = ((m.y - now * 0.00004 * (1 + m.vy * 8)) % 0.65 + 0.65) % 0.65 + 0.35;
+        var mx = (m.x + Math.sin(now * 0.0007 + m.ph) * 0.04) * W;
+        var mg = ctx.createRadialGradient(mx, my * H, 2, mx, my * H, m.r * 1.6);
+        mg.addColorStop(0, "rgba(255, 238, 200, " + (0.20 * mistA) + ")");
+        mg.addColorStop(1, "rgba(220, 235, 255, 0)");
+        ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my * H, m.r * 1.6, 0, 6.29); ctx.fill();
+      });
+      ctx.restore();
+    }
+    // v10: volumetric 3D golden sunbeams fanning from the horizon (steps 68..100, peak at 76..86)
+    var beamA = smooth((step - 66) / 8) * (0.45 + 0.55 * (1 - smooth((step - 86) / 14)));
+    if (beamA > 0.01 && para) {
+      var hyB = H * 0.38;
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      for (var br = 0; br < 11; br++) {
+        var ba = Math.PI * 0.5 + (br - 5) * 0.17 + Math.sin(now * 0.0007 + br) * 0.025;
+        var bl = H * 0.95, bsp = 0.032 + (br % 2) * 0.014;
+        var bgR = ctx.createLinearGradient(W * 0.5, hyB, W * 0.5 + Math.cos(ba) * bl, hyB + Math.sin(ba) * bl);
+        bgR.addColorStop(0, "rgba(255, 245, 195, " + (0.28 * beamA) + ")");
+        bgR.addColorStop(0.55, "rgba(255, 224, 145, " + (0.11 * beamA) + ")");
+        bgR.addColorStop(1, "rgba(255, 210, 120, 0)");
+        ctx.fillStyle = bgR;
+        ctx.beginPath(); ctx.moveTo(W * 0.5, hyB);
+        ctx.lineTo(W * 0.5 + Math.cos(ba - bsp) * bl, hyB + Math.sin(ba - bsp) * bl);
+        ctx.lineTo(W * 0.5 + Math.cos(ba + bsp) * bl, hyB + Math.sin(ba + bsp) * bl);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
     // v9 polish: soft rising golden-dawn veil across the horizon (steps 70..84)
     // hides the faint dark-river / paradise-stream ghosting mid cross-fade
     var veil = smooth((step - 68) / 7) * (1 - smooth((step - 80) / 7));
@@ -644,17 +807,16 @@
       ctx.save();
       var vg2 = ctx.createLinearGradient(0, hy - H * (0.30 + rise * 0.10), 0, hy + H * 0.34);
       vg2.addColorStop(0, "rgba(255, 214, 140, 0)");
-      vg2.addColorStop(0.42, "rgba(255, 222, 150, " + (0.62 * veil) + ")");
-      vg2.addColorStop(0.58, "rgba(255, 236, 186, " + (0.80 * veil) + ")");
-      vg2.addColorStop(0.80, "rgba(255, 214, 140, " + (0.66 * veil) + ")");
-      vg2.addColorStop(1, "rgba(255, 206, 130, " + (0.58 * veil) + ")");
+      vg2.addColorStop(0.42, "rgba(255, 222, 150, " + (0.32 * veil) + ")");
+      vg2.addColorStop(0.58, "rgba(255, 236, 186, " + (0.44 * veil) + ")");
+      vg2.addColorStop(0.80, "rgba(255, 214, 140, " + (0.30 * veil) + ")");
+      vg2.addColorStop(1, "rgba(255, 206, 130, " + (0.22 * veil) + ")");
       ctx.fillStyle = vg2; ctx.fillRect(0, 0, W, H);
-      // warm golden wash over the lower river/stream area so the ghosted lava cracks melt away
-      ctx.fillStyle = "rgba(255, 212, 138, " + (0.34 * veil) + ")"; ctx.fillRect(0, hy + H * 0.30, W, H);
+      ctx.fillStyle = "rgba(255, 212, 138, " + (0.14 * veil) + ")"; ctx.fillRect(0, hy + H * 0.30, W, H);
       ctx.globalCompositeOperation = "lighter";
       var sun = ctx.createRadialGradient(W * 0.5, hy - H * 0.02 * rise, 2, W * 0.5, hy - H * 0.02 * rise, W * 0.75);
-      sun.addColorStop(0, "rgba(255, 248, 220, " + (0.70 * veil) + ")");
-      sun.addColorStop(0.35, "rgba(255, 214, 130, " + (0.34 * veil) + ")");
+      sun.addColorStop(0, "rgba(255, 248, 220, " + (0.48 * veil) + ")");
+      sun.addColorStop(0.35, "rgba(255, 214, 130, " + (0.22 * veil) + ")");
       sun.addColorStop(1, "rgba(255, 190, 100, 0)");
       ctx.fillStyle = sun; ctx.fillRect(0, 0, W, H);
       // gentle sun rays fanning from the horizon
@@ -975,77 +1137,260 @@
     drawMosqueHorizon(W * 0.5, hy + 8, mScale, pT);
   }
 
+  /* ---------- v10: True 3D Extruded Perspective Stepping Slabs ---------- */
+  function draw3DBevelSlab(cx, cy, pw, ph, thick, sty, now, k) {
+    // Perspective foreshortening: back edge narrower (-14%), front edge wider (+10%)
+    var hwB = pw * 0.43, hwM = pw * 0.52, hwF = pw * 0.48;
+    var hyB = ph * 0.46, hyM = ph * 0.04, hyF = ph * 0.48;
+
+    var xBL = cx - hwB, yBL = cy - hyB;
+    var xBR = cx + hwB, yBR = cy - hyB;
+    var xMR = cx + hwM, yMR = cy + hyM;
+    var xFR = cx + hwF * 0.72, yFR = cy + hyF;
+    var xFL = cx - hwF * 0.72, yFL = cy + hyF;
+    var xML = cx - hwM, yML = cy + hyM;
+
+    ctx.save();
+    // 1. Cast drop shadow into the abyss
+    ctx.fillStyle = "rgba(0, 0, 0, " + sty.shadowA + ")";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + thick + ph * 0.34, pw * 0.56, ph * 0.48, 0, 0, 6.29);
+    ctx.fill();
+
+    // 2. Fiery under-glow (inferno) or luminous golden aura (paradise)
+    if (sty.underGlow) {
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      var ug = ctx.createRadialGradient(cx, cy + thick * 0.85, pw * 0.08, cx, cy + thick * 0.85, pw * 0.68);
+      ug.addColorStop(0, sty.underGlow);
+      ug.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = ug;
+      ctx.beginPath(); ctx.ellipse(cx, cy + thick * 0.85, pw * 0.68, ph * 0.95, 0, 0, 6.29); ctx.fill();
+      ctx.restore();
+    }
+
+    // 3. Left-front 3D vertical bevel face
+    ctx.fillStyle = sty.sideLeft;
+    ctx.beginPath();
+    ctx.moveTo(xML, yML); ctx.lineTo(xFL, yFL);
+    ctx.lineTo(xFL + pw * 0.03, yFL + thick); ctx.lineTo(xML + pw * 0.05, yML + thick * 0.86);
+    ctx.closePath(); ctx.fill();
+
+    // 4. Right-front 3D vertical bevel face (deeper shadow)
+    ctx.fillStyle = sty.sideRight;
+    ctx.beginPath();
+    ctx.moveTo(xFR, yFR); ctx.lineTo(xMR, yMR);
+    ctx.lineTo(xMR - pw * 0.05, yMR + thick * 0.86); ctx.lineTo(xFR - pw * 0.03, yFR + thick);
+    ctx.closePath(); ctx.fill();
+
+    // 5. Center-front 3D vertical cliff/slab face with vertical gradient
+    var fg = ctx.createLinearGradient(cx, yFL, cx, yFL + thick);
+    fg.addColorStop(0, sty.frontTop);
+    fg.addColorStop(1, sty.frontBot);
+    ctx.fillStyle = fg;
+    ctx.beginPath();
+    ctx.moveTo(xFL, yFL); ctx.lineTo(xFR, yFR);
+    ctx.lineTo(xFR - pw * 0.03, yFR + thick); ctx.lineTo(xFL + pw * 0.03, yFL + thick);
+    ctx.closePath(); ctx.fill();
+
+    // 6. Top beveled face with perspective gradient
+    var tg = ctx.createLinearGradient(cx, cy - hyB, cx, cy + hyF);
+    tg.addColorStop(0, sty.topBack);
+    tg.addColorStop(1, sty.topFront);
+    ctx.fillStyle = tg;
+    ctx.beginPath();
+    ctx.moveTo(xBL, yBL); ctx.lineTo(xBR, yBR);
+    ctx.lineTo(xMR, yMR); ctx.lineTo(xFR, yFR);
+    ctx.lineTo(xFL, yFL); ctx.lineTo(xML, yML);
+    ctx.closePath(); ctx.fill();
+
+    // 7. Material-specific 3D surface details
+    if (sty.mode === "lava" && pw > 24) {
+      var crackPulse = 0.65 + 0.35 * Math.sin(now * 0.006 + k * 1.3);
+      var crackA = sty.lavaAmt * crackPulse;
+      if (crackA > 0.05) {
+        // Outer orange magma glow along cracks
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = "rgba(255, 105, 20, " + (crackA * 0.95) + ")";
+        ctx.lineWidth = Math.max(1.8, ph * 0.14);
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx - pw * 0.30, cy - ph * 0.14);
+        ctx.lineTo(cx - pw * 0.06, cy + ph * 0.08);
+        ctx.lineTo(cx + pw * 0.12, cy - ph * 0.05);
+        ctx.lineTo(cx + pw * 0.32, cy + ph * 0.10);
+        // Branch crack spilling over the front 3D cliff face!
+        ctx.moveTo(cx - pw * 0.06, cy + ph * 0.08);
+        ctx.lineTo(cx - pw * 0.02, yFL + thick * 0.72);
+        ctx.moveTo(cx + pw * 0.12, cy - ph * 0.05);
+        ctx.lineTo(cx + pw * 0.16, yFR + thick * 0.52);
+        ctx.stroke();
+        // White-hot inner fissure core
+        ctx.strokeStyle = "rgba(255, 236, 155, " + (crackA * 0.85) + ")";
+        ctx.lineWidth = Math.max(0.8, ph * 0.05);
+        ctx.stroke();
+        ctx.restore();
+      }
+      // Subtle dark obsidian rock facet line on front face
+      ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx - pw * 0.18, yFL); ctx.lineTo(cx - pw * 0.14, yFL + thick * 0.95); ctx.stroke();
+    } else if (sty.mode === "ice" && pw > 24) {
+      // Specular crystalline diagonal reflection + frost gleam
+      ctx.strokeStyle = "rgba(255, 255, 255, " + (0.55 * sty.iceAmt) + ")";
+      ctx.lineWidth = Math.max(1.2, ph * 0.09);
+      ctx.beginPath();
+      ctx.moveTo(cx - pw * 0.28, cy + ph * 0.18);
+      ctx.lineTo(cx - pw * 0.04, cy - ph * 0.22);
+      ctx.moveTo(cx + pw * 0.05, cy + ph * 0.24);
+      ctx.lineTo(cx + pw * 0.24, cy - ph * 0.14);
+      ctx.stroke();
+    } else if (sty.mode === "paradise" && pw > 24) {
+      // Chamfered gold inlay band across the 3D marble front face
+      ctx.strokeStyle = "rgba(245, 212, 118, " + (0.85 * sty.paraAmt) + ")";
+      ctx.lineWidth = Math.max(1.2, thick * 0.12);
+      ctx.beginPath();
+      ctx.moveTo(xFL + pw * 0.04, yFL + thick * 0.45);
+      ctx.lineTo(xFR - pw * 0.04, yFR + thick * 0.45);
+      ctx.stroke();
+    }
+
+    // 8. Crisp 3D top rim bevel highlight
+    ctx.strokeStyle = sty.rimCol;
+    ctx.lineWidth = Math.max(1.3, ph * 0.11);
+    ctx.beginPath();
+    ctx.moveTo(xBL, yBL); ctx.lineTo(xBR, yBR);
+    ctx.lineTo(xMR, yMR); ctx.lineTo(xFR, yFR);
+    ctx.lineTo(xFL, yFL); ctx.lineTo(xML, yML);
+    ctx.closePath(); ctx.stroke();
+
+    // Extra bright front-lip bevel so the 3D thickness pops cleanly
+    ctx.strokeStyle = sty.frontLip;
+    ctx.lineWidth = Math.max(1.4, ph * 0.10);
+    ctx.beginPath();
+    ctx.moveTo(xML, yML); ctx.lineTo(xFL, yFL); ctx.lineTo(xFR, yFR); ctx.lineTo(xMR, yMR);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawPath(u, now) {
     var th = state.theme;
-    var pT = smooth((u - 0.60) / 0.40);
+    var pT = smooth((u - 0.62) / 0.30); // full luminous 3D marble by ~step 92, blooming from 62..92
+    var fi = fireIntensity();
     var first = Math.max(0, Math.floor(state.camZ) - 1);
     var last = Math.min(GOAL, first + 18);
 
+    // Theme "rope": 3D Wooden Bridge Planks with Twin Perspective Side Rope Rails!
     if (th === "rope") {
-      var pNear = proj(0, 0, -0.5), pFar = proj(0, 0, 18);
-      ctx.save();
-      ctx.strokeStyle = mixHex("#b4d5ff", "#fff3b0", pT);
-      ctx.shadowColor = mixHex("#66a8ff", "#ffe380", pT); ctx.shadowBlur = 16;
-      ctx.lineWidth = 4.5;
-      ctx.beginPath(); ctx.moveTo(pNear.x, pNear.y); ctx.lineTo(pFar.x, pFar.y); ctx.stroke();
-      ctx.restore();
+      var prevL = null, prevR = null;
+      var plankPts = [];
       for (var i = last; i >= first; i--) {
         var dz = i - state.camZ; if (dz < -0.6) continue;
-        var pt = proj(0, 0, dz);
-        var rad = clamp(pt.s * 0.058, 2, 11);
-        if (BG_ART.rope) {
-          ctx.fillStyle = "rgba(4,4,14,0.55)";
-          ctx.beginPath(); ctx.arc(pt.x, pt.y, rad * 1.9, 0, 6.29); ctx.fill();
+        var rSway = Math.sin(now * 0.0022 + i * 0.55) * 0.028 * (1 - pT * 0.7);
+        var pt = proj(rSway, 0, dz);
+        var pw = clamp(pt.s * 0.42, 16, 164);
+        var ph = clamp(pt.s * 0.095, 4, 34);
+        var thick = clamp(pt.s * 0.065, 3, 22);
+        var railH = clamp(pt.s * 0.22, 8, 66);
+        plankPts.push({ i: i, pt: pt, pw: pw, ph: ph, thick: thick, railH: railH });
+      }
+      // Draw twin 3D perspective rope rails connecting planks
+      ctx.save();
+      ctx.strokeStyle = mixHex("#d9b478", "#ffe896", pT);
+      ctx.shadowColor = mixHex("rgba(180, 140, 80, 0.5)", "rgba(255, 230, 120, 0.75)", pT);
+      ctx.shadowBlur = 8;
+      ctx.lineWidth = 2.6;
+      [-1, 1].forEach(function (side) {
+        ctx.beginPath();
+        for (var rj = 0; rj < plankPts.length; rj++) {
+          var pp = plankPts[rj];
+          var rx = pp.pt.x + side * pp.pw * 0.54;
+          var ry = pp.pt.y - pp.railH;
+          if (rj === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
         }
-        ctx.fillStyle = i <= state.step ? "#ffe680" : "rgba(255,255,255,.92)";
-        ctx.beginPath(); ctx.arc(pt.x, pt.y, rad, 0, 6.29); ctx.fill();
+        ctx.stroke();
+      });
+      ctx.shadowBlur = 0;
+      ctx.restore();
+
+      // Draw each 3D wooden plank (morphing to marble-gold in Paradise)
+      for (var pj = 0; pj < plankPts.length; pj++) {
+        var pk = plankPts[pj];
+        var doneR = pk.i <= state.step;
+        // Vertical rope suspenders
+        ctx.strokeStyle = mixHex("rgba(195, 160, 110, 0.68)", "rgba(255, 232, 140, 0.65)", pT);
+        ctx.lineWidth = Math.max(1, pk.pw * 0.015);
+        ctx.beginPath();
+        ctx.moveTo(pk.pt.x - pk.pw * 0.54, pk.pt.y - pk.railH); ctx.lineTo(pk.pt.x - pk.pw * 0.48, pk.pt.y);
+        ctx.moveTo(pk.pt.x + pk.pw * 0.54, pk.pt.y - pk.railH); ctx.lineTo(pk.pt.x + pk.pw * 0.48, pk.pt.y);
+        ctx.stroke();
+
+        draw3DBevelSlab(pk.pt.x, pk.pt.y, pk.pw, pk.ph, pk.thick, {
+          mode: pT > 0.55 ? "paradise" : "rope",
+          paraAmt: pT,
+          shadowA: 0.42,
+          underGlow: pT > 0.35 ? "rgba(255, 224, 128, " + (pT * 0.34) + ")" : null,
+          sideLeft: mixHex("#5a3b20", "#b8e2ce", pT),
+          sideRight: mixHex("#2f1c0e", "#207558", pT),
+          frontTop: mixHex("#6e4928", "#e2f2e8", pT),
+          frontBot: mixHex("#362010", "#1e7a5c", pT),
+          topBack: mixHex("#9e7244", "#ffffff", pT),
+          topFront: mixHex("#7c552e", "#f7efd8", pT),
+          rimCol: doneR ? "#ffe680" : mixHex("#d6aa72", "#f5d678", pT),
+          frontLip: doneR ? "#fff2b0" : mixHex("#c4935a", "#ffe696", pT)
+        }, now, pk.i);
       }
       return;
     }
 
+    // Themes "lava" (3D obsidian + pulsing molten cracks) & "ice" (3D translucent glacial crystal) -> 3D white-marble & emerald-gold in Paradise
     for (var k = last; k >= first; k--) {
       var dz2 = k - state.camZ; if (dz2 < -0.6) continue;
       var sway = Math.sin(k * 0.55) * 0.22;
       var pt2 = proj(sway, 0, dz2);
-      var pw = clamp(pt2.s * 0.36, 14, 152);
-      var ph = clamp(pt2.s * 0.095, 4, 36);
+      var pw2 = clamp(pt2.s * 0.38, 15, 160);
+      var ph2 = clamp(pt2.s * 0.10, 4.5, 38);
+      var thick2 = clamp(pt2.s * 0.115, 5, 44);
       var doneStep = k <= state.step;
 
-      var topCol = th === "lava" ? mixHex("#3a2024", "#fbf6e4", pT) : mixHex("#7fdcff", "#eefbe9", pT);
-      var rimCol = doneStep ? "#ffe680" : (th === "lava" ? mixHex("#ff681f", "#f0c85a", pT) : mixHex("#c7f6ff", "#f5dc88", pT));
-      var sideCol = th === "lava" ? mixHex("#14080a", "#1f8a6e", pT) : mixHex("#1b426b", "#2a8058", pT);
-
-      ctx.save();
-      // Fiery underglow for lava stones before paradise
-      if (th === "lava" && pT < 0.7 && dz2 < 7) {
-        ctx.fillStyle = "rgba(255, 80, 15, " + ((1 - pT) * 0.28) + ")";
-        ctx.beginPath(); ctx.ellipse(pt2.x, pt2.y + ph * 0.55, pw * 0.62, ph * 0.65, 0, 0, 6.29); ctx.fill();
+      if (th === "lava") {
+        var lavaAmt = 1 - pT;
+        var hotGlow = clamp(fi * (1 - dz2 * 0.08), 0, 1);
+        draw3DBevelSlab(pt2.x, pt2.y, pw2, ph2, thick2, {
+          mode: pT > 0.62 ? "paradise" : "lava",
+          lavaAmt: lavaAmt,
+          paraAmt: pT,
+          shadowA: 0.48,
+          underGlow: pT < 0.65
+            ? "rgba(255, 86, 16, " + ((0.30 + 0.26 * hotGlow) * lavaAmt) + ")"
+            : "rgba(255, 224, 128, " + (0.36 * pT) + ")",
+          sideLeft: mixHex("#3d1614", "#1d7a5c", pT),
+          sideRight: mixHex("#150608", "#0c4230", pT),
+          frontTop: mixHex("#291012", "#269470", pT),
+          frontBot: mixHex(hotGlow > 0.25 ? "#a8320a" : "#1c080a", "#0d4a36", pT),
+          topBack: mixHex("#3a1b1f", "#fffdf5", pT),
+          topFront: mixHex("#1e0d10", "#f2e5c2", pT),
+          rimCol: doneStep ? (pT > 0.6 ? "#c9921c" : "#ffe680") : mixHex("#ff6e1f", "#d49b24", pT),
+          frontLip: doneStep ? (pT > 0.6 ? "#ffe282" : "#fff4b8") : mixHex("#ff9e3d", "#f5cf68", pT)
+        }, now, k);
+      } else {
+        // Ice: faceted translucent 3D glacial crystal ledges -> 3D marble-gold paradise
+        draw3DBevelSlab(pt2.x, pt2.y, pw2, ph2, thick2, {
+          mode: pT > 0.62 ? "paradise" : "ice",
+          iceAmt: 1 - pT,
+          paraAmt: pT,
+          shadowA: 0.40,
+          underGlow: pT < 0.6
+            ? "rgba(110, 215, 255, " + (0.28 * (1 - pT)) + ")"
+            : "rgba(255, 224, 128, " + (0.36 * pT) + ")",
+          sideLeft: mixHex("#5ab8e8", "#c5ebda", pT),
+          sideRight: mixHex("#14395e", "#1a6e54", pT),
+          frontTop: mixHex("#459fd4", "#e8f5ee", pT),
+          frontBot: mixHex("#102c4d", "#1b7d60", pT),
+          topBack: mixHex("#bcefff", "#ffffff", pT),
+          topFront: mixHex("#76d4fa", "#f8f0d8", pT),
+          rimCol: doneStep ? "#ffe680" : mixHex("#d6f9ff", "#f2ca5c", pT),
+          frontLip: doneStep ? "#fff4b8" : mixHex("#ffffff", "#ffe79a", pT)
+        }, now, k);
       }
-      // v9: soft drop shadow + dark outline so stones pop against the painted art
-      if (BG_ART[THEME_BG[th] || "inferno"]) {
-        ctx.fillStyle = "rgba(0,0,0,0.38)";
-        ctx.beginPath(); ctx.ellipse(pt2.x, pt2.y + ph * 0.75, pw * 0.58, ph * 0.62, 0, 0, 6.29); ctx.fill();
-        ctx.fillStyle = "rgba(6,4,10,0.85)";
-        ctx.beginPath(); ctx.ellipse(pt2.x, pt2.y + ph * 0.40, pw * 0.53, ph * 0.60, 0, 0, 6.29); ctx.fill();
-      }
-      ctx.fillStyle = sideCol;
-      ctx.beginPath(); ctx.ellipse(pt2.x, pt2.y + ph * 0.36, pw * 0.5, ph * 0.54, 0, 0, 6.29); ctx.fill();
-      ctx.fillStyle = topCol;
-      ctx.beginPath(); ctx.ellipse(pt2.x, pt2.y, pw * 0.5, ph * 0.46, 0, 0, 6.29); ctx.fill();
-
-      // Cracked molten lava veins on basalt stones (lava theme when dark)
-      if (th === "lava" && pT < 0.65 && pw > 30) {
-        ctx.strokeStyle = "rgba(255, 118, 32, " + ((1 - pT) * (0.65 + 0.35 * Math.sin(now * 0.005 + k))) + ")";
-        ctx.lineWidth = Math.max(1, ph * 0.09);
-        ctx.beginPath();
-        ctx.moveTo(pt2.x - pw * 0.28, pt2.y - ph * 0.12);
-        ctx.lineTo(pt2.x - pw * 0.04, pt2.y + ph * 0.08);
-        ctx.lineTo(pt2.x + pw * 0.26, pt2.y - ph * 0.06);
-        ctx.stroke();
-      }
-      ctx.strokeStyle = rimCol; ctx.lineWidth = Math.max(1.4, ph * 0.13);
-      ctx.beginPath(); ctx.ellipse(pt2.x, pt2.y, pw * 0.48, ph * 0.42, 0, 0, 6.29); ctx.stroke();
-      ctx.restore();
     }
   }
 
@@ -1200,20 +1545,58 @@
     ctx.moveTo(sc * 0.07, -sc * 0.28); ctx.lineTo(sc * (0.14 + swing * 0.12), -sc * (0.04 - swing * 0.03));
     ctx.stroke();
 
-    // Flowing cloak silhouette (clean stylized robe/cape, rim-lit in volcanic abyss)
+    // v10: radiant translucent golden light-wings blooming in Golden Dawn / Paradise (steps 70..100)
+    var dawnWings = smooth((state.step - 69) / 11);
+    if (dawnWings > 0.02 && sk.id !== "master") {
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      var wFlap = Math.sin(now * 0.005) * 0.10 + (arcY > 0.05 ? 0.12 : 0);
+      [-1, 1].forEach(function (side) {
+        ctx.save(); ctx.scale(side, 1);
+        var wg = ctx.createLinearGradient(0, -sc * 0.72, sc * 1.15, -sc * 0.92);
+        wg.addColorStop(0, "rgba(255, 248, 210, " + (0.72 * dawnWings) + ")");
+        wg.addColorStop(0.5, "rgba(255, 214, 108, " + (0.44 * dawnWings) + ")");
+        wg.addColorStop(1, "rgba(255, 190, 80, 0)");
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.moveTo(sc * 0.08, -sc * 0.64);
+        ctx.quadraticCurveTo(sc * 0.56, -sc * (1.12 + wFlap), sc * 1.16, -sc * (0.96 + wFlap * 1.2));
+        ctx.quadraticCurveTo(sc * 0.88, -sc * (0.64 + wFlap * 0.5), sc * 0.64, -sc * 0.50);
+        ctx.quadraticCurveTo(sc * 0.36, -sc * 0.42, sc * 0.08, -sc * 0.46);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(255, 246, 198, " + (0.62 * dawnWings) + ")";
+        ctx.lineWidth = Math.max(1.1, sc * 0.026);
+        for (var fv = 0; fv < 3; fv++) {
+          ctx.beginPath(); ctx.moveTo(sc * 0.12, -sc * (0.58 - fv * 0.04));
+          ctx.quadraticCurveTo(sc * (0.52 + fv * 0.08), -sc * (0.86 + wFlap - fv * 0.07), sc * (0.94 - fv * 0.10), -sc * (0.78 + wFlap - fv * 0.12));
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    // Flowing cloak silhouette (clean stylized robe/cape, intense fire rim-lit in volcanic abyss)
+    var rFire = fireIntensity();
     ctx.fillStyle = sk.cloak;
-    ctx.shadowColor = state.theme === "lava" && u < 0.65 ? "rgba(255, 110, 35, 0.85)" : "rgba(" + sk.aura + ", 0.85)";
-    ctx.shadowBlur = 18;
+    ctx.shadowColor = rFire > 0.05 ? "rgba(255, 95, 18, " + (0.92 * rFire) + ")" : "rgba(" + sk.aura + ", 0.85)";
+    ctx.shadowBlur = rFire > 0.05 ? 24 : 18;
     ctx.beginPath();
     ctx.moveTo(0, -sc * 0.78);
     ctx.quadraticCurveTo(-sc * (0.34 + wind * 0.5), -sc * 0.46, -sc * (0.30 + wind * 0.7), -sc * 0.12);
     ctx.quadraticCurveTo(0, -sc * 0.06, sc * (0.30 + wind * 0.4), -sc * 0.12);
     ctx.quadraticCurveTo(sc * (0.34 + wind * 0.2), -sc * 0.46, 0, -sc * 0.78);
     ctx.closePath(); ctx.fill();
-    // v9: thin bright rim line for clean separation from the background
+    // v10: flickering warm orange fire rim-lighting on the runner's cloak in Inferno
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = "rgba(" + sk.aura + ", 0.55)"; ctx.lineWidth = Math.max(1.2, sc * 0.03);
-    ctx.stroke();
+    if (rFire > 0.05) {
+      var rfFlick = 0.78 + 0.22 * Math.sin(now * 0.015);
+      ctx.strokeStyle = "rgba(255, 148, 42, " + (0.92 * rFire * rfFlick) + ")";
+      ctx.lineWidth = Math.max(2.0, sc * 0.048);
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = "rgba(" + sk.aura + ", 0.55)"; ctx.lineWidth = Math.max(1.2, sc * 0.03);
+      ctx.stroke();
+    }
 
     // Cloak trim hem
     ctx.strokeStyle = sk.trim; ctx.lineWidth = Math.max(2, sc * 0.055);
@@ -1327,9 +1710,9 @@
   }
 
   var embersX = [], motesX = [], petalsX = [];
-  for (var ei = 0; ei < 46; ei++) embersX.push({ x: Math.random(), y: Math.random(), s: 0.9 + Math.random() * 2.2, vy: 0.06 + Math.random() * 0.14, ph: Math.random() * 6.28, hot: Math.random() });
-  for (var mi = 0; mi < 40; mi++) motesX.push({ x: Math.random(), y: Math.random(), s: 1.0 + Math.random() * 2.4, vy: 0.02 + Math.random() * 0.05, ph: Math.random() * 6.28 });
-  for (var pi2 = 0; pi2 < 18; pi2++) petalsX.push({ x: Math.random(), y: Math.random(), s: 3 + Math.random() * 3.5, vy: 0.05 + Math.random() * 0.06, vx: 0.02 + Math.random() * 0.04, ph: Math.random() * 6.28, rot: Math.random() * 6.28, col: ["#ffb3cf", "#ffd6e6", "#fff4c2", "#ffffff"][pi2 % 4] });
+  for (var ei = 0; ei < 84; ei++) embersX.push({ x: Math.random(), y: Math.random(), s: 1.0 + Math.random() * 2.5, vy: 0.09 + Math.random() * 0.20, vx: (Math.random() - 0.5) * 0.05, len: 5 + Math.random() * 14, ph: Math.random() * 6.28, hot: Math.random() });
+  for (var mi = 0; mi < 48; mi++) motesX.push({ x: Math.random(), y: Math.random(), s: 1.0 + Math.random() * 2.6, vy: 0.02 + Math.random() * 0.05, ph: Math.random() * 6.28 });
+  for (var pi2 = 0; pi2 < 24; pi2++) petalsX.push({ x: Math.random(), y: Math.random(), s: 3 + Math.random() * 3.8, vy: 0.05 + Math.random() * 0.06, vx: 0.02 + Math.random() * 0.04, ph: Math.random() * 6.28, rot: Math.random() * 6.28, col: ["#ffb3cf", "#ffd6e6", "#fff4c2", "#ffffff"][pi2 % 4] });
 
   function drawExtraArtParticles(dt, now) {
     if (!BG_ART[THEME_BG[state.theme] || "inferno"]) return;
@@ -1343,11 +1726,20 @@
         if (e.y < -0.03) { e.y = 1.03; e.x = Math.random(); }
         var flick = 0.55 + 0.45 * Math.sin(now * 0.006 + e.ph);
         var col = state.theme === "lava" ? (e.hot > 0.5 ? "255,120,30" : "255,200,90") : state.theme === "ice" ? "170,230,255" : "210,190,255";
-        var rr = e.s * (state.theme === "lava" ? 2.6 : 2.0);
-        var g = ctx.createRadialGradient(e.x * W, e.y * H, 0, e.x * W, e.y * H, rr);
-        g.addColorStop(0, "rgba(" + col + ", " + (0.85 * flick * darkA) + ")");
+        var ex = e.x * W, ey = e.y * H;
+        if (state.theme === "lava") {
+          var fiE = fireIntensity();
+          var eA = (0.35 + 0.65 * fiE) * flick * darkA;
+          // Glowing upward ember streak trail
+          ctx.strokeStyle = "rgba(" + col + ", " + (eA * 0.72) + ")";
+          ctx.lineWidth = Math.max(1.0, e.s * 0.75);
+          ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - e.vx * W * 0.14, ey + e.len * (0.5 + 0.7 * fiE)); ctx.stroke();
+        }
+        var rr = e.s * (state.theme === "lava" ? 2.9 : 2.0);
+        var g = ctx.createRadialGradient(ex, ey, 0, ex, ey, rr);
+        g.addColorStop(0, "rgba(" + col + ", " + (0.92 * flick * darkA) + ")");
         g.addColorStop(1, "rgba(" + col + ", 0)");
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x * W, e.y * H, rr, 0, 6.29); ctx.fill();
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, rr, 0, 6.29); ctx.fill();
       });
       ctx.restore();
     }
@@ -1379,9 +1771,61 @@
   }
 
   function drawAtmosphere(u, dt, now) {
+    coolPulse = Math.max(0, coolPulse - dt * 2.1);
     drawExtraArtParticles(dt, now);
     var pT = smooth((u - 0.60) / 0.40);
     var cl = smooth((state.step - 78) / 22);
+    var fi = fireIntensity();
+
+    // v10: Foreground roaring 3D flame tongues along bottom & canyon corners (steps 0..55)
+    if (fi > 0.03) {
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      var fgFlames = [
+        { x: W * 0.02, y: H + 8, w: 72, h: H * 0.25, ph: 1.1 },
+        { x: W * 0.16, y: H + 12, w: 58, h: H * 0.16, ph: 2.7 },
+        { x: W * 0.84, y: H + 12, w: 58, h: H * 0.16, ph: 4.1 },
+        { x: W * 0.98, y: H + 8, w: 72, h: H * 0.25, ph: 0.3 }
+      ];
+      for (var ff = 0; ff < fgFlames.length; ff++) {
+        var fpl = fgFlames[ff];
+        drawFlamePlume(fpl.x, fpl.y, fpl.w, fpl.h * (0.4 + 0.6 * fi), fpl.ph, fi * 0.72, now);
+      }
+      ctx.restore();
+
+      // Rising charred ash flakes in volcanic updraft
+      ctx.save();
+      ashFlakes.forEach(function (a) {
+        a.y -= a.vy * dt * (0.6 + 0.6 * fi);
+        a.x += (a.vx + Math.sin(now * 0.002 + a.ph) * 0.02) * dt;
+        a.rot += dt * 2.2;
+        if (a.y < -0.04) { a.y = 1.04; a.x = Math.random(); }
+        if (a.x < -0.04) a.x = 1.04; if (a.x > 1.04) a.x = -0.04;
+        ctx.save();
+        ctx.translate(a.x * W, a.y * H); ctx.rotate(a.rot);
+        ctx.fillStyle = "rgba(38, 12, 8, " + (0.62 * fi) + ")";
+        ctx.fillRect(-a.sz, -a.sz * 0.5, a.sz * 2, a.sz);
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    // v10: Cooling golden-white Dhikr wave pushing flames down on every tap
+    coolWaves = coolWaves.filter(function (cw) {
+      cw.life -= dt * 1.9; cw.r += dt * 2.4;
+      if (cw.life <= 0) return false;
+      var cSway = state.theme === "rope" ? 0 : Math.sin(cw.z * 0.55) * 0.22;
+      var cpt = proj(cSway, 0, cw.z - state.camZ);
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      var cg = ctx.createRadialGradient(cpt.x, cpt.y, cw.r * 18, cpt.x, cpt.y, cw.r * 86);
+      cg.addColorStop(0, "rgba(255, 252, 230, 0)");
+      cg.addColorStop(0.7, "rgba(255, 244, 190, " + (0.42 * cw.life) + ")");
+      cg.addColorStop(0.9, "rgba(180, 245, 255, " + (0.28 * cw.life) + ")");
+      cg.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.ellipse(cpt.x, cpt.y, cw.r * 86, cw.r * 30, 0, 0, 6.29); ctx.fill();
+      ctx.restore();
+      return true;
+    });
 
     // Rising embers (lava) / blizzard snow (ice) / golden light motes (paradise)
     snow.forEach(function (p) {
@@ -1465,12 +1909,29 @@
       ctx.globalAlpha = 1; return true;
     });
 
-    // Dramatic dark vignette in inferno phase (steps 0..60)
+    // Fiery crimson-orange edge vignette in Inferno (steps 0..60)
     if (pT < 0.7) {
-      var vg = ctx.createRadialGradient(W * 0.5, H * 0.52, W * 0.25, W * 0.5, H * 0.52, W * 0.88);
+      var vg = ctx.createRadialGradient(W * 0.5, H * 0.52, W * 0.24, W * 0.5, H * 0.52, W * 0.90);
       vg.addColorStop(0, "rgba(0,0,0,0)");
-      vg.addColorStop(1, "rgba(12, 2, 4, " + ((1 - pT) * 0.42) + ")");
+      if (fi > 0.05) {
+        vg.addColorStop(0.72, "rgba(110, 18, 4, " + (fi * 0.24) + ")");
+        vg.addColorStop(1, "rgba(24, 3, 2, " + ((1 - pT) * 0.52) + ")");
+      } else {
+        vg.addColorStop(1, "rgba(12, 2, 4, " + ((1 - pT) * 0.42) + ")");
+      }
       ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    }
+    // Celebratory Step-100 Radiant Paradise Aura
+    if (state.step >= 94) {
+      var c100 = smooth((state.step - 94) / 6);
+      var p100 = 0.85 + 0.15 * Math.sin(now * 0.004);
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      var g100 = ctx.createRadialGradient(W * 0.5, H * 0.56, 8, W * 0.5, H * 0.56, W * 0.72);
+      g100.addColorStop(0, "rgba(255, 248, 200, " + (0.16 * c100 * p100) + ")");
+      g100.addColorStop(0.5, "rgba(140, 245, 205, " + (0.08 * c100 * p100) + ")");
+      g100.addColorStop(1, "rgba(255, 225, 130, 0)");
+      ctx.fillStyle = g100; ctx.fillRect(0, 0, W, H);
+      ctx.restore();
     }
   }
 
