@@ -16,6 +16,7 @@
   document.documentElement.dir = isRtl ? "rtl" : "ltr";
 
   var T = D.UI[lang] || D.UI.ko;
+  var TU = (D.TOWN_UI && (D.TOWN_UI[lang] || D.TOWN_UI.en)) || {};
   function tr(obj) {
     if (!obj) return "";
     if (typeof obj === "string") return obj;
@@ -60,6 +61,12 @@
       decorOwned: ["silk_rug"],
       ramadan: { active: false, day: 1, fastedDays: 0, taraweehDone: false, eidDone: false },
       family: { married: false, spouseName: T.spouseF, hasBaby: false },
+      location: "home",
+      groceries: 0,
+      npcXp: {},
+      nikah: { step: 0, prospectId: null, walimahDone: false },
+      travels: [],
+      npcBubbles: {},
       claimedAppAnswered: 0,
       quizIdx: 0,
       quizSolved: 0,
@@ -92,9 +99,16 @@
       }
     } catch (e) {}
     normalizeChar(def.char);
-    // Ensure station pos matches house
+    if (!def.location || !(D.LOCATIONS || []).some(function (l) { return l.id === def.location; })) def.location = "home";
+    if (!def.npcXp || typeof def.npcXp !== "object") def.npcXp = {};
+    if (!Array.isArray(def.travels)) def.travels = [];
+    if (!def.nikah || typeof def.nikah !== "object") def.nikah = { step: 0, prospectId: null, walimahDone: false };
+    if (def.family && def.family.married && def.nikah.step < 4) { def.nikah.step = 5; def.nikah.walimahDone = true; }
+    def.npcBubbles = {};
     var h = D.HOUSES[def.houseTier] || D.HOUSES[0];
-    def.pos = { x: h.stations.center.x, y: h.stations.center.y };
+    var curLoc = def.location === "home" ? null : (D.LOCATIONS || []).find(function (l) { return l.id === def.location; });
+    var cPos = (curLoc && curLoc.stations && curLoc.stations.center) || h.stations.center;
+    def.pos = { x: cPos.x, y: cPos.y };
     def.spousePos = { x: Math.min(0.82, h.stations.center.x + 0.09), y: h.stations.center.y - 0.02 };
     return def;
   }
@@ -198,11 +212,318 @@
   }
 
   // Movement & Action Queue
+  function getLocObj(locId) {
+    return (D.LOCATIONS || []).find(function (l) { return l.id === (locId || state.location); }) || (D.LOCATIONS && D.LOCATIONS[0]);
+  }
+
+  function travelToLocation(locId, silent) {
+    var loc = getLocObj(locId);
+    if (!loc) return;
+    state.location = loc.id;
+    state.action = null;
+    state.target = null;
+    state.moving = false;
+    var cPos;
+    if (loc.id === "home") {
+      var h = D.HOUSES[state.houseTier] || D.HOUSES[0];
+      cPos = h.stations.center;
+    } else {
+      cPos = (loc.stations && loc.stations.center) || { x: 0.5, y: 0.65 };
+    }
+    state.pos = { x: cPos.x, y: cPos.y };
+    if (!silent) {
+      playSfx("tap");
+      showToast(loc.icon + " " + tr(loc.name));
+    }
+    saveState();
+    refreshHUD();
+  }
+
   function walkToStation(stationKey, onArrive) {
-    var house = D.HOUSES[state.houseTier] || D.HOUSES[0];
-    var st = house.stations[stationKey] || house.stations.center;
+    var st;
+    if (state.location === "home") {
+      var house = D.HOUSES[state.houseTier] || D.HOUSES[0];
+      st = house.stations[stationKey] || house.stations.center;
+    } else {
+      var loc = getLocObj(state.location);
+      st = (loc && loc.stations && (loc.stations[stationKey] || loc.stations.center)) || { x: 0.5, y: 0.65 };
+    }
     state.target = { x: st.x, y: st.y, onArrive: onArrive };
     state.moving = true;
+  }
+
+  function getNpcLevel(npcId) {
+    var xp = (state.npcXp && state.npcXp[npcId]) || 0;
+    return Math.min(5, 1 + Math.floor(xp / 4));
+  }
+
+  function addNpcXp(npcId, pts, bubble) {
+    if (!state.npcXp) state.npcXp = {};
+    state.npcXp[npcId] = ((state.npcXp[npcId] || 0) + pts);
+    if (bubble) {
+      state.npcBubbles[npcId] = bubble;
+      setTimeout(function () { if (state.npcBubbles) state.npcBubbles[npcId] = ""; }, 2600);
+    }
+  }
+
+  // === MUSLIM TOWN ACTIONS ===
+  function doCongregationalPray() {
+    closeSheet();
+    if (state.location !== "masjid") travelToLocation("masjid", true);
+    walkToStation("prayer", function () {
+      playSfx("good");
+      showDhikr(D.DHIKR[0]);
+      startAction("pray", 2.2, "🕌", function () {
+        var cur = getCurrentPrayer();
+        if (cur) state.prayersDone[cur.id] = true;
+        state.barakah += 30;
+        clampNeed("iman", 28);
+        clampNeed("family", 16);
+        clampNeed("joy", 16);
+        addFloat("🕌 +30✨", "#8af7cf");
+        showToast(TU.congPrayDone);
+        saveState(); refreshHUD();
+      });
+    });
+  }
+
+  function doImamKhutbah() {
+    closeSheet();
+    if (state.location !== "masjid") travelToLocation("masjid", true);
+    walkToStation("imam", function () {
+      playSfx("good");
+      showDhikr(D.DHIKR[1]);
+      startAction("quran", 2.2, "📖", function () {
+        state.barakah += 20;
+        clampNeed("iman", 18);
+        clampNeed("joy", 12);
+        addNpcXp("imam_yunus", 2, "📖");
+        addFloat("📖 +18 " + T.needs.iman, "#8af7cf");
+        showToast(TU.khutbahDone);
+        saveState(); refreshHUD();
+      });
+    });
+  }
+
+  function doTownSadaqah() {
+    if (state.gold < 25) { showToast(T.notEnoughGold); return; }
+    closeSheet();
+    var act = function () {
+      state.gold -= 25; state.barakah += 30;
+      clampNeed("iman", 20); clampNeed("family", 16); clampNeed("joy", 18);
+      playSfx("good");
+      addFloat("🤲 +30✨", "#8af7cf");
+      showToast(TU.sadaqahDone);
+      saveState(); refreshHUD();
+    };
+    if (state.location === "masjid") walkToStation("sadaqah", act);
+    else act();
+  }
+
+  function doBuyGroceries() {
+    if (state.gold < 25) { showToast(T.notEnoughGold); return; }
+    state.gold -= 25;
+    state.groceries = (state.groceries || 0) + 3;
+    clampNeed("joy", 8);
+    addNpcXp("hasan", 1, "🧺");
+    playSfx("coin");
+    addFloat("🧺 +3", "#f6cc58");
+    showToast(TU.groceriesBought);
+    saveState(); refreshHUD();
+  }
+
+  function doCafeShift() {
+    closeSheet();
+    if (state.location !== "bazaar") travelToLocation("bazaar", true);
+    walkToStation("cafe", function () {
+      playSfx("tap");
+      startAction("work", 2.2, "☕", function () {
+        var earn = 45 + state.careerRank * 10;
+        state.gold += earn;
+        state.barakah += 8;
+        clampNeed("energy", -14);
+        clampNeed("joy", 12);
+        addNpcXp("sarah", 1, "☕");
+        playSfx("coin");
+        addFloat("+" + earn + "🪙 ☕", "#f6cc58");
+        showToast(fmt(TU.cafeShiftDone, { g: earn }));
+        saveState(); refreshHUD();
+      });
+    });
+  }
+
+  function doNeighborTea() {
+    closeSheet();
+    if (state.location !== "bazaar") travelToLocation("bazaar", true);
+    walkToStation("wali", function () {
+      playSfx("good");
+      startAction("idle", 1.8, "🫖", function () {
+        clampNeed("family", 20);
+        clampNeed("joy", 18);
+        state.barakah += 10;
+        addNpcXp("hasan", 1, "🫖");
+        addNpcXp("sarah", 1, "🫖");
+        addFloat("🫖 +20 " + T.needs.family, "#8af7cf");
+        showToast(TU.teaDone);
+        saveState(); refreshHUD();
+      });
+    });
+  }
+
+  function doSkillStudy() {
+    closeSheet();
+    if (state.location !== "work") travelToLocation("work", true);
+    walkToStation("desk", function () {
+      playSfx("tap");
+      startAction("work", 2.0, "📚", function () {
+        state.careerXp += 18;
+        if (state.careerXp >= 30 && state.careerRank < 4) {
+          state.careerRank++;
+          state.careerXp = 0;
+          playSfx("clear");
+        }
+        clampNeed("energy", -10);
+        clampNeed("joy", 8);
+        state.barakah += 6;
+        addNpcXp("zayd", 1, "💡");
+        addFloat("📚 XP +18", "#5eead4");
+        showToast(TU.skillDone);
+        saveState(); refreshHUD();
+      });
+    });
+  }
+
+  function doCoffeeBreak() {
+    closeSheet();
+    if (state.location !== "work") travelToLocation("work", true);
+    walkToStation("coffee", function () {
+      playSfx("good");
+      startAction("idle", 1.6, "☕", function () {
+        clampNeed("energy", 22);
+        clampNeed("joy", 16);
+        clampNeed("family", 10);
+        addNpcXp("tariq", 1, "☕");
+        addFloat("☕ +22", "#f6cc58");
+        showToast(TU.coffeeDone);
+        saveState(); refreshHUD();
+      });
+    });
+  }
+
+  function doDhikrWalk() {
+    closeSheet();
+    if (state.location !== "park") travelToLocation("park", true);
+    walkToStation("walk", function () {
+      playSfx("good");
+      showDhikr(D.DHIKR[0]);
+      startAction("idle", 2.0, "🌿", function () {
+        clampNeed("iman", 15);
+        clampNeed("joy", 22);
+        clampNeed("energy", 10);
+        state.barakah += 14;
+        addNpcXp("maryam", 1, "🌿");
+        addFloat("🌿 +14✨", "#8af7cf");
+        showToast(TU.walkDone);
+        saveState(); refreshHUD();
+      });
+    });
+  }
+
+  function doParkPicnic() {
+    closeSheet();
+    if (state.location !== "park") travelToLocation("park", true);
+    walkToStation("picnic", function () {
+      playSfx("good");
+      startAction("idle", 1.8, "🧺", function () {
+        clampNeed("family", 22);
+        clampNeed("joy", 24);
+        clampNeed("hunger", 16);
+        state.barakah += 12;
+        addNpcXp("sarah", 1, "🧺");
+        addNpcXp("maryam", 1, "🧺");
+        addFloat("🧺 +24", "#f6cc58");
+        showToast(TU.picnicDone);
+        saveState(); refreshHUD();
+      });
+    });
+  }
+
+  function doWorldTravel(travelId) {
+    var dest = (D.TRAVELS || []).find(function (t) { return t.id === travelId; });
+    if (!dest) return;
+    if (state.gold < dest.cost) { showToast(T.notEnoughGold); return; }
+    state.gold -= dest.cost;
+    if (state.travels.indexOf(dest.id) < 0) state.travels.push(dest.id);
+    clampNeed("joy", 30);
+    clampNeed("family", 14);
+    state.barakah += 25;
+    playSfx("clear");
+    addFloat(dest.flag + " +25✨", "#f6cc58");
+    showToast(dest.flag + " " + tr(dest.postcard));
+    saveState(); refreshHUD();
+    openSheet("town");
+  }
+
+  function renderMiniAvatars(container) {
+    if (!container || !ART.renderCreatorPreview) return;
+    container.querySelectorAll("canvas[data-av]").forEach(function (c) {
+      try {
+        var info = JSON.parse(c.getAttribute("data-av"));
+        ART.renderCreatorPreview(c, info.gender, info.head, info.outfit, 0, info);
+      } catch (e) {}
+    });
+  }
+
+  function openNpcSheet(npcId) {
+    var npc = (D.NPCS || []).find(function (x) { return x.id === npcId; });
+    if (!npc) return;
+    activeTab = "town";
+    var titleEl = $("sheetTitle"), bodyEl = $("sheetBody");
+    titleEl.textContent = "🤝 " + tr(npc.name);
+    var lv = getNpcLevel(npc.id);
+    var avJson = JSON.stringify({ gender: npc.gender, head: npc.head, outfit: npc.outfit, skin: npc.skin, beard: npc.beard, glasses: npc.glasses, accent: npc.accent }).replace(/"/g, "&quot;");
+    var html = '<div class="npc-card" style="margin-bottom:10px;">' +
+      '<canvas class="mini-av" data-av="' + avJson + '"></canvas>' +
+      '<div class="npc-meta"><b>' + tr(npc.name) + '</b><span>' + tr(npc.role) + '</span>' +
+      '<div class="npc-lv">⭐ ' + TU.friendLv + ' Lv.' + lv + '/5</div></div></div>' +
+      '<div class="row-banner" style="margin-bottom:10px;"><div><span>"' + tr(npc.quote) + '"</span></div></div>' +
+      '<div class="grid2">' +
+      '<button class="card-btn" id="npcGreet">🤝 ' + TU.greetBtn + '</button>' +
+      '<button class="card-btn" id="npcChat">💬 ' + TU.chatBtn + '</button>' +
+      '<button class="card-btn gold" id="npcGift" style="grid-column:1/-1;">🌴 ' + TU.giftBtn + '</button>';
+    if (npc.id === "imam_yunus" && !state.family.married) {
+      html += '<button class="card-btn gold" id="npcNikahGo" style="grid-column:1/-1;">💍 ' + TU.nikahJourneyTitle + '</button>';
+    }
+    html += '</div>';
+    bodyEl.innerHTML = html;
+    renderMiniAvatars(bodyEl);
+    $("sheetBackdrop").classList.add("open");
+    renderMiniAvatars(bodyEl);
+
+    $("npcGreet").onclick = function () {
+      addNpcXp(npc.id, 1, "🤝");
+      clampNeed("joy", 6); clampNeed("family", 8); state.barakah += 4;
+      playSfx("tap");
+      showToast(fmt(TU.greetToast, { name: tr(npc.name) }));
+      saveState(); refreshHUD(); openNpcSheet(npc.id);
+    };
+    $("npcChat").onclick = function () {
+      addNpcXp(npc.id, 2, "💬");
+      clampNeed("joy", 10); clampNeed("family", 12); state.barakah += 7;
+      playSfx("good");
+      showToast("💬 " + tr(npc.quote));
+      saveState(); refreshHUD(); openNpcSheet(npc.id);
+    };
+    $("npcGift").onclick = function () {
+      if (state.gold < 15) { showToast(T.notEnoughGold); return; }
+      state.gold -= 15;
+      addNpcXp(npc.id, 4, "🌴");
+      clampNeed("joy", 14); clampNeed("family", 18); state.barakah += 12;
+      playSfx("clear");
+      showToast(fmt(TU.giftToast, { name: tr(npc.name) }));
+      saveState(); refreshHUD(); openNpcSheet(npc.id);
+    };
+    if ($("npcNikahGo")) $("npcNikahGo").onclick = function () { openSheet("family"); };
   }
 
   function startAction(type, durationSec, bubbleIcon, onComplete) {
@@ -220,7 +541,7 @@
   // === CORE SIMS ACTIONS ===
   function doWudu() {
     closeSheet();
-    walkToStation("kitchen", function () {
+    walkToStation(state.location === "masjid" ? "wudu" : "kitchen", function () {
       playSfx("water");
       startAction("wudu", 1.8, "💧", function () {
         state.wuduReady = true;
@@ -319,7 +640,13 @@
   function doCook(recipeId) {
     var rec = D.RECIPES.find(function (r) { return r.id === recipeId; });
     if (!rec) return;
+    if (rec.travelReq && state.travels.indexOf(rec.travelReq) < 0) {
+      var trv = (D.TRAVELS || []).find(function (x) { return x.id === rec.travelReq; });
+      showToast(fmt(TU.travelLocked, { place: trv ? tr(trv.name) : rec.travelReq }));
+      return;
+    }
     if (state.cookLv < rec.reqLv) return;
+    if (state.location !== "home") travelToLocation("home", true);
     if (isRamadanDaylight()) {
       showToast(T.fastingWarn);
       playSfx("soft");
@@ -334,7 +661,9 @@
     walkToStation("kitchen", function () {
       playSfx("tap");
       startAction("cook", 2.2, rec.icon, function () {
-        clampNeed("hunger", rec.hunger + getDecorBonus("hunger"));
+        var gBonus = 0;
+        if (state.groceries > 0) { state.groceries--; gBonus = 12; }
+        clampNeed("hunger", rec.hunger + gBonus + getDecorBonus("hunger"));
         clampNeed("joy", rec.joy);
         if (state.family.married) clampNeed("family", 10);
         state.cookXp += rec.xp;
@@ -458,8 +787,17 @@
     $("lblPray").textContent = T.actPray.split(" ")[0];
     $("lblQuran").textContent = T.actQuran.split(" ")[0];
     $("lblSleep").textContent = T.actSleep.split(" ")[0];
+    var tabLabels = {
+      home: T.tabs.home,
+      town: TU.tabTown || "Town",
+      cook: TU.tabCookShop || T.tabs.cook,
+      family: TU.tabFamilyNikah || T.tabs.family,
+      decor: TU.tabHomeRamadan || T.tabs.decor,
+      quiz: T.tabs.quiz
+    };
     document.querySelectorAll("[data-tk]").forEach(function (el) {
-      el.textContent = T.tabs[el.getAttribute("data-tk")] || "";
+      var k = el.getAttribute("data-tk");
+      el.textContent = tabLabels[k] || T.tabs[k] || "";
     });
     $("crTitle").textContent = T.createTitle;
     $("crSub").textContent = T.createSub;
@@ -493,8 +831,11 @@
     var rankTitle = (car.ranks[lang] || car.ranks.en)[state.careerRank] || "";
     $("badgeName").textContent = state.char.name || (state.char.gender === "f" ? T.defaultNameF : T.defaultNameM);
     $("badgeRole").textContent = car.icon + " " + rankTitle + (state.family.married ? " · 💍" : "") + (state.family.hasBaby ? "👶" : "");
+    var curLoc = getLocObj(state.location);
     var house = D.HOUSES[state.houseTier] || D.HOUSES[0];
-    $("houseBadge").textContent = "🏠 " + tr(house.name);
+    var badgeLabel = state.location === "home" ? tr(house.name) : tr(curLoc.name);
+    $("houseBadge").innerHTML = "🗺️ <span>" + curLoc.icon + " " + badgeLabel + "</span> ▾";
+    refreshQuickActions();
 
     // 5 Daily Prayers Strip
     var curP = getCurrentPrayer();
@@ -523,6 +864,43 @@
   }
 
   // === BOTTOM DRAWER SHEETS ===
+  function setQA(id, ico, lbl, fn) {
+    var el = $(id);
+    if (!el) return;
+    el.innerHTML = ico + " <span>" + lbl + "</span>";
+    el.onclick = fn;
+  }
+
+  function refreshQuickActions() {
+    var loc = state.location || "home";
+    if (loc === "masjid") {
+      setQA("qaWudu", "💧", T.actWudu.split(" ")[0], doWudu);
+      setQA("qaPray", "🕌", TU.qaCongPray, doCongregationalPray);
+      setQA("qaQuran", "📖", TU.qaKhutbah, doImamKhutbah);
+      setQA("qaSleep", "🤲", TU.qaSadaqah, doTownSadaqah);
+    } else if (loc === "bazaar") {
+      setQA("qaWudu", "🧺", TU.qaGroceries, doBuyGroceries);
+      setQA("qaPray", "☕", TU.qaCafeShift, doCafeShift);
+      setQA("qaQuran", "🫖", TU.qaTea, doNeighborTea);
+      setQA("qaSleep", "🏠", TU.qaGoHome, function () { travelToLocation("home"); });
+    } else if (loc === "work") {
+      setQA("qaWudu", "💼", TU.qaWorkShift, doWorkShift);
+      setQA("qaPray", "📚", TU.qaSkill, doSkillStudy);
+      setQA("qaQuran", "☕", TU.qaCoffee, doCoffeeBreak);
+      setQA("qaSleep", "🏠", TU.qaGoHome, function () { travelToLocation("home"); });
+    } else if (loc === "park") {
+      setQA("qaWudu", "🌿", TU.qaWalk, doDhikrWalk);
+      setQA("qaPray", "🧺", TU.qaPicnic, doParkPicnic);
+      setQA("qaQuran", "✈️", TU.qaTravel, function () { openSheet("town"); });
+      setQA("qaSleep", "🏠", TU.qaGoHome, function () { travelToLocation("home"); });
+    } else {
+      setQA("qaWudu", "💧", T.actWudu.split(" ")[0], doWudu);
+      setQA("qaPray", "🕌", T.actPray.split(" ")[0], function () { doPray(); });
+      setQA("qaQuran", "📖", T.actQuran.split(" ")[0], doQuran);
+      setQA("qaSleep", "🛏️", T.actSleep.split(" ")[0], doSleep);
+    }
+  }
+
   function closeSheet() {
     $("sheetBackdrop").classList.remove("open");
     activeTab = "home";
@@ -540,24 +918,89 @@
     var titleEl = $("sheetTitle"), bodyEl = $("sheetBody");
     bodyEl.innerHTML = "";
 
-    if (tab === "cook") {
-      titleEl.textContent = "🍲 " + T.cookTitle + " (" + T.cookLv + " " + state.cookLv + ")";
+    if (tab === "town") {
+      titleEl.textContent = "🗺️ " + TU.townTitle;
+      var tHtml = '<div class="loc-list">';
+      (D.LOCATIONS || []).forEach(function (loc) {
+        var isHere = state.location === loc.id;
+        var npcNames = (loc.npcs || []).map(function (nid) {
+          var n = (D.NPCS || []).find(function (x) { return x.id === nid; });
+          return n ? tr(n.name) : "";
+        }).filter(Boolean).join(" · ");
+        tHtml += '<div class="loc-card' + (isHere ? " current" : "") + '">' +
+          '<div class="loc-ico">' + loc.icon + '</div>' +
+          '<div class="loc-info"><b>' + tr(loc.name) + '</b><small>' + tr(loc.desc) + '</small>' +
+          (npcNames ? '<div class="loc-npcs">👥 ' + npcNames + '</div>' : '') + '</div>' +
+          '<button class="btn-pill ' + (isHere ? "em" : "gold") + '" data-loc="' + loc.id + '"' + (isHere ? " disabled" : "") + '>' +
+          (isHere ? TU.hereBadge : TU.goBtn) + '</button></div>';
+      });
+      tHtml += '</div>';
+
+      tHtml += '<div class="sec-h">👥 ' + TU.neighborsTitle + '</div><div class="grid2">';
+      (D.NPCS || []).forEach(function (npc) {
+        var lv = getNpcLevel(npc.id);
+        var avJ = JSON.stringify({ gender: npc.gender, head: npc.head, outfit: npc.outfit, skin: npc.skin, beard: npc.beard, glasses: npc.glasses, accent: npc.accent }).replace(/"/g, "&quot;");
+        tHtml += '<div class="npc-card" data-npc="' + npc.id + '" style="cursor:pointer;">' +
+          '<canvas class="mini-av" data-av="' + avJ + '"></canvas>' +
+          '<div class="npc-meta"><b>' + tr(npc.name) + '</b><span>' + tr(npc.role) + '</span>' +
+          '<div class="npc-lv">⭐ Lv.' + lv + '</div></div></div>';
+      });
+      tHtml += '</div>';
+
+      tHtml += '<div class="sec-h">✈️ ' + TU.travelTitle + ' (' + TU.passportCount + ': ' + state.travels.length + '/' + (D.TRAVELS || []).length + ')</div><div class="grid2">';
+      (D.TRAVELS || []).forEach(function (trv) {
+        var vis = state.travels.indexOf(trv.id) >= 0;
+        var rec = D.RECIPES.find(function (r) { return r.id === trv.recipeId; });
+        tHtml += '<div class="travel-card' + (vis ? " visited" : "") + '">' +
+          '<div class="travel-top"><span class="travel-flag">' + trv.flag + '</span><span class="sw-price">' + trv.cost + '🪙</span></div>' +
+          '<div class="card-name">' + tr(trv.name) + '</div>' +
+          '<div class="card-sub">' + (rec ? rec.icon + " " + tr(rec.name) : "") + ' · ' + tr(trv.souvenir) + '</div>' +
+          '<button class="card-btn' + (vis ? "" : " gold") + '" data-trv="' + trv.id + '">' +
+          (vis ? "✓ " + TU.visitedBtn : "✈️ " + TU.travelBtn) + '</button></div>';
+      });
+      tHtml += '</div>';
+
+      bodyEl.innerHTML = tHtml;
+      renderMiniAvatars(bodyEl);
+      bodyEl.querySelectorAll("[data-loc]").forEach(function (b) {
+        b.onclick = function () { travelToLocation(b.getAttribute("data-loc")); closeSheet(); };
+      });
+      bodyEl.querySelectorAll("[data-npc]").forEach(function (el) {
+        el.onclick = function () { openNpcSheet(el.getAttribute("data-npc")); };
+      });
+      bodyEl.querySelectorAll("[data-trv]").forEach(function (b) {
+        b.onclick = function () { doWorldTravel(b.getAttribute("data-trv")); };
+      });
+    } else if (tab === "cook") {
+      titleEl.textContent = "🍲 " + (TU.tabCookShop || T.cookTitle) + " (" + T.cookLv + " " + state.cookLv + ")";
       var html = "";
       if (isRamadanDaylight()) {
         html += '<div class="row-banner"><div><b>🌙 ' + T.fastingWarn + '</b></div></div>';
       }
+      html += '<div class="row-banner" style="margin-bottom:8px;"><div><b>🧺 ' + TU.groceriesTitle + ' (' + TU.groceriesStock + ': ' + (state.groceries || 0) + ')</b><span>' + TU.groceriesDesc + '</span></div>' +
+        '<button class="btn-pill gold" id="btnBuyGroc" type="button">25🪙 +3</button></div>';
       html += '<div class="grid2">';
       D.RECIPES.forEach(function (r) {
-        var locked = state.cookLv < r.reqLv;
+        var trvLocked = r.travelReq && state.travels.indexOf(r.travelReq) < 0;
+        var lvLocked = state.cookLv < r.reqLv;
+        var locked = trvLocked || lvLocked;
+        var lockText = "";
+        if (trvLocked) {
+          var trv = (D.TRAVELS || []).find(function (x) { return x.id === r.travelReq; });
+          lockText = fmt(TU.travelLocked, { place: trv ? trv.flag : r.travelReq });
+        } else if (lvLocked) {
+          lockText = fmt(T.lockedLv, { n: r.reqLv });
+        }
         html += '<div class="card">' +
           '<div class="card-top"><span class="card-ico">' + r.icon + '</span><span class="sw-price">' + (r.cost ? r.cost + "🪙" : "FREE") + "</span></div>" +
           '<div class="card-name">' + tr(r.name) + '</div>' +
           '<div class="card-sub">' + T.needs.hunger + " +" + r.hunger + " · " + T.needs.joy + " +" + r.joy + '</div>' +
           '<button class="card-btn' + (locked ? "" : " gold") + '" data-rec="' + r.id + '"' + (locked ? " disabled" : "") + ">" +
-          (locked ? fmt(T.lockedLv, { n: r.reqLv }) : T.cookBtn) + "</button></div>";
+          (locked ? lockText : T.cookBtn) + "</button></div>";
       });
       html += "</div>";
       bodyEl.innerHTML = html;
+      $("btnBuyGroc").onclick = function () { doBuyGroceries(); openSheet("cook"); };
       bodyEl.querySelectorAll("[data-rec]").forEach(function (b) {
         b.onclick = function () { doCook(b.getAttribute("data-rec")); };
       });
@@ -590,8 +1033,19 @@
         };
       });
     } else if (tab === "decor") {
-      titleEl.textContent = "🛋️ " + T.decorTitle;
-      var dHtml = '<div class="sec-h">' + T.housesSec + '</div>';
+      titleEl.textContent = "🛋️ " + (TU.tabHomeRamadan || T.decorTitle);
+      var dHtml = '<div style="margin-bottom:8px;"><button class="card-btn" id="btnOpenWorkFromHome" style="width:100%;padding:8px;">' + TU.careerQuickBtn + '</button></div>';
+      dHtml += '<div class="sec-h">' + TU.ramadanSecTitle + '</div><div class="grid2" style="margin-bottom:6px;">';
+      if (!state.ramadan.active) {
+        dHtml += '<button class="card-btn gold" id="btnStartRam" style="grid-column:1/-1;padding:9px;">' + T.startRamadan + "</button>";
+      } else {
+        dHtml += '<div class="row-banner" style="grid-column:1/-1;"><div><b>' + fmt(T.ramadanActive, { d: state.ramadan.day }) + '</b><span>' + T.fastingWarn + '</span></div></div>';
+        dHtml += '<button class="card-btn" id="btnTaraweeh">🕌 ' + T.taraweehBtn + "</button>";
+        dHtml += '<button class="card-btn gold" id="btnEid">🎉 ' + T.eidBtn + "</button>";
+      }
+      dHtml += '</div>';
+
+      dHtml += '<div class="sec-h">' + T.housesSec + '</div>';
       D.HOUSES.forEach(function (h) {
         var cur = state.houseTier === h.tier;
         var owned = state.houseTier >= h.tier;
@@ -611,6 +1065,26 @@
       });
       dHtml += "</div>";
       bodyEl.innerHTML = dHtml;
+      $("btnOpenWorkFromHome").onclick = function () { openSheet("work"); };
+      if ($("btnStartRam")) $("btnStartRam").onclick = function () {
+        state.ramadan.active = true; state.ramadan.day = 1; state.monthIdx = 3;
+        state.hour = 18.25;
+        playSfx("clear"); showToast(fmt(T.ramadanActive, { d: 1 }));
+        saveState(); refreshHUD(); openSheet("decor");
+      };
+      if ($("btnTaraweeh")) $("btnTaraweeh").onclick = function () {
+        state.hour = 20.5; state.ramadan.taraweehDone = true;
+        state.barakah += 25; clampNeed("iman", 25); clampNeed("joy", 15);
+        playSfx("good"); showToast("🕌 " + T.taraweehBtn + " (+25✨)");
+        saveState(); refreshHUD(); closeSheet(); doPray("isha");
+      };
+      if ($("btnEid")) $("btnEid").onclick = function () {
+        state.ramadan.active = false; state.ramadan.eidDone = true;
+        state.gold += 120; state.barakah += 50; clampNeed("joy", 40); clampNeed("family", 30);
+        playSfx("clear"); showToast(T.eidDone + " (+120🪙)");
+        addFloat("🎉 Eid Mubarak! +120🪙", "#f6cc58");
+        saveState(); refreshHUD(); closeSheet();
+      };
       bodyEl.querySelectorAll("[data-hid]").forEach(function (b) {
         b.onclick = function () {
           var tier = +b.getAttribute("data-hid");
@@ -620,10 +1094,9 @@
             state.gold -= h.price;
           }
           state.houseTier = tier;
-          state.pos = { x: h.stations.center.x, y: h.stations.center.y };
+          if (state.location === "home") state.pos = { x: h.stations.center.x, y: h.stations.center.y };
           state.spousePos = { x: Math.min(0.82, h.stations.center.x + 0.09), y: h.stations.center.y - 0.02 };
-          playSfx("clear");
-          showToast("🏠 " + tr(h.name));
+          playSfx("clear"); showToast("🏠 " + tr(h.name));
           saveState(); refreshHUD(); openSheet("decor");
         };
       });
@@ -642,32 +1115,72 @@
         };
       });
     } else if (tab === "family") {
-      titleEl.textContent = "🌙 " + T.familyTitle;
-      var fHtml = '<div class="sec-h">' + T.ramadanSec + '</div><div class="grid2">';
-      if (!state.ramadan.active) {
-        fHtml += '<button class="card-btn gold" id="btnStartRam" style="grid-column:1/-1;padding:10px;">' + T.startRamadan + "</button>";
-      } else {
-        fHtml += '<div class="row-banner" style="grid-column:1/-1;"><div><b>' + fmt(T.ramadanActive, { d: state.ramadan.day }) + '</b><span>' + T.fastingWarn + '</span></div></div>';
-        fHtml += '<button class="card-btn" id="btnTaraweeh">🕌 ' + T.taraweehBtn + "</button>";
-        fHtml += '<button class="card-btn gold" id="btnEid">🎉 ' + T.eidBtn + "</button>";
+      titleEl.textContent = "💍 " + TU.nikahJourneyTitle;
+      var nk = state.nikah || (state.nikah = { step: 0, prospectId: null, walimahDone: false });
+      var spGender = state.char.gender === "f" ? "m" : "f";
+      var pList = (D.PROSPECTS && D.PROSPECTS[spGender]) || [];
+      var chosen = pList.find(function (p) { return p.id === nk.prospectId; }) || null;
+      var fHtml = '<div class="row-banner" style="margin-bottom:8px;"><div><b>🕌 ' + TU.nikahJourneyTitle + '</b><span>' + TU.nikahNoDating + '</span></div></div>';
+
+      // Step 1: Ta'aruf
+      var s1Cls = nk.step > 0 ? "done" : "active";
+      fHtml += '<div class="nikah-step ' + s1Cls + '"><div class="nikah-head"><b>' + TU.step1Title + '</b>' + (nk.step > 0 ? '<span>' + TU.stepDone + '</span>' : '') + '</div>' +
+        '<div class="nikah-desc">' + TU.step1Desc + '</div>';
+      if (nk.step === 0) {
+        pList.forEach(function (p) {
+          var avJ = JSON.stringify({ gender: p.gender, head: p.head, outfit: p.outfit, skin: p.skin, beard: p.beard, glasses: p.glasses, accent: p.accent }).replace(/"/g, "&quot;");
+          fHtml += '<div class="prospect-card"><canvas class="mini-av" data-av="' + avJ + '"></canvas>' +
+            '<div class="p-info"><b>' + tr(p.name) + '</b><small>' + tr(p.bio) + '</small>' +
+            '<button class="btn-pill gold" data-pick-p="' + p.id + '" type="button">' + TU.chooseProspect + '</button></div></div>';
+        });
+      } else if (chosen) {
+        fHtml += '<div class="npc-lv">💍 ' + tr(chosen.name) + '</div>';
       }
-      fHtml += '<button class="card-btn" id="btnSadaqah" style="grid-column:1/-1;">🤲 ' + T.sadaqahBtn + "</button></div>";
+      fHtml += '</div>';
 
-      fHtml += '<div class="sec-h">' + T.communitySec + '</div><div class="grid2">';
-      fHtml += '<button class="card-btn" id="btnJumuah">🕌 ' + T.jumuahBtn + "</button>";
-      fHtml += '<button class="card-btn" id="btnSalam">🤝 ' + T.salamBtn + "</button>";
+      // Step 2: Salat al-Istikhara
+      var s2Cls = nk.step > 1 ? "done" : nk.step === 1 ? "active" : "locked";
+      fHtml += '<div class="nikah-step ' + s2Cls + '"><div class="nikah-head"><b>' + TU.step2Title + '</b>' + (nk.step > 1 ? '<span>' + TU.stepDone + '</span>' : '') + '</div>' +
+        '<div class="nikah-desc">' + TU.step2Desc + '</div>' +
+        (nk.step === 1 ? '<button class="card-btn gold" id="btnStep2">' + TU.doIstikhara + '</button>' : '') + '</div>';
 
-      if (!state.family.married) {
-        var canNikah = state.houseTier >= 1 && state.needs.family >= 60;
-        fHtml += '<div class="card" style="grid-column:1/-1;"><div class="card-name">' + T.nikahBtn + '</div>' +
-          '<div class="card-sub">' + T.nikahNeed + ' (' + Math.round(state.needs.family) + '/60)</div>' +
-          '<button class="card-btn gold" id="btnNikah"' + (canNikah ? "" : " disabled") + ">" + T.nikahBtn + "</button></div>";
-      } else {
+      // Step 3: Wali Meeting & Khitbah
+      var s3Cls = nk.step > 2 ? "done" : nk.step === 2 ? "active" : "locked";
+      fHtml += '<div class="nikah-step ' + s3Cls + '"><div class="nikah-head"><b>' + TU.step3Title + '</b>' + (nk.step > 2 ? '<span>' + TU.stepDone + '</span>' : '') + '</div>' +
+        '<div class="nikah-desc">' + TU.step3Desc + '</div>' +
+        (nk.step === 2 ? '<button class="card-btn gold" id="btnStep3">' + TU.doWali + '</button>' : '') + '</div>';
+
+      // Step 4: Masjid Nikah Ceremony (verified blessed Dua in DOM!)
+      var s4Cls = nk.step > 3 ? "done" : nk.step === 3 ? "active" : "locked";
+      fHtml += '<div class="nikah-step ' + s4Cls + '"><div class="nikah-head"><b>' + TU.step4Title + '</b>' + (nk.step > 3 ? '<span>' + TU.stepDone + '</span>' : '') + '</div>' +
+        '<div class="nikah-desc">' + TU.step4Desc + '</div>';
+      if (nk.step >= 3) {
+        fHtml += '<div class="nikah-dua-box"><div class="nikah-dua-ar" dir="rtl">بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</div>' +
+          '<div class="nikah-dua-tr">' + TU.nikahDuaTr + '</div></div>';
+      }
+      if (nk.step === 3) {
+        fHtml += '<button class="card-btn gold" id="btnStep4">' + TU.doNikah + '</button>';
+      }
+      fHtml += '</div>';
+
+      // Step 5: Walimah Feast
+      var s5Cls = nk.step > 4 ? "done" : nk.step === 4 ? "active" : "locked";
+      fHtml += '<div class="nikah-step ' + s5Cls + '"><div class="nikah-head"><b>' + TU.step5Title + '</b>' + (nk.step > 4 ? '<span>' + TU.stepDone + '</span>' : '') + '</div>' +
+        '<div class="nikah-desc">' + TU.step5Desc + '</div>' +
+        (nk.step === 4 ? '<button class="card-btn gold" id="btnStep5">' + TU.doWalimah + '</button>' : '') + '</div>';
+
+      if (state.family.married) {
+        fHtml += '<div class="sec-h">💛 ' + TU.marriedBlessed + '</div>';
+        if (state.houseTier < 1) {
+          fHtml += '<div class="row-banner" style="margin-bottom:8px;"><div><span>' + TU.moveAptHint + '</span></div>' +
+            '<button class="btn-pill gold" id="btnGoApt" type="button">🏠</button></div>';
+        }
+        fHtml += '<div class="grid2">';
         fHtml += '<div class="row-banner" style="grid-column:1/-1;"><div><b>💍 ' + T.spouseLabel + ": " + state.family.spouseName + '</b><span>' + T.needs.family + " " + Math.round(state.needs.family) + '/100</span></div></div>';
         fHtml += '<button class="card-btn" id="btnChatSpouse">🫖 ' + T.chatSpouse + "</button>";
         fHtml += '<button class="card-btn" id="btnPrayTogether">🕌 ' + T.prayTogether + "</button>";
         if (!state.family.hasBaby) {
-          var hasCrib = state.decorOwned.indexOf("baby_crib") >= 0;
+          var hasCrib = state.decorOwned.indexOf("baby_crib") >= 0 && state.houseTier >= 1;
           fHtml += '<div class="card" style="grid-column:1/-1;"><div class="card-name">' + T.babyBtn + '</div>' +
             '<div class="card-sub">' + T.babyNeed + '</div>' +
             '<button class="card-btn gold" id="btnWelcomeBaby"' + (hasCrib ? "" : " disabled") + ">" + T.babyBtn + "</button></div>";
@@ -675,56 +1188,74 @@
           fHtml += '<button class="card-btn gold" id="btnRockBaby">👶 ' + T.rockBaby + "</button>";
           fHtml += '<button class="card-btn" id="btnStoryBaby">📖 ' + T.storyBaby + "</button>";
         }
+        fHtml += '</div>';
       }
-      fHtml += "</div>";
-      bodyEl.innerHTML = fHtml;
 
-      if ($("btnStartRam")) $("btnStartRam").onclick = function () {
-        state.ramadan.active = true; state.ramadan.day = 1; state.monthIdx = 3;
-        state.hour = 18.25; // Right at Maghrib Iftar so player can celebrate!
-        playSfx("clear");
-        showToast(fmt(T.ramadanActive, { d: 1 }));
+      bodyEl.innerHTML = fHtml;
+      renderMiniAvatars(bodyEl);
+
+      bodyEl.querySelectorAll("[data-pick-p]").forEach(function (b) {
+        b.onclick = function () {
+          var pid = b.getAttribute("data-pick-p");
+          var p = pList.find(function (x) { return x.id === pid; });
+          if (!p) return;
+          nk.prospectId = p.id;
+          nk.step = 1;
+          state.family.spouseName = tr(p.name);
+          state.barakah += 10;
+          addNpcXp("imam_yunus", 2, "💍");
+          playSfx("good");
+          showToast("🤝 " + tr(p.name) + " · " + TU.step1Title);
+          saveState(); refreshHUD(); openSheet("family");
+        };
+      });
+      if ($("btnStep2")) $("btnStep2").onclick = function () {
+        nk.step = 2;
+        clampNeed("iman", 15);
+        state.barakah += 15;
+        playSfx("good");
+        showDhikr(D.DHIKR[1]);
+        showToast(TU.istikharaDone);
         saveState(); refreshHUD(); openSheet("family");
       };
-      if ($("btnTaraweeh")) $("btnTaraweeh").onclick = function () {
-        state.hour = 20.5;
-        state.ramadan.taraweehDone = true;
-        state.barakah += 25; clampNeed("iman", 25); clampNeed("joy", 15);
-        playSfx("good"); showToast("🕌 " + T.taraweehBtn + " (+25✨)");
-        saveState(); refreshHUD(); closeSheet(); doPray("isha");
-      };
-      if ($("btnEid")) $("btnEid").onclick = function () {
-        state.ramadan.active = false; state.ramadan.eidDone = true;
-        state.gold += 120; state.barakah += 50; clampNeed("joy", 40); clampNeed("family", 30);
-        playSfx("clear"); showToast(T.eidDone + " (+120🪙)");
-        addFloat("🎉 Eid Mubarak! +120🪙", "#f6cc58");
-        saveState(); refreshHUD(); closeSheet();
-      };
-      $("btnSadaqah").onclick = function () {
-        if (state.gold < 25) { showToast(T.notEnoughGold); return; }
-        state.gold -= 25; state.barakah += 25; clampNeed("iman", 18); clampNeed("family", 15); clampNeed("joy", 15);
-        playSfx("good"); addFloat("🤲 +25✨", "#8af7cf"); showToast("🤲 BarakAllahu fikum! +25✨");
+      if ($("btnStep3")) $("btnStep3").onclick = function () {
+        nk.step = 3;
+        clampNeed("family", 18); clampNeed("joy", 15);
+        state.barakah += 20;
+        travelToLocation("bazaar", true);
+        playSfx("good");
+        showToast(TU.waliDone);
         saveState(); refreshHUD(); openSheet("family");
       };
-      $("btnJumuah").onclick = function () {
-        state.barakah += 15; clampNeed("iman", 20); clampNeed("family", 18); clampNeed("joy", 12);
-        playSfx("good"); addFloat("🕌 +" + T.needs.family + " 18", "#8af7cf");
-        saveState(); refreshHUD(); openSheet("family");
-      };
-      $("btnSalam").onclick = function () {
-        clampNeed("family", 14); clampNeed("joy", 12); state.barakah += 6;
-        playSfx("tap"); addFloat("🤝 Assalamu Alaikum!", "#f6cc58");
-        saveState(); refreshHUD(); openSheet("family");
-      };
-      if ($("btnNikah")) $("btnNikah").onclick = function () {
+      if ($("btnStep4")) $("btnStep4").onclick = function () {
+        if (state.gold < 200) { showToast(T.notEnoughGold); return; }
+        state.gold -= 200;
+        nk.step = 4;
         state.family.married = true;
-        state.family.spouseName = state.char.gender === "f" ? T.spouseF : T.spouseM;
-        state.gold += 80; state.barakah += 40; clampNeed("family", 35); clampNeed("joy", 40);
+        state.barakah += 60;
+        clampNeed("family", 35); clampNeed("joy", 40); clampNeed("iman", 20);
+        travelToLocation("masjid", true);
+        addNpcXp("imam_yunus", 3, "💍");
         playSfx("clear");
-        showToast(fmt(T.nikahDone, { s: state.family.spouseName }));
-        addFloat("💍 Nikah Mubarak!", "#f6cc58");
+        showToast(TU.nikahDone);
+        addFloat("💍 BarakAllahu Lakuma!", "#f6cc58");
         saveState(); refreshHUD(); openSheet("family");
       };
+      if ($("btnStep5")) $("btnStep5").onclick = function () {
+        if (state.gold < 120) { showToast(T.notEnoughGold); return; }
+        state.gold -= 120;
+        nk.step = 5;
+        nk.walimahDone = true;
+        state.barakah += 50;
+        clampNeed("family", 30); clampNeed("joy", 35);
+        (D.NPCS || []).forEach(function (n) { addNpcXp(n.id, 2, "🎉"); });
+        travelToLocation("park", true);
+        playSfx("clear");
+        showToast(TU.walimahDone);
+        addFloat("🎉 Walimah Mubarak!", "#f6cc58");
+        saveState(); refreshHUD(); openSheet("family");
+      };
+      if ($("btnGoApt")) $("btnGoApt").onclick = function () { openSheet("decor"); };
       if ($("btnChatSpouse")) $("btnChatSpouse").onclick = function () {
         clampNeed("family", 20); clampNeed("joy", 20); state.spouseBubble = "💛";
         playSfx("good"); addFloat("🫖 +20 " + T.needs.family, "#f6cc58");
@@ -745,6 +1276,7 @@
       };
       if ($("btnRockBaby")) $("btnRockBaby").onclick = function () {
         closeSheet();
+        if (state.location !== "home") travelToLocation("home", true);
         walkToStation("crib", function () {
           startAction("idle", 1.8, "👶", function () {
             clampNeed("family", 22); clampNeed("joy", 22); state.barakah += 10;
@@ -755,6 +1287,7 @@
       };
       if ($("btnStoryBaby")) $("btnStoryBaby").onclick = function () {
         closeSheet();
+        if (state.location !== "home") travelToLocation("home", true);
         walkToStation("crib", function () {
           showDhikr(D.DHIKR[1]);
           startAction("idle", 1.8, "📖", function () {
@@ -998,27 +1531,68 @@
     var ny = (py - r.y) / r.h;
     if (nx < 0.08 || nx > 0.92 || ny < 0.15 || ny > 0.92) return;
 
-    var house = D.HOUSES[state.houseTier] || D.HOUSES[0];
-    var keys = ["kitchen", "prayer", "bed", "desk"];
-    if (state.family.hasBaby) keys.push("crib");
-    var hit = null, bestD = 0.095;
-    keys.forEach(function (k) {
-      var st = house.stations[k];
-      if (!st) return;
-      var dist = Math.hypot(nx - st.x, ny - st.y);
-      if (dist < bestD) { bestD = dist; hit = k; }
-    });
+    if (state.location === "home") {
+      var house = D.HOUSES[state.houseTier] || D.HOUSES[0];
+      var keys = ["kitchen", "prayer", "bed", "desk"];
+      if (state.family.hasBaby) keys.push("crib");
+      var hit = null, bestD = 0.095;
+      keys.forEach(function (k) {
+        var st = house.stations[k];
+        if (!st) return;
+        var dist = Math.hypot(nx - st.x, ny - st.y);
+        if (dist < bestD) { bestD = dist; hit = k; }
+      });
+      if (hit === "prayer") doPray();
+      else if (hit === "kitchen") openSheet("cook");
+      else if (hit === "bed") doSleep();
+      else if (hit === "desk") openSheet("work");
+      else if (hit === "crib") openSheet("family");
+      else {
+        state.target = { x: Math.max(0.22, Math.min(0.78, nx)), y: Math.max(0.38, Math.min(0.80, ny)), onArrive: null };
+        state.moving = true;
+        state.action = null;
+      }
+    } else {
+      var loc = getLocObj(state.location);
+      var npcHit = null, bestN = 0.085;
+      (loc && loc.npcs || []).forEach(function (nid) {
+        var npc = (D.NPCS || []).find(function (x) { return x.id === nid; });
+        var p = npc && npc.posByLoc && npc.posByLoc[state.location];
+        if (!p) return;
+        var d = Math.hypot(nx - p.x, ny - p.y);
+        if (d < bestN) { bestN = d; npcHit = nid; }
+      });
+      if (npcHit) { openNpcSheet(npcHit); return; }
 
-    if (hit === "prayer") doPray();
-    else if (hit === "kitchen") openSheet("cook");
-    else if (hit === "bed") doSleep();
-    else if (hit === "desk") openSheet("work");
-    else if (hit === "crib") openSheet("family");
-    else {
-      // Walk freely to tapped floor spot inside the room!
-      state.target = { x: Math.max(0.22, Math.min(0.78, nx)), y: Math.max(0.38, Math.min(0.80, ny)), onArrive: null };
-      state.moving = true;
-      state.action = null;
+      var tHit = null, bestT = 0.095;
+      Object.keys((loc && loc.stations) || {}).forEach(function (k) {
+        if (k === "center") return;
+        var st = loc.stations[k];
+        var d = Math.hypot(nx - st.x, ny - st.y);
+        if (d < bestT) { bestT = d; tHit = k; }
+      });
+      if (tHit === "wudu") doWudu();
+      else if (tHit === "prayer") doCongregationalPray();
+      else if (tHit === "imam") doImamKhutbah();
+      else if (tHit === "sadaqah") doTownSadaqah();
+      else if (tHit === "nikah" || tHit === "walimah") openSheet("family");
+      else if (tHit === "groceries") openSheet("cook");
+      else if (tHit === "cafe") doCafeShift();
+      else if (tHit === "boutique") openCreator();
+      else if (tHit === "wali") {
+        if (state.nikah && state.nikah.step === 2) openSheet("family");
+        else doNeighborTea();
+      }
+      else if (tHit === "studio" || tHit === "desk") doWorkShift();
+      else if (tHit === "coffee") doCoffeeBreak();
+      else if (tHit === "walk") doDhikrWalk();
+      else if (tHit === "picnic") doParkPicnic();
+      else if (tHit === "travel") openSheet("town");
+      else {
+        state.target = { x: Math.max(0.18, Math.min(0.82, nx)), y: Math.max(0.32, Math.min(0.84, ny)), onArrive: null };
+        state.moving = true;
+        state.action = null;
+      }
     }
   });
 
@@ -1029,6 +1603,7 @@
   };
   $("btnWardrobe").onclick = openCreator;
   $("charBadge").onclick = openCreator;
+  $("houseBadge").onclick = function () { openSheet("town"); };
   $("btnSpeed").onclick = function () {
     state.speed = state.speed === 1 ? 2 : state.speed === 2 ? 0 : 1;
     refreshHUD();

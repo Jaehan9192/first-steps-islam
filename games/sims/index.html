@@ -42,7 +42,7 @@
         <b id="badgeName">아미나</b>
         <span id="badgeRole">새내기 브이로거</span>
       </div>
-      <div class="house-badge" id="houseBadge">햇살 원룸 스튜디오</div>
+      <button class="house-badge town-pill" id="houseBadge" type="button">🗺️ <span id="locName">내 집</span> ▾</button>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="dhikr-ribbon" id="dhikrRibbon">
@@ -64,10 +64,10 @@
     </div>
     <nav class="nav-tabs" id="navTabs">
       <button class="tab-btn active" data-tab="home" type="button"><span class="ti">🏠</span><span class="tl" data-tk="home">일상</span></button>
-      <button class="tab-btn" data-tab="cook" type="button"><span class="ti">🍲</span><span class="tl" data-tk="cook">요리</span></button>
-      <button class="tab-btn" data-tab="work" type="button"><span class="ti">💼</span><span class="tl" data-tk="work">직장</span></button>
-      <button class="tab-btn" data-tab="decor" type="button"><span class="ti">🛋️</span><span class="tl" data-tk="decor">집꾸미기</span></button>
-      <button class="tab-btn" data-tab="family" type="button"><span class="ti">🌙</span><span class="tl" data-tk="family">가족·라마단</span></button>
+      <button class="tab-btn" data-tab="town" type="button"><span class="ti">🗺️</span><span class="tl" data-tk="town">타운</span></button>
+      <button class="tab-btn" data-tab="cook" type="button"><span class="ti">🍲</span><span class="tl" data-tk="cook">요리·상점</span></button>
+      <button class="tab-btn" data-tab="family" type="button"><span class="ti">💍</span><span class="tl" data-tk="family">가족·결혼</span></button>
+      <button class="tab-btn" data-tab="decor" type="button"><span class="ti">🛋️</span><span class="tl" data-tk="decor">집·라마단</span></button>
       <button class="tab-btn" data-tab="quiz" type="button"><span class="ti">🪙</span><span class="tl" data-tk="quiz">퀴즈골드</span></button>
     </nav>
   </footer>
@@ -122,6 +122,7 @@
 <script src="../shared/strings.js"></script>
 <script src="../shared/fsg.js"></script>
 <script src="data.js"></script>
+<script src="town-data.js"></script>
 <script src="art.js"></script>
 <script src="game.js"></script>
 </body>

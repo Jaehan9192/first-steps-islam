@@ -352,3 +352,89 @@ html, body {
 .pill-row.skins { flex-wrap: nowrap; gap: 4px; width: 100%; }
 .pill-row.skins .skin-pill { width: 25px; height: 25px; flex: 0 0 25px; }
 .pill-row.skins .skin-pill .skin-dot { width: 17px; height: 17px; }
+
+
+/* === v11 MUSLIM TOWN, NPCs, 5-STEP HALAL NIKAH & WORLD TRAVEL === */
+.house-badge.town-pill {
+  pointer-events: auto; cursor: pointer;
+  background: linear-gradient(180deg, rgba(24, 72, 74, 0.94), rgba(11, 38, 42, 0.94));
+  border: 1.5px solid var(--gold);
+  color: var(--gold); font-weight: 800; font-size: 11.5px;
+  padding: 5px 10px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 4px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+  transition: transform 0.1s;
+}
+.house-badge.town-pill:active { transform: scale(0.95); }
+
+.loc-list { display: flex; flex-direction: column; gap: 8px; }
+.loc-card {
+  background: var(--card); border: 1px solid rgba(246,204,88,0.28);
+  border-radius: 14px; padding: 10px 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.loc-card.current { border-color: var(--gold); background: linear-gradient(135deg, rgba(35,185,138,0.16), rgba(22,61,66,0.96)); }
+.loc-ico {
+  width: 40px; height: 40px; border-radius: 12px; flex: 0 0 auto;
+  background: rgba(8,28,32,0.72); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.loc-info { flex: 1 1 auto; min-width: 0; }
+.loc-info b { display: block; font-size: 13px; color: var(--cream); }
+.loc-info small { display: block; font-size: 11px; color: var(--sand); line-height: 1.3; margin-top: 2px; }
+.loc-npcs { font-size: 10.5px; color: #8af7cf; margin-top: 3px; }
+
+.npc-card {
+  background: var(--card); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 13px; padding: 9px 10px;
+  display: flex; align-items: center; gap: 9px;
+}
+.mini-av {
+  width: 46px; height: 46px; border-radius: 11px; flex: 0 0 auto;
+  background: #e5d3ae; border: 1px solid rgba(246,204,88,0.45);
+}
+.npc-meta { flex: 1 1 auto; min-width: 0; }
+.npc-meta b { font-size: 12.5px; color: var(--cream); display: block; }
+.npc-meta span { font-size: 10.5px; color: var(--sand); display: block; }
+.npc-lv { color: var(--gold); font-size: 10.5px; font-weight: 800; margin-top: 2px; }
+
+.nikah-step {
+  background: var(--card); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 14px; padding: 11px 12px; margin-bottom: 8px;
+}
+.nikah-step.active { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(246,204,88,0.22); }
+.nikah-step.done { border-color: rgba(35,185,138,0.55); background: rgba(20,66,58,0.55); }
+.nikah-step.locked { opacity: 0.58; }
+.nikah-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+.nikah-head b { font-size: 12.5px; color: var(--gold); }
+.nikah-step.done .nikah-head b { color: #8af7cf; }
+.nikah-desc { font-size: 11.5px; color: var(--sand); line-height: 1.4; margin-bottom: 7px; }
+
+.nikah-dua-box {
+  background: linear-gradient(135deg, rgba(246,204,88,0.14), rgba(35,185,138,0.14));
+  border: 1.5px solid var(--gold); border-radius: 13px; padding: 10px 12px;
+  text-align: center; margin: 8px 0;
+}
+.nikah-dua-ar {
+  font-size: 16px; font-weight: 700; color: var(--gold); line-height: 1.7;
+  direction: rtl; font-family: "Noto Sans Arabic", "Amiri", serif;
+}
+.nikah-dua-tr { font-size: 11px; color: var(--cream); margin-top: 4px; }
+
+.prospect-card {
+  background: rgba(10,30,34,0.82); border: 1px solid rgba(246,204,88,0.3);
+  border-radius: 12px; padding: 9px; margin-top: 7px;
+  display: flex; align-items: center; gap: 10px;
+}
+.prospect-card .p-info { flex: 1 1 auto; min-width: 0; }
+.prospect-card b { font-size: 12.5px; color: var(--cream); display: block; }
+.prospect-card small { font-size: 10.5px; color: var(--sand); line-height: 1.3; display: block; margin: 2px 0 6px; }
+
+.travel-card {
+  background: var(--card); border: 1px solid rgba(246,204,88,0.25);
+  border-radius: 13px; padding: 10px; display: flex; flex-direction: column; gap: 4px;
+}
+.travel-card.visited { border-color: rgba(35,185,138,0.6); }
+.travel-top { display: flex; justify-content: space-between; align-items: center; }
+.travel-flag { font-size: 20px; }
+.nav-tabs .tl { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }

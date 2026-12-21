@@ -7,8 +7,13 @@
   var roomImgs = {};
 
   function loadImages(onReady) {
-    var left = D.HOUSES.length;
-    D.HOUSES.forEach(function (h) {
+    var list = D.HOUSES.map(function (h) { return { id: h.id, img: h.img }; });
+    (D.LOCATIONS || []).forEach(function (loc) {
+      if (loc.img) list.push({ id: loc.id, img: loc.img });
+    });
+    var left = list.length;
+    if (!left) { if (onReady) onReady(); return; }
+    list.forEach(function (h) {
       var img = new Image();
       img.onload = img.onerror = function () {
         roomImgs[h.id] = img;
@@ -962,29 +967,91 @@
     });
   }
 
-  function renderRoom(ctx, cw, ch, state, t) {
+  function drawTownHotspots(ctx, rect, loc, t) {
+    if (!loc || !loc.stations) return;
+    var pulse = 0.5 + 0.5 * Math.sin(t * 2.8);
+    Object.keys(loc.stations).forEach(function (k) {
+      if (k === "center") return;
+      var st = loc.stations[k];
+      if (!st || !st.icon) return;
+      var sx = rect.x + st.x * rect.w;
+      var sy = rect.y + st.y * rect.h;
+      ctx.save();
+      ctx.fillStyle = "rgba(246, 204, 88, " + (0.16 + pulse * 0.14).toFixed(2) + ")";
+      ctx.strokeStyle = "rgba(255, 232, 160, " + (0.50 + pulse * 0.30).toFixed(2) + ")";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy + 6, 15, 7.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(12, 33, 36, 0.84)";
+      ctx.beginPath();
+      ctx.arc(sx, sy - 10, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = "11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(st.icon, sx, sy - 9.5);
+      ctx.restore();
+    });
+  }
+
+  function drawNpcTag(ctx, x, y, name) {
+    if (!name) return;
+    ctx.save();
+    ctx.font = "700 9.5px 'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
+    var tw = ctx.measureText(name).width;
+    var pw = tw + 10, ph = 15;
+    ctx.fillStyle = "rgba(8, 26, 30, 0.82)";
+    ctx.strokeStyle = "rgba(246, 204, 88, 0.55)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(x - pw * 0.5, y + 4, pw, ph, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#fff4d6";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(name, x, y + 4 + ph * 0.5 + 0.5);
+    ctx.restore();
+  }
+
+  function findProspect(id) {
+    if (!id || !D.PROSPECTS) return null;
+    var all = (D.PROSPECTS.f || []).concat(D.PROSPECTS.m || []);
+    return all.find(function (p) { return p.id === id; }) || null;
+  }
+
+  function renderRoom(ctx, cw, ch, state, t, lang) {
+    var locId = state.location || "home";
+    var isHome = locId === "home";
     var house = D.HOUSES[state.houseTier] || D.HOUSES[0];
+    var loc = !isHome && D.LOCATIONS ? D.LOCATIONS.find(function (l) { return l.id === locId; }) : null;
     drawSkyBackdrop(ctx, cw, ch, state.hour, state.ramadan.active, t);
 
     var rect = getRoomRect(cw, ch);
-    var img = roomImgs[house.id];
+    var img = roomImgs[isHome ? house.id : locId];
     if (img && img.complete && img.naturalWidth) {
       ctx.drawImage(img, rect.x, rect.y, rect.w, rect.h);
     }
 
-    // Placed decor items
     var dScale = Math.max(0.72, Math.min(1.15, rect.w / 460));
-    state.decorOwned.forEach(function (did) {
-      var item = D.DECOR.find(function (x) { return x.id === did; });
-      if (!item || !item.pos[house.id]) return;
-      var p = item.pos[house.id];
-      drawDecorItem(ctx, did, rect.x + p[0] * rect.w, rect.y + p[1] * rect.h, dScale, t, state.family.hasBaby);
-    });
 
-    // Subtle interactive room station hotspots
-    drawHotspots(ctx, rect, house, state.family.hasBaby, t);
+    if (isHome) {
+      // Placed decor items
+      state.decorOwned.forEach(function (did) {
+        var item = D.DECOR.find(function (x) { return x.id === did; });
+        if (!item || !item.pos[house.id]) return;
+        var p = item.pos[house.id];
+        drawDecorItem(ctx, did, rect.x + p[0] * rect.w, rect.y + p[1] * rect.h, dScale, t, state.family.hasBaby);
+      });
+      drawHotspots(ctx, rect, house, state.family.hasBaby, t);
+    } else if (loc) {
+      drawTownHotspots(ctx, rect, loc, t);
+    }
 
-    // Depth-sort characters (Spouse + Player) by Y coordinate
+    // Depth-sort characters (Player + Spouse at home, or Player + Town NPCs outside)
     var chars = [];
     var pHead = (state.char.gender === "f" ? D.HIJABS : D.MALE_HEADS).find(function (x) { return x.id === state.char.head; });
     var pOut  = (state.char.gender === "f" ? D.FEMALE_OUTFITS : D.MALE_OUTFITS).find(function (x) { return x.id === state.char.outfit; });
@@ -1004,11 +1071,14 @@
       t: t
     });
 
-    if (state.family.married) {
+    if (isHome && state.family.married && state.houseTier >= 1) {
       var spGender = state.char.gender === "f" ? "m" : "f";
-      var spHead = findById(spGender === "f" ? D.HIJABS : D.MALE_HEADS, spGender === "f" ? "rose" : "peci") || (spGender === "f" ? D.HIJABS[1] : D.MALE_HEADS[0]);
-      var spOut  = findById(spGender === "f" ? D.FEMALE_OUTFITS : D.MALE_OUTFITS, spGender === "f" ? "kurung" : "panjabi") || (spGender === "f" ? D.FEMALE_OUTFITS[0] : D.MALE_OUTFITS[0]);
-      var spLook = (D.SPOUSE_LOOK && D.SPOUSE_LOOK[spGender]) || {};
+      var pros = findProspect(state.nikah && state.nikah.prospectId);
+      var spHeadId = pros ? pros.head : (spGender === "f" ? "rose" : "peci");
+      var spOutId  = pros ? pros.outfit : (spGender === "f" ? "kurung" : "panjabi");
+      var spHead = findById(spGender === "f" ? D.HIJABS : D.MALE_HEADS, spHeadId) || (spGender === "f" ? D.HIJABS[1] : D.MALE_HEADS[0]);
+      var spOut  = findById(spGender === "f" ? D.FEMALE_OUTFITS : D.MALE_OUTFITS, spOutId) || (spGender === "f" ? D.FEMALE_OUTFITS[0] : D.MALE_OUTFITS[0]);
+      var spLook = pros || (D.SPOUSE_LOOK && D.SPOUSE_LOOK[spGender]) || {};
       chars.push({
         x: rect.x + state.spousePos.x * rect.w,
         y: rect.y + state.spousePos.y * rect.h,
@@ -1022,15 +1092,47 @@
         isPlayer: false,
         progress: 0,
         bubble: state.spouseBubble || "",
+        tagName: state.family.spouseName || "",
         t: t + 1.3
+      });
+    } else if (!isHome && loc && loc.npcs && D.NPCS) {
+      loc.npcs.forEach(function (nid, idx) {
+        var npc = D.NPCS.find(function (x) { return x.id === nid; });
+        if (!npc) return;
+        var baseP = (npc.posByLoc && npc.posByLoc[locId]) || { x: 0.5, y: 0.55 };
+        // Gentle living idle sway so neighbors feel alive
+        var swayX = Math.sin(t * 0.55 + idx * 2.1) * 0.012;
+        var swayY = Math.cos(t * 0.45 + idx * 1.7) * 0.008;
+        var nHead = findById(npc.gender === "f" ? D.HIJABS : D.MALE_HEADS, npc.head) || (npc.gender === "f" ? D.HIJABS[0] : D.MALE_HEADS[0]);
+        var nOut  = findById(npc.gender === "f" ? D.FEMALE_OUTFITS : D.MALE_OUTFITS, npc.outfit) || (npc.gender === "f" ? D.FEMALE_OUTFITS[0] : D.MALE_OUTFITS[0]);
+        var nName = (npc.name && (npc.name[lang] || npc.name.ko || npc.name.en)) || "";
+        chars.push({
+          x: rect.x + (baseP.x + swayX) * rect.w,
+          y: rect.y + (baseP.y + swayY) * rect.h,
+          scale: dScale * 0.98,
+          gender: npc.gender,
+          headItem: nHead,
+          outfitItem: nOut,
+          skin: npc.skin, glasses: npc.glasses, beard: npc.beard, accent: npc.accent,
+          walking: false,
+          action: "idle",
+          isPlayer: false,
+          progress: 0,
+          bubble: (state.npcBubbles && state.npcBubbles[nid]) || "",
+          tagName: nName,
+          t: t + idx * 1.1
+        });
       });
     }
 
     chars.sort(function (a, b) { return a.y - b.y; });
-    chars.forEach(function (c) { drawCharacter(ctx, c); });
+    chars.forEach(function (c) {
+      drawCharacter(ctx, c);
+      if (c.tagName) drawNpcTag(ctx, c.x, c.y, c.tagName);
+    });
 
     // Time-of-day atmospheric lighting
-    drawTimeLighting(ctx, rect, state.hour, state.decorOwned.indexOf("lantern") >= 0, t);
+    drawTimeLighting(ctx, rect, state.hour, isHome ? (state.decorOwned.indexOf("lantern") >= 0) : true, t);
 
     // Floating toast particles (coins / barakah / hearts)
     if (state.floats && state.floats.length) {
