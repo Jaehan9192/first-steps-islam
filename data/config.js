@@ -22,7 +22,7 @@ window.APP_CONFIG = {
      - 둘 다 비어 있으면 버튼은 의견 내용을 클립보드에 복사하고 안내만 보여 줘요.
    ========================================================================== */
 window.APP_CONFIG.beta = true;
-window.APP_CONFIG.version = "0.10.0-beta";
+window.APP_CONFIG.version = "0.11.0-beta";
 window.APP_CONFIG.feedback = {
   email: "",     // 예: "name@example.com"  ← 받을 주소를 정해 주세요 (PLACEHOLDER)
   formUrl: "https://forms.gle/ZKBobTBnLZLXvxMt6"   // 베타 피드백 구글 폼 (2026-12-16)
