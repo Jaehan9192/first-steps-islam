@@ -289,6 +289,7 @@
       btn.onclick = function () { setPhrase(+btn.getAttribute("data-ph")); };
     });
     syncMicUI();
+    renderPov();
   }
 
   /* ---------- Skins Sheet ---------- */
@@ -348,7 +349,7 @@
   }
   function resetRun() {
     hudOpen = true;
-    state.step = 0; state.camZ = 0; state.hopT = 1; state.hopFrom = 0; state.hopTo = 0;
+    state.step = 0; state.camZ = 0; state.hopT = 1; fpvCam.landT = 9; state.hopFrom = 0; state.hopTo = 0;
     state.squash = 0; state.shake = 0; state.t0 = null; state.elapsed = 0; state.done = false;
     parts = []; rings = []; trail = [];
     $("ovDone").hidden = true;
@@ -735,9 +736,15 @@
     var cam = clamp(state.camZ, 0, GOAL);
     // subtle vertical parallax: the painted world slowly drifts as we hop forward
     var drift = (cam / GOAL) * H * 0.035 + Math.sin(now * 0.0004) * 1.5;
+    var fpvZoom = 0;
+    if (isFpv()) {
+      var frac = cam - Math.floor(cam);
+      drift += frac * H * 0.012 + fpvCam.air * H * 0.030 + fpvCam.bob * 0.6 + fpvCam.land * H * 0.008;
+      fpvZoom = 0.05 + (cam / GOAL) * 0.06 + fpvCam.air * 0.05;
+    }
     ctx.save();
     if (pA < 1) {
-      drawCoverArt(dark, 1.05 + (cam / GOAL) * 0.05, drift);
+      drawCoverArt(dark, 1.05 + (cam / GOAL) * 0.05 + fpvZoom, drift);
       // deepen the mood at the edges so the path & runner read clearly
       var vg = ctx.createRadialGradient(W * 0.5, H * 0.55, Math.min(W, H) * 0.26, W * 0.5, H * 0.55, Math.max(W, H) * 0.80);
       vg.addColorStop(0, "rgba(0,0,0,0)");
@@ -752,7 +759,7 @@
     }
     if (pA > 0) {
       ctx.globalAlpha = pA;
-      drawCoverArt(para, 1.05 + pA * 0.04, drift * 0.6);
+      drawCoverArt(para, 1.05 + pA * 0.04 + fpvZoom, drift * 0.6);
       ctx.globalAlpha = 1;
       // golden light bloom peaking mid-transition
       var bloom = Math.sin(pA * Math.PI);
@@ -842,8 +849,239 @@
     return true;
   }
 
+
+  /* ================= v12: 1st-Person POV (FPV) — default ================= */
+  var POV_KEY = "fs-dk-pov-v1";
+  var POV_I18N = {
+    ko: { label: "시점", fpv: "1인칭 (추천)", tpv: "3인칭" },
+    en: { label: "View", fpv: "1st-person (recommended)", tpv: "3rd-person" },
+    id: { label: "Sudut pandang", fpv: "Orang pertama (disarankan)", tpv: "Orang ketiga" },
+    bn: { label: "দৃষ্টিভঙ্গি", fpv: "প্রথম পুরুষ (প্রস্তাবিত)", tpv: "তৃতীয় পুরুষ" },
+    ur: { label: "نقطۂ نظر", fpv: "پہلا شخص (تجویز کردہ)", tpv: "تیسرا شخص" },
+    ar: { label: "المنظور", fpv: "منظور الشخص الأول (موصى به)", tpv: "منظور الشخص الثالث" }
+  };
+  var PI = POV_I18N[F.lang] || POV_I18N.en;
+  (function () {
+    var v = null;
+    try { v = localStorage.getItem(POV_KEY); } catch (e) {}
+    state.pov = v === "tpv" ? "tpv" : "fpv";
+  })();
+  function isFpv() { return state.pov !== "tpv"; }
+  function setPov(p) {
+    if (p !== "fpv" && p !== "tpv") return;
+    state.pov = p;
+    try { localStorage.setItem(POV_KEY, p); } catch (e) {}
+    state.camZ = isFpv() ? fpvPlayerZ() : Math.max(0, state.step - 1.15);
+    F.sfx("tap");
+    renderUI();
+  }
+  function renderPov() {
+    var box = $("povPills"); if (!box) return;
+    box.innerHTML = '<span class="pov-lbl">👁 ' + F.esc(PI.label) + '</span>' +
+      ["fpv", "tpv"].map(function (p) {
+        return '<button class="pill pov-pill" type="button" data-pov="' + p + '" aria-pressed="' + (state.pov === p) + '">' + F.esc(PI[p]) + "</button>";
+      }).join("");
+    box.querySelectorAll("button").forEach(function (btn) {
+      btn.onclick = function () { setPov(btn.getAttribute("data-pov")); };
+    });
+  }
+
+  /* camera motion state */
+  var fpvCam = { air: 0, land: 0, bounce: 0, landT: 9, zoom: 1, tilt: 0, bob: 0, streak: 0 };
+  function fpvPlayerZ() {
+    var ht = clamp(state.hopT, 0, 1);
+    if (ht >= 1) return state.step;
+    return lerp(state.hopFrom, state.hopTo, smooth(ht));
+  }
+  function fpvSway(k) { return state.theme === "rope" ? Math.sin(now0() * 0.0022 + k * 0.55) * 0.028 * 1 : Math.sin(k * 0.55) * 0.22; }
+  var _nowRef = 0;
+  function now0() { return _nowRef; }
+  function updateFpvCam(dt, now) {
+    _nowRef = now;
+    var ht = clamp(state.hopT, 0, 1);
+    var air = ht < 1 ? Math.sin(ht * Math.PI) : 0;
+    fpvCam.air = air;
+    if (state.squash > 0.001 && fpvCam.landT > 1) fpvCam.landT = 0;
+    fpvCam.landT += dt;
+    var lt = fpvCam.landT;
+    // snappy compression then gentle rebound bounce
+    fpvCam.land = lt < 0.6 ? Math.exp(-lt * 7.5) * Math.cos(lt * 17) : 0;
+    var idle = ht >= 1 ? 1 : 0;
+    fpvCam.bob = Math.sin(now * 0.0019) * 2.6 * idle + Math.sin(now * 0.0038 + 1) * 0.9 * idle;
+    fpvCam.zoom = 1 + air * 0.11;
+    fpvCam.tilt = Math.sin(ht * Math.PI * 2) * 0.012 * (ht < 1 ? 1 : 0) + Math.sin(now * 0.0013) * 0.003 * idle;
+    fpvCam.streak = air;
+    // lateral eye sway follows the winding path
+    var pz = fpvPlayerZ();
+    var targetX = state.theme === "rope" ? 0 : Math.sin(pz * 0.55) * 0.22;
+    fpvCam.eyeX = fpvCam.eyeX === undefined ? targetX : fpvCam.eyeX + (targetX - fpvCam.eyeX) * Math.min(1, dt * 7);
+  }
+
+  var FPV_NEAR = 0.70, FPV_EYE = 1.24;
+  function projFpv(wx, wy, dz) {
+    var horizonY = H * 0.372 + fpvCam.air * H * 0.028 + fpvCam.land * H * 0.012 + fpvCam.bob;
+    var focal = W * 1.02 * fpvCam.zoom;
+    var z = dz + FPV_NEAR;
+    if (z < 0.22) z = 0.22;
+    var s = focal / z;
+    var eye = FPV_EYE + fpvCam.air * 0.55 - fpvCam.land * 0.10;
+    var y = horizonY + (eye - wy) * s * 0.50;
+    var ex = fpvCam.eyeX || 0;
+    return { x: W * 0.5 + (wx - ex) * s, y: y, s: s };
+  }
+
+  /* FPV slab style for a step k (same palettes as 3rd-person) */
+  function fpvSlabStyle(k, dz, u) {
+    var th = state.theme;
+    var pT = smooth((u - 0.62) / 0.30);
+    var fi = fireIntensity();
+    var doneStep = k <= state.step;
+    if (th === "rope") {
+      return { mode: pT > 0.55 ? "paradise" : "rope", paraAmt: pT, shadowA: 0.42,
+        underGlow: pT > 0.35 ? "rgba(255, 224, 128, " + (pT * 0.34) + ")" : null,
+        sideLeft: mixHex("#5a3b20", "#b8e2ce", pT), sideRight: mixHex("#2f1c0e", "#207558", pT),
+        frontTop: mixHex("#6e4928", "#e2f2e8", pT), frontBot: mixHex("#362010", "#1e7a5c", pT),
+        topBack: mixHex("#9e7244", "#ffffff", pT), topFront: mixHex("#7c552e", "#f7efd8", pT),
+        rimCol: doneStep ? "#ffe680" : mixHex("#d6aa72", "#f5d678", pT),
+        frontLip: doneStep ? "#fff2b0" : mixHex("#c4935a", "#ffe696", pT) };
+    }
+    if (th === "lava") {
+      var lavaAmt = 1 - pT, hotGlow = clamp(fi * (1 - Math.max(0, dz) * 0.08), 0, 1);
+      return { mode: pT > 0.62 ? "paradise" : "lava", lavaAmt: lavaAmt, paraAmt: pT, shadowA: 0.48,
+        underGlow: pT < 0.65 ? "rgba(255, 86, 16, " + ((0.30 + 0.26 * hotGlow) * lavaAmt) + ")" : "rgba(255, 224, 128, " + (0.36 * pT) + ")",
+        sideLeft: mixHex("#3d1614", "#1d7a5c", pT), sideRight: mixHex("#150608", "#0c4230", pT),
+        frontTop: mixHex("#291012", "#269470", pT), frontBot: mixHex(hotGlow > 0.25 ? "#a8320a" : "#1c080a", "#0d4a36", pT),
+        topBack: mixHex("#3a1b1f", "#fffdf5", pT), topFront: mixHex("#1e0d10", "#f2e5c2", pT),
+        rimCol: doneStep ? (pT > 0.6 ? "#c9921c" : "#ffe680") : mixHex("#ff6e1f", "#d49b24", pT),
+        frontLip: doneStep ? (pT > 0.6 ? "#ffe282" : "#fff4b8") : mixHex("#ff9e3d", "#f5cf68", pT) };
+    }
+    return { mode: pT > 0.62 ? "paradise" : "ice", iceAmt: 1 - pT, paraAmt: pT, shadowA: 0.40,
+      underGlow: pT < 0.6 ? "rgba(110, 215, 255, " + (0.28 * (1 - pT)) + ")" : "rgba(255, 224, 128, " + (0.36 * pT) + ")",
+      sideLeft: mixHex("#5ab8e8", "#c5ebda", pT), sideRight: mixHex("#14395e", "#1a6e54", pT),
+      frontTop: mixHex("#459fd4", "#e8f5ee", pT), frontBot: mixHex("#102c4d", "#1b7d60", pT),
+      topBack: mixHex("#bcefff", "#ffffff", pT), topFront: mixHex("#76d4fa", "#f8f0d8", pT),
+      rimCol: doneStep ? "#ffe680" : mixHex("#d6f9ff", "#f2ca5c", pT),
+      frontLip: doneStep ? "#fff4b8" : mixHex("#ffffff", "#ffe79a", pT) };
+  }
+
+  function drawFpvPath(u, now) {
+    var cz = state.camZ;
+    // past step 100 the marble path continues a few decorative slabs into the paradise garden
+    var last = Math.min(GOAL + 7, Math.ceil(cz) + 9);
+    var first = Math.max(0, Math.floor(cz) - 1);
+    var rope = state.theme === "rope";
+    var pT = smooth((u - 0.62) / 0.30);
+    var list = [];
+    for (var k = first; k <= last; k++) {
+      var dz = k - cz;
+      if (dz < -1.02) continue;
+      var wx = rope ? Math.sin(now * 0.0022 + k * 0.55) * 0.028 : Math.sin(k * 0.55) * 0.22;
+      var pt = projFpv(wx, 0, dz);
+      var pw = clamp(pt.s * (rope ? 0.50 : 0.62), 6, W * 3.2);
+      list.push({ k: k, dz: dz, wx: wx, pt: pt, pw: pw, ph: pw * (rope ? 0.30 : 0.40), thick: pw * 0.20 });
+    }
+    if (rope) {
+      var railH = function (o) { return o.pw * 0.50; };
+      ctx.save();
+      [-1, 1].forEach(function (side) {
+        ctx.strokeStyle = mixHex("#d9b478", "#ffe896", pT); ctx.lineWidth = 3;
+        ctx.shadowColor = "rgba(255, 220, 120, 0.5)"; ctx.shadowBlur = 8;
+        ctx.beginPath();
+        for (var j = list.length - 1, n = 0; j >= 0; j--, n++) {
+          var o = list[j], rx = o.pt.x + side * o.pw * 0.54, ry = o.pt.y - railH(o);
+          if (n === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+        }
+        ctx.stroke();
+      });
+      ctx.restore();
+      list.forEach(function (o) {
+        ctx.strokeStyle = mixHex("rgba(195, 160, 110, 0.68)", "rgba(255, 232, 140, 0.65)", pT);
+        ctx.lineWidth = Math.max(1, o.pw * 0.015);
+        ctx.beginPath();
+        ctx.moveTo(o.pt.x - o.pw * 0.54, o.pt.y - railH(o)); ctx.lineTo(o.pt.x - o.pw * 0.48, o.pt.y);
+        ctx.moveTo(o.pt.x + o.pw * 0.54, o.pt.y - railH(o)); ctx.lineTo(o.pt.x + o.pw * 0.48, o.pt.y);
+        ctx.stroke();
+      });
+    }
+    // far -> near
+    for (var i = list.length - 1; i >= 0; i--) {
+      var o2 = list[i];
+      if (o2.pw < 3) continue;
+      draw3DBevelSlab(o2.pt.x, o2.pt.y, o2.pw, o2.ph, o2.thick, fpvSlabStyle(o2.k, o2.dz, u), now, o2.k);
+      // highlight the very next slab to leap onto
+      var nxt = Math.floor(cz + 0.0001) + 1;
+      if (state.hopT >= 1 && o2.k === nxt && state.step < GOAL) {
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        var pl = 0.5 + 0.5 * Math.sin(now * 0.004);
+        var ng = ctx.createRadialGradient(o2.pt.x, o2.pt.y, 2, o2.pt.x, o2.pt.y, o2.pw * 0.6);
+        ng.addColorStop(0, "rgba(255, 236, 160, " + (0.20 + 0.14 * pl) + ")");
+        ng.addColorStop(1, "rgba(255, 220, 120, 0)");
+        ctx.fillStyle = ng; ctx.beginPath(); ctx.ellipse(o2.pt.x, o2.pt.y, o2.pw * 0.6, o2.ph * 0.7, 0, 0, 6.29); ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
+  /* Ground-level landing effects drawn in FPV (called from atmosphere) */
+  function fpvRingScale(pt) { return clamp(pt.s / (W * 0.27), 0.6, 4.2); }
+
+  function drawFpvForeground(u, now) {
+    var sk = activeSkin();
+    var fx = SKIN_FX[sk.id] || SKIN_FX.light;
+    var aura = sk.aura;
+    var pT = smooth((u - 0.60) / 0.40);
+    // 1. Mid-air radial wind / ember speed streaks rushing past left & right edges
+    var air = fpvCam.streak;
+    if (air > 0.04) {
+      var cx = W * 0.5, cy = H * 0.40;
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
+      for (var s = 0; s < 34; s++) {
+        var side = s % 2 ? 1 : -1;
+        var ang = (s / 34) * Math.PI * 2 + s * 0.37;
+        var dx = Math.cos(ang), dy = Math.sin(ang) * 1.25;
+        if (Math.abs(dx) < 0.35) continue; // keep the centre of view clear
+        var prog = ((now * 0.0022 + s * 0.173) % 1);
+        var r0 = lerp(W * 0.30, W * 1.05, prog), r1 = r0 + W * (0.10 + 0.22 * prog) * (0.5 + air);
+        var a = air * Math.sin(prog * Math.PI) * 0.95;
+        var col = state.theme === "lava" && pT < 0.5 ? (s % 3 === 0 ? fx.burst[s % fx.burst.length] : "#ff9a2a") : fx.burst[s % fx.burst.length];
+        ctx.strokeStyle = col; ctx.globalAlpha = a;
+        ctx.lineWidth = 1.8 + prog * 4.2;
+        ctx.beginPath(); ctx.moveTo(cx + dx * r0, cy + dy * r0); ctx.lineTo(cx + dx * r1, cy + dy * r1); ctx.stroke();
+      }
+      // wind lines
+      ctx.strokeStyle = "rgba(255,255,255," + (0.28 * air) + ")"; ctx.lineWidth = 1.4;
+      for (var w2 = 0; w2 < 10; w2++) {
+        var sg = w2 % 2 ? 1 : -1;
+        var yy = H * (0.18 + ((w2 * 0.083 + (now * 0.0003)) % 0.7));
+        var xx = sg > 0 ? W * (0.80 + (w2 % 3) * 0.05) : W * (0.20 - (w2 % 3) * 0.05);
+        ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + sg * W * 0.16, yy + H * 0.05); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // 2. Luminous skin aura edge vignette (pulses brighter mid-air & on landing)
+    var pulse = 0.34 + air * 0.30 + Math.max(0, fpvCam.land) * 0.25 + 0.05 * Math.sin(now * 0.002);
+    ctx.save();
+    var vg = ctx.createRadialGradient(W * 0.5, H * 0.55, Math.min(W, H) * 0.40, W * 0.5, H * 0.55, Math.max(W, H) * 0.74);
+    vg.addColorStop(0, "rgba(" + aura + ", 0)");
+    vg.addColorStop(0.75, "rgba(" + aura + ", " + (pulse * 0.35) + ")");
+    vg.addColorStop(1, "rgba(" + aura + ", " + pulse + ")");
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    // corner light accents in the skin's second ring colour
+    ctx.globalCompositeOperation = "lighter";
+    [[0, 0], [W, 0], [0, H], [W, H]].forEach(function (c, ci) {
+      var cg = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], W * 0.34);
+      cg.addColorStop(0, fx.ring2);
+      cg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.globalAlpha = 0.10 + air * 0.12;
+      ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H);
+    });
+    ctx.restore();
+  }
+  /* ================= end v12 FPV ================= */
+
   /* ---------- 2.5D Perspective Rendering ---------- */
   function proj(wx, wy, dz) {
+    if (isFpv()) return projFpv(wx, wy, dz);
     var horizonY = H * 0.41;
     var focal = W * 0.86;
     var z = Math.max(0.35, dz + 2.05);
@@ -1272,6 +1510,7 @@
   }
 
   function drawPath(u, now) {
+    if (isFpv()) { drawFpvPath(u, now); return; }
     var th = state.theme;
     var pT = smooth((u - 0.62) / 0.30); // full luminous 3D marble by ~step 92, blooming from 62..92
     var fi = fireIntensity();
@@ -1396,6 +1635,7 @@
 
   /* ---------- Faceless Stylized Cloaked Runner with 6 Distinct Skins ---------- */
   function drawRunner(u, now) {
+    if (isFpv()) return;
     var sk = activeSkin();
     var ht = clamp(state.hopT, 0, 1);
     var curZ = lerp(state.hopFrom, state.hopTo, ht);
@@ -1816,13 +2056,18 @@
       var cSway = state.theme === "rope" ? 0 : Math.sin(cw.z * 0.55) * 0.22;
       var cpt = proj(cSway, 0, cw.z - state.camZ);
       ctx.save(); ctx.globalCompositeOperation = "lighter";
-      var cg = ctx.createRadialGradient(cpt.x, cpt.y, cw.r * 18, cpt.x, cpt.y, cw.r * 86);
+      var cs = isFpv() ? fpvRingScale(cpt) * 1.35 : 1;
+      var cg = ctx.createRadialGradient(cpt.x, cpt.y, cw.r * 18 * cs, cpt.x, cpt.y, cw.r * 86 * cs);
       cg.addColorStop(0, "rgba(255, 252, 230, 0)");
       cg.addColorStop(0.7, "rgba(255, 244, 190, " + (0.42 * cw.life) + ")");
       cg.addColorStop(0.9, "rgba(180, 245, 255, " + (0.28 * cw.life) + ")");
       cg.addColorStop(1, "rgba(255, 255, 255, 0)");
       ctx.fillStyle = cg;
-      ctx.beginPath(); ctx.ellipse(cpt.x, cpt.y, cw.r * 86, cw.r * 30, 0, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cpt.x, cpt.y, cw.r * 86 * cs, cw.r * 30 * cs, 0, 0, 6.29); ctx.fill();
+      if (isFpv()) {
+        ctx.strokeStyle = "rgba(255, 246, 200, " + (0.75 * cw.life) + ")"; ctx.lineWidth = 3.5 * cs * 0.6 + 1;
+        ctx.beginPath(); ctx.ellipse(cpt.x, cpt.y, cw.r * 80 * cs, cw.r * 28 * cs, 0, 0, 6.29); ctx.stroke();
+      }
       ctx.restore();
       return true;
     });
@@ -1873,13 +2118,14 @@
       if (r.life <= 0) return false;
       var sway = state.theme === "rope" ? 0 : Math.sin(r.z * 0.55) * 0.22;
       var pt = proj(sway, 0, r.z - state.camZ);
-      ctx.strokeStyle = r.col; ctx.globalAlpha = clamp(r.life, 0, 1); ctx.lineWidth = r.col2 ? 3.2 : 2.6;
+      var rs = isFpv() ? fpvRingScale(pt) * 1.25 : 1;
+      ctx.strokeStyle = r.col; ctx.globalAlpha = clamp(r.life, 0, 1); ctx.lineWidth = (r.col2 ? 3.2 : 2.6) * (isFpv() ? 1.6 : 1);
       ctx.shadowColor = r.col; ctx.shadowBlur = r.col2 ? 10 : 0;
-      ctx.beginPath(); ctx.ellipse(pt.x, pt.y, r.r * 40, r.r * 14, 0, 0, 6.29); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(pt.x, pt.y, r.r * 40 * rs, r.r * 14 * rs, 0, 0, 6.29); ctx.stroke();
       if (r.col2) {
         var r2 = Math.max(0, r.r - 0.35);
-        ctx.strokeStyle = r.col2; ctx.globalAlpha = clamp(r.life, 0, 1) * 0.8; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.ellipse(pt.x, pt.y, r2 * 40, r2 * 14, 0, 0, 6.29); ctx.stroke();
+        ctx.strokeStyle = r.col2; ctx.globalAlpha = clamp(r.life, 0, 1) * 0.8; ctx.lineWidth = 1.6 * (isFpv() ? 1.5 : 1);
+        ctx.beginPath(); ctx.ellipse(pt.x, pt.y, r2 * 40 * rs, r2 * 14 * rs, 0, 0, 6.29); ctx.stroke();
       }
       ctx.shadowBlur = 0;
       ctx.globalAlpha = 1; return true;
@@ -1940,23 +2186,37 @@
   function loop(now) {
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     state.time += dt;
-    if (state.hopT < 1) {
+    if (state.hopT < 1 && !window.__DK_FREEZE) {
       state.hopT = Math.min(1, state.hopT + dt * 4.2);
       if (state.hopT >= 1) state.squash = 1;
     }
     if (state.squash > 0) state.squash = Math.max(0, state.squash - dt * 5);
     if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 18);
-    var targetCam = Math.max(0, state.step - 1.15);
-    state.camZ += (targetCam - state.camZ) * Math.min(1, dt * 6);
+    updateFpvCam(dt, now);
+    if (isFpv()) {
+      state.camZ = fpvPlayerZ();
+    } else {
+      var targetCam = Math.max(0, state.step - 1.15);
+      state.camZ += (targetCam - state.camZ) * Math.min(1, dt * 6);
+    }
     pollMic(now);
 
     ctx.save();
-    if (state.shake > 0.2) ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+    if (isFpv()) {
+      // subtle horizon dip/tilt while springing into the air + landing bounce
+      var sh = state.shake > 0.2 ? state.shake * 0.6 : 0;
+      ctx.translate(W * 0.5 + (Math.random() - 0.5) * sh, H * 0.5 + (Math.random() - 0.5) * sh + fpvCam.land * 5);
+      ctx.rotate(fpvCam.tilt);
+      var zs = 1 + fpvCam.air * 0.025;
+      ctx.scale(zs, zs);
+      ctx.translate(-W * 0.5, -H * 0.5);
+    } else if (state.shake > 0.2) ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
     var u = clamp(state.step / GOAL, 0, 1);
     drawSkyAndVista(u, now);
     drawPath(u, now);
     drawRunner(u, now);
     drawAtmosphere(u, dt, now);
+    if (isFpv()) drawFpvForeground(u, now);
     if (phaseGlow > 0) {
       phaseGlow = Math.max(0, phaseGlow - dt * 0.55);
       ctx.save(); ctx.globalCompositeOperation = "lighter";
@@ -1982,8 +2242,10 @@
     setSkin: function (id) { if (SKINS.some(function (s) { return s.id === id; })) { state.skin = id; state.previewSkin = null; renderUI(); } },
     openSkins: function () { renderSkins(); $("skinOv").hidden = false; },
     closeSkins: function () { $("skinOv").hidden = true; },
-    setStep: function (n) { state.step = clamp(n, 0, GOAL); hudOpen = state.step === 0; state.camZ = Math.max(0, state.step - 1.15); state.hopFrom = state.hopTo = state.step; state.hopT = 1; renderUI(); if (state.step >= GOAL && !state.done) { state.done = true; completeRun(); } },
+    setStep: function (n) { state.step = clamp(n, 0, GOAL); hudOpen = state.step === 0; state.camZ = isFpv() ? state.step : Math.max(0, state.step - 1.15); state.hopFrom = state.hopTo = state.step; state.hopT = 1; renderUI(); if (state.step >= GOAL && !state.done) { state.done = true; completeRun(); } },
     reset: resetRun,
+    setPov: setPov,
+    setHop: function (t) { state.hopT = clamp(t, 0, 1); },
     art: function () { var o = {}; BG_NAMES.forEach(function (n) { o[n] = !!BG_ART[n]; }); return o; }
   };
 })();

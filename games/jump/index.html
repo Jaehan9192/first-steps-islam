@@ -36,6 +36,8 @@
   .pbar{flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;border:1px solid rgba(245,220,136,.35)}
   .pbar>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ff6a2b,#f0b93b,#ffe680);border-radius:999px;transition:width .18s ease-out;box-shadow:0 0 10px rgba(255,224,110,.7)}
   .cnt{font-size:15px;font-weight:900;color:#ffe680;font-variant-numeric:tabular-nums;min-width:66px;text-align:end;direction:ltr}
+  .pov-row{align-items:center}
+  .pov-lbl{font-size:11px;font-weight:800;color:#ffe9a8;padding:0 4px;white-space:nowrap}
   .combo-pill{border-color:rgba(126,242,200,.5)}
   .hook.combo{color:#9ff5d8}
   .preview-pill{align-self:center;background:rgba(26,16,44,.88);border:1px solid rgba(255,216,120,.55);color:#ffe8a3;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -106,6 +108,7 @@
     <div class="selbox" id="selBox">
       <div class="pills" id="themePills"></div>
       <div class="pills" id="phrasePills"></div>
+      <div class="pills pov-row" id="povPills" role="group"></div>
     </div>
     <div class="edu">
       <div class="hook" id="hookTxt"></div>
