@@ -1,1 +1,73 @@
-placeholder
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b3d30">
+  <title>Wudu &amp; Sunnah Steps</title>
+  <link rel="icon" href="../../favicon-32.png">
+  <link rel="stylesheet" href="../../fonts/fonts-i18n.css">
+  <link rel="stylesheet" href="../shared/fsg.css">
+  <link rel="stylesheet" href="ritual.css">
+</head>
+<body>
+  <div class="rt-app">
+    <header class="rt-top">
+      <button class="rt-iconbtn" id="btnBack" aria-label="Back">←</button>
+      <div class="rt-head-center">
+        <div class="rt-title" id="uiTitle">Wudu &amp; Sunnah Steps</div>
+        <div class="rt-sub" id="uiSub">Tap the steps in the right order</div>
+      </div>
+      <div class="rt-top-actions">
+        <span class="rt-pill" id="uiStreak">🔥 0</span>
+        <button class="rt-iconbtn" id="btnSfx" aria-label="Sound">🔇</button>
+      </div>
+    </header>
+
+    <nav class="rt-modes" id="uiModes" aria-label="Challenge modes"></nav>
+
+    <div class="rt-prog-row">
+      <div class="rt-prog-bar"><i id="uiProg" style="width:0%"></i></div>
+      <span class="rt-prog-cnt" id="uiProgCnt">0 / 8</span>
+    </div>
+
+    <main class="rt-main">
+      <section class="rt-card rt-timeline-card">
+        <div class="rt-sec-head">
+          <b id="uiModeTitle">Wudu Steps</b>
+          <span class="rt-chip" id="uiStepChip">Next: #1</span>
+        </div>
+        <div class="rt-timeline" id="uiTimeline"></div>
+      </section>
+
+      <div class="rt-coach" id="uiCoach" aria-live="polite">
+        <span class="rt-coach-ic" id="uiCoachIc">✦</span>
+        <span class="rt-coach-txt" id="uiCoachTxt"></span>
+      </div>
+
+      <section class="rt-pool-wrap">
+        <div class="rt-pool-lbl" id="uiPoolLbl">Choose the next step</div>
+        <div class="rt-pool" id="uiPool"></div>
+      </section>
+    </main>
+
+    <!-- Mode Clear Modal -->
+    <div class="rt-modal" id="modalClear" hidden role="dialog" aria-modal="true">
+      <div class="rt-modal-card">
+        <div class="rt-modal-ic" id="mIc">✨</div>
+        <h2 id="mTitle">Completed!</h2>
+        <p class="rt-modal-sub" id="mSub"></p>
+        <div class="rt-modal-stats" id="mStats"></div>
+        <div class="rt-modal-btns">
+          <button class="fsg-btn gold" id="mNext">Next Mode</button>
+          <button class="fsg-btn ghost" id="mReplay">Play Again</button>
+          <button class="fsg-btn ghost" id="mHub">Back to Mini-games</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/fsg.js"></script>
+  <script src="ritual.js"></script>
+</body>
+</html>
