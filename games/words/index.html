@@ -1,1 +1,96 @@
-placeholder
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b3d30">
+  <title>Arabic Word Match</title>
+  <link rel="icon" href="../../favicon-32.png">
+  <link rel="stylesheet" href="../../fonts/fonts-i18n.css">
+  <link rel="stylesheet" href="../shared/fsg.css">
+  <link rel="stylesheet" href="words.css">
+</head>
+<body>
+  <div class="wm-app">
+    <header class="wm-top">
+      <button class="wm-iconbtn" id="btnBack" aria-label="Back">←</button>
+      <div class="wm-head-center">
+        <div class="wm-title" id="uiTitle">Arabic Word Match</div>
+        <div class="wm-sub" id="uiRoundBadge">Round 1 / 5</div>
+      </div>
+      <div class="wm-top-actions">
+        <button class="wm-pillbtn" id="btnBook" aria-label="Wordbook">📖 <span id="uiLearnedCnt">0/20</span></button>
+        <button class="wm-iconbtn" id="btnSfx" aria-label="Sound">🔇</button>
+      </div>
+    </header>
+
+    <div class="wm-stats">
+      <div class="wm-stat">
+        <span class="wm-stat-lbl" id="uiLblStars">Stars</span>
+        <b id="uiStars">★ 0</b>
+      </div>
+      <div class="wm-stat">
+        <span class="wm-stat-lbl" id="uiLblStreak">Combo</span>
+        <b id="uiStreak">🔥 0</b>
+      </div>
+      <div class="wm-stat">
+        <span class="wm-stat-lbl" id="uiLblTime">Time</span>
+        <b id="uiTime">0:00</b>
+      </div>
+    </div>
+
+    <div class="wm-progress-wrap">
+      <div class="wm-progress-bar"><i id="uiProg" style="width:0%"></i></div>
+      <div class="wm-round-name" id="uiRoundName"></div>
+    </div>
+
+    <main class="wm-board-wrap">
+      <div class="wm-hint-strip" id="uiPrompt"></div>
+      <div class="wm-grid">
+        <div class="wm-col" id="colArabic" aria-label="Arabic words"></div>
+        <div class="wm-col" id="colMean" aria-label="Meanings"></div>
+      </div>
+
+      <div class="wm-note" id="uiNote" aria-live="polite">
+        <div class="wm-note-badge" id="uiNoteBadge">✦</div>
+        <div class="wm-note-body">
+          <div class="wm-note-head" id="uiNoteHead"></div>
+          <div class="wm-note-text" id="uiNoteText"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Round / Complete Overlay -->
+    <div class="wm-modal" id="modalRound" hidden role="dialog" aria-modal="true">
+      <div class="wm-modal-card">
+        <div class="wm-badge-big" id="mIcon">🌙</div>
+        <h2 id="mTitle">Round Clear!</h2>
+        <p class="wm-modal-sub" id="mSub"></p>
+        <div class="wm-modal-stats" id="mStats"></div>
+        <div class="wm-modal-btns">
+          <button class="fsg-btn gold" id="mBtnNext">Next Round</button>
+          <button class="fsg-btn ghost" id="mBtnBook">Words Learned</button>
+          <button class="fsg-btn ghost" id="mBtnHub">Back to Mini-games</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wordbook Drawer/Modal -->
+    <div class="wm-modal" id="modalBook" hidden role="dialog" aria-modal="true">
+      <div class="wm-modal-card wm-book-card">
+        <div class="wm-book-head">
+          <div>
+            <h2 id="bTitle">Words Learned</h2>
+            <p class="wm-book-sub" id="bSub"></p>
+          </div>
+          <button class="wm-close" id="bClose" aria-label="Close">✕</button>
+        </div>
+        <div class="wm-book-list" id="bList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/fsg.js"></script>
+  <script src="words.js"></script>
+</body>
+</html>
